@@ -49,3 +49,6 @@ reports/**/*.nav
 reports/**/*.snm
 reports/**/*.toc
 reports/**/*.vrb
+
+# All reports (LaTeX sources, figures, tables, slides) are kept out of the repository
+reports/
