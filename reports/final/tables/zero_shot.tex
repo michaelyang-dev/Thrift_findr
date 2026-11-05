@@ -1,0 +1,48 @@
+\begin{table*}[t]\centering\small
+\caption{Zero-shot classification on the Fashion-Gen test split (\%, 2,708 images), against no-image baselines, few-label probes and the label-trained models. Top-3: the true class is among the three highest scores. The first two no-image rows rank the classes by train frequency, overall or within the image's category (top-1: the most common class; top-3: the three most common); the uniform row gives the expected accuracy and top-3 of uniform random guessing and the macro-F1 of its expected confusion matrix. Zero-shot and FashionCLIP rows fit nothing on Fashion-Gen labels, but each row's prompt set is the best of 2 (image only) or 3 (+ category) candidates by macro-F1 on the 2,709 labelled val images. $^\dagger$Predicted probabilities divided by the mean prediction over the val images (no labels). Label-free zero-shot rows, against the strongest no-image row: every one is better on brand macro-F1, brand balanced accuracy and season balanced accuracy (worst row: 16.6 vs 9.8, 23.7 vs 13.4 and 15.5 vs 12.6); some are better on season accuracy, season macro-F1 and season top-3 (best row: 21.2 vs 18.0, 19.7 vs 10.8 and 52.6 vs 48.5); none is better on brand accuracy or brand top-3 (best row: 26.4 vs 30.5 and 58.6 vs 66.4). $^\ddagger$FashionCLIP 2.0 starts from the LAION CLIP ViT-B/32 weights and is fine-tuned contrastively on product photos of the Farfetch catalogue (over 800k products of more than 3,000 brands) with captions that include brand names. Its brand scores therefore partly reflect brand supervision carried over from another retailer, and its rows are not label-free zero-shot. FashionCLIP rows, against the strongest no-image row: every one is better on brand macro-F1, brand balanced accuracy, season accuracy, season macro-F1, season balanced accuracy and season top-3 (worst row: 23.1 vs 9.8, 29.1 vs 13.4, 19.9 vs 18.0, 18.3 vs 10.8, 20.4 vs 12.6 and 50.3 vs 48.5); none is better on brand accuracy or brand top-3 (best row: 29.2 vs 30.5 and 60.6 vs 66.4). FashionCLIP and its base model, LAION CLIP ViT-B/32, both differ from CLIP ViT-B/16 in architecture (32- instead of 16-pixel patches) and pretraining data (LAION-2B instead of OpenAI's 400M web image-text pairs), so a gap between FashionCLIP and CLIP ViT-B/16 confounds these with the fashion fine-tuning; only FashionCLIP minus LAION measures the fine-tuning (accuracy points, brand / season: image only: +3.9 / +1.4; + category: +3.2 / +0.6). Zero-shot, image only / + category, tells spring/summer from fall/winter for 60.3 / 61.0\% of test images (CLIP ViT-B/16) and 62.1 / 59.5\% (LAION CLIP ViT-B/32), and gets the year for 18.9 / 18.4\% and 27.4 / 29.2\%. Without the image, always guessing the most common half and year of the image's category in train gets 55.4\% and 32.6\%, and the overall most common ones (SS, 2017) get 50.2\% and 31.8\%. $^\S$Image only; mean of 5 draws, each of $k$ random train products per class and one random image of each; $C$ chosen by macro-F1 on the labelled val images. Fixing the probes' $C$ at 1 instead, which needs no val labels, changes their mean accuracy by at most 1.0 points (every $k$, both tasks).}\label{tab:zero_shot}
+\setlength{\tabcolsep}{4pt}\begin{tabular}{@{}lcccccc@{}}\toprule
+& \multicolumn{3}{c}{Brand (9)} & \multicolumn{3}{c}{Season (9)} \\\cmidrule(lr){2-4}\cmidrule(l){5-7}
+Method & Acc. & F1 & Top-3 & Acc. & F1 & Top-3 \\\midrule
+\multicolumn{7}{@{}l}{\emph{No image: train label frequencies, or uniform guessing}} \\
+Most common classes in train & 28.8 & 5.0 & 65.8 & 17.2 & 3.3 & 47.5 \\
+Most common classes for the category & 30.5 & 9.0 & 66.4 & 18.0 & 6.2 & 48.5 \\
+Uniform random guess (expected) & 11.1 & 9.8 & 33.3 & 11.1 & 10.8 & 33.3 \\
+\midrule\multicolumn{7}{@{}l}{\emph{Zero-shot: no training labels (prompt set chosen on the labelled val split)}} \\
+CLIP ViT-B/16, image only & 24.9 & 19.8 & 53.2 & 12.0 & 10.2 & 33.1 \\
+CLIP ViT-B/16 + category & 22.3 & 19.3 & 50.2 & 12.0 & 10.2 & 31.3 \\
+CLIP ViT-B/16 + category, prior-corrected$^\dagger$ & 22.5 & 20.9 & 50.3 & 17.2 & 16.2 & 45.5 \\
+LAION CLIP ViT-B/32, image only & 23.3 & 16.6 & 50.4 & 19.5 & 15.3 & 52.6 \\
+LAION CLIP ViT-B/32 + category & 22.2 & 17.4 & 57.0 & 19.6 & 16.5 & 51.1 \\
+LAION CLIP ViT-B/32 + category, prior-corrected$^\dagger$ & 26.4 & 24.8 & 58.6 & 21.2 & 19.7 & 50.8 \\
+\midrule\multicolumn{7}{@{}l}{\emph{Not label-free$^\ddagger$: FashionCLIP, fine-tuned on brand-tagged Farfetch products}} \\
+FashionCLIP ViT-B/32$^\ddagger$, image only & 27.2 & 23.1 & 53.9 & 21.0 & 19.7 & 51.8 \\
+FashionCLIP ViT-B/32$^\ddagger$ + category & 25.4 & 23.9 & 55.6 & 20.2 & 19.5 & 50.7 \\
+FashionCLIP ViT-B/32$^\ddagger$ + category, prior-corrected$^\dagger$ & 29.2 & 28.4 & 60.6 & 19.9 & 18.3 & 50.3 \\
+\midrule\multicolumn{7}{@{}l}{\emph{$k$-shot linear probe on frozen CLIP ViT-B/16 ($C$ chosen on labelled val)$^\S$}} \\
+$k = 1$ & 16.4 & 13.7 & 41.5 & 13.0 & 12.4 & 36.1 \\
+$k = 4$ & 22.6 & 19.5 & 52.3 & 18.9 & 18.9 & 45.3 \\
+$k = 16$ & 29.9 & 27.6 & 60.0 & 25.7 & 25.9 & 55.8 \\
+\midrule\multicolumn{7}{@{}l}{\emph{$k$-shot linear probe on frozen FashionCLIP ViT-B/32$^\ddagger$ ($C$ chosen on labelled val)$^\S$}} \\
+$k = 1$ & 15.6 & 13.2 & 39.4 & 13.3 & 12.5 & 38.2 \\
+$k = 4$ & 22.1 & 19.6 & 50.2 & 17.9 & 17.8 & 44.7 \\
+$k = 16$ & 29.2 & 26.5 & 59.7 & 23.7 & 24.2 & 54.3 \\
+\midrule\multicolumn{7}{@{}l}{\emph{All 13,542 labelled training images}} \\
+CLIP ViT-B/16 frozen + linear heads, image only (3 seeds) & 55.1 & 52.3 & 82.2 & 58.5 & 59.0 & 86.0 \\
+CLIP ViT-B/16 frozen + linear heads + category (3 seeds) & 55.0 & 52.4 & 82.7 & 58.9 & 59.7 & 87.1 \\
+CLIP ViT-B/16 fine-tuned, image only (3 seeds) & 68.3 & 64.6 & 89.9 & 79.4 & 80.3 & 95.9 \\
+CLIP ViT-B/16 fine-tuned + category (3 seeds) & 67.1 & 63.4 & 89.7 & 79.6 & 80.5 & 95.9 \\
+\bottomrule\end{tabular}\end{table*}
+\begin{table*}[t]\centering\small
+\caption{Per-brand test recall (\%) with the category input: zero-shot (ZS, val-selected prompts; CLIP: CLIP ViT-B/16; LAION: LAION CLIP ViT-B/32; FashionCLIP: FashionCLIP ViT-B/32) against the label-trained models (mean over seeds). In brackets: the most frequent wrong prediction of zero-shot CLIP ViT-B/16, as a share of the brand's images. ``ZS'' FashionCLIP was fine-tuned on brand-tagged Farfetch products (Table~\ref{tab:zero_shot}), so it is not label-free.}\label{tab:zero_shot_brands}
+\setlength{\tabcolsep}{4pt}\begin{tabular}{@{}lrccclcc@{}}\toprule
+Brand & $n$ & ZS CLIP & ZS LAION & ``ZS'' FashionCLIP & ZS CLIP most often predicted as & Frozen heads & Fine-tuned \\\midrule
+Comme des Gar\c{c}ons & 779 & 18.0 & 12.5 & 5.9 & Yohji Yamamoto (34.5) & 56.8 & 71.0 \\
+Maison Margiela & 598 & 4.2 & 4.5 & 13.9 & Helmut Lang (41.3) & 37.9 & 60.9 \\
+Helmut Lang & 405 & 49.6 & 55.1 & 56.5 & Yohji Yamamoto (30.1) & 58.3 & 63.9 \\
+Raf Simons & 203 & 25.6 & 79.3 & 84.2 & Junya Watanabe (25.6) & 69.6 & 78.3 \\
+Junya Watanabe & 180 & 17.2 & 17.8 & 16.1 & Comme des Gar\c{c}ons (20.6) & 52.8 & 60.7 \\
+Yohji Yamamoto & 168 & 63.7 & 7.7 & 23.2 & Junya Watanabe (17.9) & 67.7 & 72.0 \\
+Issey Miyake & 147 & 8.8 & 5.4 & 22.4 & Yohji Yamamoto (53.1) & 66.7 & 68.7 \\
+Prada & 131 & 19.1 & 25.2 & 25.2 & Raf Simons (19.8) & 58.0 & 67.9 \\
+Undercover & 97 & 10.3 & 6.2 & 25.8 & Raf Simons (26.8) & 62.5 & 62.5 \\
+\bottomrule\end{tabular}\end{table*}

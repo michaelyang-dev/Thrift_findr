@@ -45,9 +45,19 @@ class FinetuneConfig:
     regress_weight: float = 1.0  # weight of each regression loss relative to one cross-entropy
     probe_init: bool = False  # start each head from the fitted linear probe on cached frozen features
     ignore_inputs: bool = False  # ablation: image only, without the dataset's input columns (e.g. category)
+    # Train and evaluate on photos under an occlusion condition (thriftfindr.occlusion.CONDITIONS), e.g.
+    # garment_only: everything but the item's garment replaced by the studio background (needs the label maps
+    # of every split from scripts/parse_garments.py). Empty: the photos as they are.
+    input_condition: str = ""
     num_workers: int = 6
     seed: int = 0
     tag: str = ""
+    # Not part of the run name: they change speed and memory, not the method.
+    amp: str = "none"  # none | bf16: autocast the forward pass (MPS / CUDA) to save memory and time
+    # Split each batch into this many chunks: less memory, and the same update up to other dropout masks and
+    # the class-weighted loss being normalized per chunk instead of per batch (a few % per sample).
+    grad_accum: int = 1
+    resume: bool = True  # continue from the run's last finished epoch if a resume file exists
 
     @property
     def run_name(self) -> str:
@@ -62,6 +72,8 @@ class FinetuneConfig:
             parts.append("probeinit")
         if self.ignore_inputs:
             parts.append("noinputs")
+        if self.input_condition:
+            parts.append(self.input_condition.replace("_", ""))
         if self.tag:
             parts.append(self.tag)
         return "_".join(parts)
@@ -86,22 +98,37 @@ class MultiTaskModel(nn.Module):
         self.heads = nn.ModuleDict({t: nn.Sequential(nn.Dropout(dropout), nn.Linear(dim, n))
                                     for t, n in outputs.items()})
 
-    def forward(self, x: torch.Tensor, inputs: dict[str, torch.Tensor] | None = None) -> dict[str, torch.Tensor]:
-        f = self.encoder(x)
+    def condition(self, f: torch.Tensor, inputs: dict[str, torch.Tensor] | None = None) -> torch.Tensor:
+        """Apply the FiLM conditioning of every input column to encoder features."""
         for c in self.inputs:
             gamma, beta = self.film[c](inputs[c]).chunk(2, dim=-1)
             f = f * (1 + gamma) + beta
-        return {t: head(f).squeeze(-1) if t in self.regress else head(f) for t, head in self.heads.items()}
+        return f
+
+    def heads_forward(self, g: torch.Tensor) -> dict[str, torch.Tensor]:
+        return {t: head(g).squeeze(-1) if t in self.regress else head(g) for t, head in self.heads.items()}
+
+    def forward(self, x: torch.Tensor, inputs: dict[str, torch.Tensor] | None = None,
+                return_features: bool = False):
+        """Task outputs; with return_features also the encoder feature f and the conditioned feature g."""
+        f = self.encoder(x)
+        g = self.condition(f, inputs)
+        out = self.heads_forward(g)
+        return (out, f, g) if return_features else out
 
 
-def load_checkpoint(path, device=None) -> tuple[MultiTaskModel, dict]:
+def load_checkpoint(path, device=None, encoder: nn.Module | None = None) -> tuple[MultiTaskModel, dict]:
     """Model in eval mode on `device`, plus the checkpoint (config, classes, inputs, regression stats).
     Checkpoints of heads trained on frozen features (heads.py) hold no encoder weights; the encoder is
-    then the pretrained backbone the features came from."""
+    then the pretrained backbone the features came from, or `encoder` (e.g. nn.Identity() to run the
+    heads on cached features)."""
     ckpt = torch.load(path, map_location="cpu", weights_only=False)
-    model = MultiTaskModel(ckpt["config"]["backbone"], {t: len(c) for t, c in ckpt["classes"].items()},
-                           ckpt.get("regress", {}), {c: len(v) for c, v in ckpt.get("inputs", {}).items()})
     frozen = ckpt["config"].get("frozen_backbone", False)
+    if encoder is not None and not frozen:
+        raise ValueError("a fine-tuned checkpoint carries its own encoder weights; don't pass `encoder`")
+    model = MultiTaskModel(ckpt["config"]["backbone"], {t: len(c) for t, c in ckpt["classes"].items()},
+                           ckpt.get("regress", {}), {c: len(v) for c, v in ckpt.get("inputs", {}).items()},
+                           encoder=encoder)
     missing, unexpected = model.load_state_dict(ckpt["state_dict"], strict=not frozen)
     if unexpected or any(not k.startswith("encoder.") for k in missing):
         raise RuntimeError(f"checkpoint does not match the model: missing {missing}, unexpected {unexpected}")
@@ -175,6 +202,42 @@ def _set_backbone_trainable(model: MultiTaskModel, trainable: bool) -> None:
         p.requires_grad = trainable
 
 
+# Settings that may differ between an interrupted run and its resumption.
+_RUNTIME_FIELDS = ("num_workers", "resume")
+
+
+def resume_paths(cfg: FinetuneConfig):
+    """Per-epoch training state of an unfinished run (model, optimizer, history) and its best epoch's
+    weights; both are deleted once the run's checkpoint and results have been written."""
+    d = paths.CHECKPOINTS_DIR / cfg.dataset
+    return d / f"{cfg.run_name}.resume.pt", d / f"{cfg.run_name}.resume_best.pt"
+
+
+def _same_run(saved: dict, cfg: FinetuneConfig) -> bool:
+    now = {k: v for k, v in asdict(cfg).items() if k not in _RUNTIME_FIELDS}
+    return {k: v for k, v in saved.items() if k not in _RUNTIME_FIELDS} == now
+
+
+def _atomic_save(obj, path) -> None:
+    """Write to a temporary file, then rename, so an interruption never leaves a truncated file."""
+    tmp = path.with_name(path.name + ".tmp")
+    torch.save(obj, tmp)
+    tmp.replace(path)
+
+
+def _chunk_targets(ys: dict[str, torch.Tensor], n: int) -> list[dict[str, torch.Tensor]]:
+    chunks = {t: y.chunk(n) for t, y in ys.items()}
+    return [{t: c[i] for t, c in chunks.items()} for i in range(len(next(iter(chunks.values()))))]
+
+
+def _autocast(device: torch.device, amp: str):
+    if amp == "none":
+        return torch.autocast(device.type, enabled=False)
+    if amp != "bf16":
+        raise ValueError(f"unknown amp mode {amp!r}; choose none or bf16")
+    return torch.autocast(device.type, dtype=torch.bfloat16)
+
+
 def train(cfg: FinetuneConfig) -> dict:
     torch.manual_seed(cfg.seed)
     np.random.seed(cfg.seed)
@@ -188,14 +251,22 @@ def train(cfg: FinetuneConfig) -> dict:
 
     regress = spec.regress
     columns = {**classes, **inputs}  # the dataset yields class indices of the inputs alongside the targets
+    image_fn = {s: None for s in manifest.SPLITS}
+    if cfg.input_condition:
+        from thriftfindr import occlusion
+
+        categories = dict(zip(df.image_id, df.category))
+        image_fn = {s: occlusion.ConditionFn(cfg.input_condition, occlusion.parsing_path(cfg.dataset, s), categories)
+                    for s in manifest.SPLITS}
     train_ds = ManifestDataset(parts["train"], root, train_transform(bspec, cfg.aug, spec.hflip), columns,
-                               regress=regress)
+                               regress=regress, image_fn=image_fn["train"])
     loaders = {"train": DataLoader(train_ds, batch_size=cfg.batch_size, shuffle=True, drop_last=True,
                                    num_workers=cfg.num_workers, persistent_workers=cfg.num_workers > 0,
                                    worker_init_fn=seed_worker,
                                    generator=torch.Generator().manual_seed(cfg.seed))}
     for s in ("val", "test"):
-        loaders[s] = DataLoader(ManifestDataset(parts[s], root, eval_transform(bspec), columns, regress=regress),
+        loaders[s] = DataLoader(ManifestDataset(parts[s], root, eval_transform(bspec), columns, regress=regress,
+                                                image_fn=image_fn[s]),
                                 batch_size=2 * cfg.batch_size, num_workers=cfg.num_workers)
     # mean / std of the log value on train, to standardize regression targets
     stats = {}
@@ -230,27 +301,52 @@ def train(cfg: FinetuneConfig) -> dict:
     steps_per_epoch = len(loaders["train"])
     total, warm = cfg.epochs * steps_per_epoch, steps_per_epoch  # cosine decay after one epoch of linear warmup
     base_lrs = [g["lr"] for g in optimizer.param_groups]
+    if cfg.batch_size % cfg.grad_accum:
+        raise ValueError(f"batch_size {cfg.batch_size} is not divisible by grad_accum {cfg.grad_accum}")
 
     history, best = [], {"score": -1.0}
-    step = 0
-    for epoch in range(cfg.epochs):
+    step, start_epoch = 0, 0
+    resume_path, resume_best_path = resume_paths(cfg)
+    if cfg.resume and resume_path.exists():
+        saved = torch.load(resume_path, map_location="cpu", weights_only=False)
+        if not _same_run(saved["config"], cfg):
+            raise RuntimeError(f"{resume_path} belongs to a run with other settings; delete it to start over")
+        model.load_state_dict(saved["model"])
+        optimizer.load_state_dict(saved["optimizer"])
+        step, start_epoch, history = saved["step"], saved["epoch"], saved["history"]
+        best = {"score": saved["best_score"], "epoch": saved["best_epoch"],
+                "state": torch.load(resume_best_path, map_location="cpu", weights_only=True)}
+        torch.set_rng_state(saved["rng"]["torch"])
+        np.random.set_state(saved["rng"]["numpy"])
+        random.setstate(saved["rng"]["python"])
+        print(f"resuming {cfg.run_name} after epoch {start_epoch} (best so far: epoch {best['epoch']})", flush=True)
+
+    for epoch in range(start_epoch, cfg.epochs):
         frozen = epoch < cfg.warmup_epochs
         _set_backbone_trainable(model, not frozen)
         model.train()
         if frozen:
             model.encoder.eval()  # keep BatchNorm statistics fixed while the backbone is frozen
+        # Reseed per epoch: the same shuffle whether resumed or not (exactly so with num_workers=0; persistent
+        # workers keep their own RNG streams, so a resumed run is equivalent rather than identical).
+        loaders["train"].generator.manual_seed(cfg.seed * 1000 + epoch)
         t0, losses = time.time(), []
         for x, ys in loaders["train"]:
             scale = min(1.0, (step + 1) / warm) * 0.5 * (1 + math.cos(math.pi * min(1.0, step / total)))
             for g, lr in zip(optimizer.param_groups, base_lrs):
                 g["lr"] = lr * scale
-            out = model(x.to(device), {c: ys[c].to(device) for c in inputs})
-            loss = sum(criteria[t](out[t], ys[t].to(device)) for t in classes) + regression_loss(out, ys)
             optimizer.zero_grad(set_to_none=True)
-            loss.backward()
+            loss_sum = 0.0
+            for xc, yc in zip(x.chunk(cfg.grad_accum), _chunk_targets(ys, cfg.grad_accum)):
+                with _autocast(device, cfg.amp):
+                    out = model(xc.to(device), {c: yc[c].to(device) for c in inputs})
+                out = {t: o.float() for t, o in out.items()}
+                loss = sum(criteria[t](out[t], yc[t].to(device)) for t in classes) + regression_loss(out, yc)
+                (loss / cfg.grad_accum).backward()
+                loss_sum += loss.item() / cfg.grad_accum
             nn.utils.clip_grad_norm_(model.parameters(), 1.0)
             optimizer.step()
-            losses.append(loss.item())
+            losses.append(loss_sum)
             step += 1
         val = evaluate_scores(predict(model, loaders["val"], device, stats), parts["val"], classes, regress)
         score = selection_score(val, classes, regress)
@@ -259,9 +355,16 @@ def train(cfg: FinetuneConfig) -> dict:
                         **{f"val_{t}_acc": val[t]["accuracy"] for t in classes},
                         **{f"val_{t}_mdape_pct": val[t]["mdape_pct"] for t in regress}})
         print(json.dumps(history[-1]), flush=True)
+        resume_path.parent.mkdir(parents=True, exist_ok=True)
         if score > best["score"]:
             best = {"score": score, "epoch": epoch + 1,
                     "state": {k: v.detach().cpu().clone() for k, v in model.state_dict().items()}}
+            _atomic_save(best["state"], resume_best_path)
+        _atomic_save({"config": asdict(cfg), "epoch": epoch + 1, "step": step, "history": history,
+                      "model": model.state_dict(), "optimizer": optimizer.state_dict(),
+                      "best_score": best["score"], "best_epoch": best["epoch"],
+                      "rng": {"torch": torch.get_rng_state(), "numpy": np.random.get_state(),
+                              "python": random.getstate()}}, resume_path)
 
     model.load_state_dict(best["state"])
     ckpt = paths.CHECKPOINTS_DIR / cfg.dataset / f"{cfg.run_name}.pt"
@@ -290,6 +393,8 @@ def train(cfg: FinetuneConfig) -> dict:
     out_dir = paths.RESULTS_DIR / cfg.dataset
     (out_dir / "predictions").mkdir(parents=True, exist_ok=True)
     pred = pd.DataFrame({"image_id": parts["test"].image_id})
+    for c in spec.inputs:
+        pred[c] = parts["test"][c]
     for t, names in classes.items():
         pred[f"{t}_true"] = parts["test"][t]
         pred[f"{t}_pred"] = np.asarray(names)[scores["test"][t].argmax(1)]
@@ -298,5 +403,11 @@ def train(cfg: FinetuneConfig) -> dict:
         pred[f"{t}_true"] = parts["test"][t]
         pred[f"{t}_pred"] = scores["test"][t].round(2)
     pred.to_csv(out_dir / "predictions" / f"finetune_{cfg.run_name}.csv", index=False)
-    (out_dir / f"finetune_{cfg.run_name}.json").write_text(json.dumps(results, indent=2))
+    # The results JSON marks the run as done (scripts/run_queue.py), so write it atomically and last, and
+    # only then drop the resume files: a kill before this point resumes instead of retraining.
+    out = out_dir / f"finetune_{cfg.run_name}.json"
+    out.with_name(out.name + ".tmp").write_text(json.dumps(results, indent=2))
+    out.with_name(out.name + ".tmp").replace(out)
+    for p in (resume_path, resume_best_path):
+        p.unlink(missing_ok=True)
     return results

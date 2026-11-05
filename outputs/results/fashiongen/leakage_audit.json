@@ -1,14 +1,14 @@
 {
   "val": {
-    "n": 2711,
+    "n": 2709,
     "exact_copy_in_train": 0,
     "near_duplicate_in_train": 0,
     "clip_cos_ge_0.99_in_train": 0
   },
   "test": {
-    "n": 2706,
+    "n": 2708,
     "exact_copy_in_train": 0,
     "near_duplicate_in_train": 0,
-    "clip_cos_ge_0.99_in_train": 0
+    "clip_cos_ge_0.99_in_train": 1
   }
 }

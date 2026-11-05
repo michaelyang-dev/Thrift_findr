@@ -43,8 +43,9 @@ def apply_style() -> None:
 def save(fig, name: str, out_dir: Path | None = None) -> Path:
     out_dir = Path(out_dir or paths.FIGURES_DIR)
     out_dir.mkdir(parents=True, exist_ok=True)
-    fig.savefig(out_dir / f"{name}.pdf")
-    fig.savefig(out_dir / f"{name}.png")
+    # No creation date in the files, so an unchanged figure is byte-identical when it is redrawn.
+    fig.savefig(out_dir / f"{name}.pdf", metadata={"CreationDate": None})
+    fig.savefig(out_dir / f"{name}.png", metadata={"Software": None})
     plt.close(fig)
     return out_dir / f"{name}.pdf"
 

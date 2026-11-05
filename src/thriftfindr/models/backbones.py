@@ -5,6 +5,8 @@ Every encoder maps a normalized batch (B, 3, 224, 224) to one feature vector per
   dinov2_vits14  DINOv2 ViT-S/14 (Oquab et al. 2024), [CLS] + mean patch token, 768-d
                  (the linear-evaluation feature used in the DINOv2 paper)
   resnet50       ImageNet ResNet-50 (He et al. 2016), global average pool, 2048-d
+  fashionclip_vitb32  FashionCLIP 2.0 (Chia et al. 2022), CLIP ViT-B/32 fine-tuned on Farfetch products,
+                 post-layernorm [CLS] token, 768-d
 """
 
 from __future__ import annotations
@@ -44,6 +46,9 @@ BACKBONES = {
                                   IMAGENET_MEAN, IMAGENET_STD, "bicubic"),
     "resnet50": BackboneSpec("resnet50", "IMAGENET1K_V2", 2048, 232, 224,
                              IMAGENET_MEAN, IMAGENET_STD, "bilinear"),
+    # preprocessing from its preprocessor_config.json: shorter side 224, centre crop 224, bicubic, CLIP mean / std
+    "fashionclip_vitb32": BackboneSpec("fashionclip_vitb32", "patrickjohncyh/fashion-clip", 768, 224, 224,
+                                       CLIP_MEAN, CLIP_STD, "bicubic"),
 }
 
 
@@ -87,7 +92,7 @@ class ResNetEncoder(nn.Module):
 
 def load_encoder(name: str) -> nn.Module:
     spec = BACKBONES[name]
-    if name.startswith("clip"):
+    if name.startswith(("clip", "fashionclip")):
         return CLIPEncoder(spec.source)
     if name.startswith("dinov2"):
         return DINOv2Encoder(spec.source)
@@ -95,6 +100,10 @@ def load_encoder(name: str) -> nn.Module:
 
 
 def default_device() -> torch.device:
+    """MPS, then CUDA, then CPU; THRIFTFINDR_DEVICE (e.g. "cpu") overrides, e.g. to keep a demo or a test
+    off a GPU that a training run is using."""
+    if os.environ.get("THRIFTFINDR_DEVICE"):
+        return torch.device(os.environ["THRIFTFINDR_DEVICE"])
     if torch.backends.mps.is_available():
         return torch.device("mps")
     if torch.cuda.is_available():

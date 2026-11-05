@@ -31,9 +31,21 @@ reports/**/missfont.log
 # copyright); rebuild them with scripts/make_report_assets.py and latexmk instead
 reports/midterm/figures/samples.*
 reports/midterm/midterm.pdf
+reports/final/figures/*_images.*
+reports/final/final.pdf
+
+# Exported predictions/embeddings (large) and our own thrift-store photos and their results (private)
+outputs/scores/
+outputs/real/
 
 # OS / editors
 .DS_Store
 .vscode/
 .env
 
+reports/final/slides/slides.pdf
+reports/final/slides/slides_notes.pdf
+reports/**/*.nav
+reports/**/*.snm
+reports/**/*.toc
+reports/**/*.vrb

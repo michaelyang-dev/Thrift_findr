@@ -1,0 +1,211 @@
+{
+  "results": "outputs/results/fashiongen/robustness_final.json",
+  "results_sha1": "6dc149409341ecf71b7d59c8da3f161cb2f11324",
+  "manifest_fingerprint": "273706cd6e9c",
+  "n_test": 2708,
+  "conditions": [
+    [
+      "clean",
+      0
+    ],
+    [
+      "blur",
+      1
+    ],
+    [
+      "blur",
+      2
+    ],
+    [
+      "blur",
+      3
+    ],
+    [
+      "glare",
+      1
+    ],
+    [
+      "glare",
+      2
+    ],
+    [
+      "glare",
+      3
+    ],
+    [
+      "rotate",
+      1
+    ],
+    [
+      "rotate",
+      2
+    ],
+    [
+      "rotate",
+      3
+    ],
+    [
+      "perspective",
+      1
+    ],
+    [
+      "perspective",
+      2
+    ],
+    [
+      "perspective",
+      3
+    ],
+    [
+      "jpeg",
+      1
+    ],
+    [
+      "jpeg",
+      2
+    ],
+    [
+      "jpeg",
+      3
+    ],
+    [
+      "dark",
+      1
+    ],
+    [
+      "dark",
+      2
+    ],
+    [
+      "dark",
+      3
+    ]
+  ],
+  "runs": [
+    "heads_clip_vitb16",
+    "clip_vitb16_strong_category",
+    "clip_vitb16_strong_noinputs_category"
+  ],
+  "checkpoints": {
+    "heads_clip_vitb16": {
+      "path": "outputs/checkpoints/fashiongen/heads_clip_vitb16.pt",
+      "size": 130259,
+      "mtime": 1793240465.8459046,
+      "modified": "2026-10-28 21:21:05",
+      "sha1": "1b0e1a8cee87ecdd848d7d33c55bddd0200c6eac"
+    },
+    "clip_vitb16_strong_category": {
+      "path": "outputs/checkpoints/fashiongen/clip_vitb16_strong_category.pt",
+      "size": 343396723,
+      "mtime": 1793824250.3903317,
+      "modified": "2026-11-04 14:30:50",
+      "sha1": "5727609387d3d733e9f4d21b9984474f53622bc0"
+    },
+    "clip_vitb16_strong_noinputs_category": {
+      "path": "outputs/checkpoints/fashiongen/clip_vitb16_strong_noinputs_category.pt",
+      "size": 343330636,
+      "mtime": 1793842615.5874794,
+      "modified": "2026-11-04 19:36:55",
+      "sha1": "c8e2f10808fc7931e188278d3a15ae9e2361eb05"
+    }
+  },
+  "clean_check": {
+    "heads_clip_vitb16": {
+      "exported scores (outputs/scores/fashiongen/heads_clip_vitb16.npz)": {
+        "reference": {
+          "brand_accuracy": 0.5476366322008862,
+          "season_accuracy": 0.5915805022156573,
+          "price_mdape_pct": 30.98388003200129,
+          "price_within_25pct": 0.40731166912850814
+        },
+        "difference_pp": {
+          "brand_accuracy": 0.0,
+          "season_accuracy": 0.0,
+          "price_mdape_pct": 0.0,
+          "price_within_25pct": 0.0
+        },
+        "large": []
+      },
+      "results JSON (outputs/results/fashiongen/heads_clip_vitb16.json)": {
+        "reference": {
+          "brand_accuracy": 0.5476366322008862,
+          "season_accuracy": 0.5915805022156573,
+          "price_mdape_pct": 30.98388003200129,
+          "price_within_25pct": 0.40731166912850814
+        },
+        "difference_pp": {
+          "brand_accuracy": 0.0,
+          "season_accuracy": 0.0,
+          "price_mdape_pct": 0.0,
+          "price_within_25pct": 0.0
+        },
+        "large": []
+      }
+    },
+    "clip_vitb16_strong_category": {
+      "exported scores (outputs/scores/fashiongen/clip_vitb16_strong_category.npz)": {
+        "reference": {
+          "brand_accuracy": 0.6646971935007385,
+          "season_accuracy": 0.7980059084194978,
+          "price_mdape_pct": 26.968805052153865,
+          "price_within_25pct": 0.465288035450517
+        },
+        "difference_pp": {
+          "brand_accuracy": 0.0,
+          "season_accuracy": 0.0,
+          "price_mdape_pct": 0.0,
+          "price_within_25pct": 0.0
+        },
+        "large": []
+      },
+      "results JSON (outputs/results/fashiongen/finetune_clip_vitb16_strong_category.json)": {
+        "reference": {
+          "brand_accuracy": 0.6646971935007385,
+          "season_accuracy": 0.7980059084194978,
+          "price_mdape_pct": 26.968805052153865,
+          "price_within_25pct": 0.465288035450517
+        },
+        "difference_pp": {
+          "brand_accuracy": 0.0,
+          "season_accuracy": 0.0,
+          "price_mdape_pct": 0.0,
+          "price_within_25pct": 0.0
+        },
+        "large": []
+      }
+    },
+    "clip_vitb16_strong_noinputs_category": {
+      "exported scores (outputs/scores/fashiongen/clip_vitb16_strong_noinputs_category.npz)": {
+        "reference": {
+          "brand_accuracy": 0.6724519940915805,
+          "season_accuracy": 0.7983751846381093,
+          "price_mdape_pct": 29.31826571891022,
+          "price_within_25pct": 0.42651403249630726
+        },
+        "difference_pp": {
+          "brand_accuracy": 0.0,
+          "season_accuracy": 0.0,
+          "price_mdape_pct": 0.0,
+          "price_within_25pct": 0.0
+        },
+        "large": []
+      },
+      "results JSON (outputs/results/fashiongen/finetune_clip_vitb16_strong_noinputs_category.json)": {
+        "reference": {
+          "brand_accuracy": 0.6724519940915805,
+          "season_accuracy": 0.7983751846381093,
+          "price_mdape_pct": 29.31826571891022,
+          "price_within_25pct": 0.42651403249630726
+        },
+        "difference_pp": {
+          "brand_accuracy": 0.0,
+          "season_accuracy": 0.0,
+          "price_mdape_pct": 0.0,
+          "price_within_25pct": 0.0
+        },
+        "large": []
+      }
+    }
+  },
+  "written": "2026-11-05 01:13:56"
+}

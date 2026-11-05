@@ -1,0 +1,21 @@
+\begin{abstract}
+\noindent Thrift Findr predicts the design house, the selling season (one of nine, SS2014--SS2018) and the
+original retail price (MSRP) of a garment by one of nine archive houses (Comme des Gar\c{c}ons, Maison
+Margiela, Undercover, \dots) from a photo and its category, shows comparable catalog items, and reads the
+label's brand name and printed date codes. Trained on the 13,542 training photos of an 18,959-photo
+Fashion-Gen catalog subset, a CLIP ViT-B/16 fine-tuned with category-conditioned heads \ifoneseed{(one training run so far)}{(mean of \FTCatSeeds{} training runs)} names the house for \FTCatBrandAcc\% and the season for \FTCatSeasonAcc\% of the test photos (the same
+heads on frozen CLIP features: \FRCatBrandAcc\% and \FRCatSeasonAcc\%), and for \MVFTCatBrandAcc\% and
+\MVFTCatSeasonAcc\% of the products when all photos of a product are combined. The category input\ifnum\CatInputAccNull=1{} does not
+measurably change brand or season accuracy but\fi{} improves the price head\ifnum\DiffCatvsImgFTBrandSig=1{} and, fine-tuned, costs about
+\DiffCatvsImgFTBrandAbs{} points of house accuracy\fi. Comparable items of the same
+category, retrieved with fine-tuned features and blended with a price head, estimate the retail price with a
+median error of \PriceBestMdAPE\% (the run chosen on validation), lower than the \PriceOracleMdAPE\% error of the
+median price of the item's true brand and category, mostly by finding styles the catalog also sells in another colour. An occlusion study based on human parsing shows that the season is read
+mostly from the catalog's photo shoot rather than from the garment (\OccFTCatNoGarmentSeason\% season accuracy
+with the garment painted out, \OccFTCatGarmentOnlySeason\% with the garment alone\ifgarmentonly{, and
+\OccGOCatGarmentOnlySeason\% on garment-only photos for a model trained on them}{}), cues that a
+thrift-store photo does not have.\IfFileExists{tables/runway.tex}{ On real runway photos of eight of the houses,
+the fine-tuned model\ifoneseed{}{ (its seed-0 run)} names the house for only \RunwayFTCatBrand\% of the photos, against
+\RunwayMajorityShare\% for always naming the most common house.}{} We also compare the frozen and fine-tuned models' Grad-CAM maps, measure robustness to phone-photo
+corruptions, test the label reader on rendered labels, and provide a demo application.
+\end{abstract}

@@ -10,7 +10,8 @@ from thriftfindr.data.transforms import AUG_STRENGTHS
 from thriftfindr.finetune import FinetuneConfig, train
 from thriftfindr.models.backbones import BACKBONES
 
-CHOICES = {"aug": AUG_STRENGTHS, "backbone": tuple(BACKBONES)}
+CHOICES = {"aug": AUG_STRENGTHS, "backbone": tuple(BACKBONES), "amp": ("none", "bf16"),
+           "input_condition": ("", "no_head", "no_shoes_legs", "garment_only", "no_garment")}
 
 
 def main() -> None:
@@ -21,7 +22,7 @@ def main() -> None:
         if f.name == "dataset":
             continue
         if isinstance(f.default, bool):
-            parser.add_argument(flag, action="store_true")
+            parser.add_argument(flag, action=argparse.BooleanOptionalAction, default=f.default)
         else:
             parser.add_argument(flag, type=type(f.default), default=f.default, choices=CHOICES.get(f.name))
     cfg = FinetuneConfig(**vars(parser.parse_args()))

@@ -1,0 +1,21 @@
+\begin{table*}[t]\centering\small
+\caption{Fashion-Gen test results (2,708 images of 651 products; \%). Model rows: mean $\pm$ population standard deviation (ddof\,=\,0, as in the midterm) over 3 training seeds. This spread is training-seed variation only; the test sample adds more: a single run's 95\% bootstrap interval over test products is about $\pm$3.0 (brand accuracy), $\pm$2.8 (season accuracy) and $\pm$1.9 (MdAPE) points. MdAPE = median absolute percentage error of the predicted MSRP (lower is better); $\leq$25\% = share of predictions within 25\% of the true MSRP. Nearest neighbours: similarity-weighted geometric mean MSRP of the $k$ most similar training items (same category: only items of the query's category). The fusion is $\exp(w \log p_{\mathrm{head}} + (1-w) \log p_{k\mathrm{NN}})$, with $w$ chosen on validation. The fine-tuned price-only rows are the single run with the lowest validation MdAPE (seed 2; Table~\ref{tab:price} gives the means over seeds). No-image rows predict the most common training class and the median training MSRP, overall or within the query's category. The last row looks up the median MSRP of the \emph{true} brand and category, so it is a reference for a perfect brand classifier, not a baseline.}\label{tab:main}
+\setlength{\tabcolsep}{4pt}%
+\setbox0=\hbox{\begin{tabular}{lcccccc}\toprule
+ & \multicolumn{2}{c}{Brand} & \multicolumn{2}{c}{Season} & \multicolumn{2}{c}{MSRP} \\\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}
+Method & Acc. & F1 & Acc. & F1 & MdAPE $\downarrow$ & $\leq$25\% \\\midrule
+Most common overall (no image) & 28.8 & 5.0 & 17.2 & 3.3 & 44.5 & 26.4 \\
+Most common for category (no image) & 30.5 & 9.0 & 18.0 & 6.2 & 38.6 & 30.5 \\\midrule
+Frozen CLIP, image only & 55.1\,{\scriptsize$\pm$0.4} & 52.3\,{\scriptsize$\pm$0.3} & 58.5\,{\scriptsize$\pm$0.2} & 59.0\,{\scriptsize$\pm$0.3} & 34.2\,{\scriptsize$\pm$0.2} & 37.1\,{\scriptsize$\pm$0.3} \\
+Frozen CLIP + category & 55.0\,{\scriptsize$\pm$0.3} & 52.4\,{\scriptsize$\pm$0.1} & 58.9\,{\scriptsize$\pm$0.3} & 59.7\,{\scriptsize$\pm$0.1} & 30.8\,{\scriptsize$\pm$0.2} & 41.0\,{\scriptsize$\pm$0.6} \\
+Fine-tuned CLIP, image only & 68.3\,{\scriptsize$\pm$1.1} & 64.6\,{\scriptsize$\pm$1.0} & 79.4\,{\scriptsize$\pm$0.3} & 80.3\,{\scriptsize$\pm$0.4} & 30.0\,{\scriptsize$\pm$0.5} & 42.5\,{\scriptsize$\pm$0.3} \\
+Fine-tuned CLIP + category & 67.1\,{\scriptsize$\pm$1.0} & 63.4\,{\scriptsize$\pm$1.2} & 79.6\,{\scriptsize$\pm$0.1} & 80.5\,{\scriptsize$\pm$0.2} & 27.2\,{\scriptsize$\pm$0.2} & 46.2\,{\scriptsize$\pm$0.3} \\\midrule
+\multicolumn{7}{l}{\emph{Price only, frozen CLIP features}} \\
+\quad Nearest neighbours, any category ($k$=5) & --- & --- & --- & --- & 33.8 & 39.4 \\
+\quad Nearest neighbours, same category ($k$=5) & --- & --- & --- & --- & 28.5 & 45.0 \\
+\multicolumn{7}{l}{\emph{Price only, fine-tuned CLIP + category: its head and features}} \\
+\quad Price head + same-category neighbours ($k$=3, $w$=0.4) & --- & --- & --- & --- & 23.2 & 53.0 \\\midrule
+\emph{Median price of true brand + category} & --- & --- & --- & --- & \emph{27.9} & \emph{45.8} \\
+\bottomrule\end{tabular}}%
+\ifdim\wd0>\linewidth\relax\ifdefined\resizebox\resizebox{\linewidth}{!}{\usebox0}\else\usebox0\fi\else\usebox0\fi
+\end{table*}

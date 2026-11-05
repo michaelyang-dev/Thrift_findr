@@ -1,0 +1,141 @@
+# Experiments for the final report, run in order by scripts/run_queue.py (one GPU job at a time).
+# A job is skipped once all its outputs exist. Fine-tuning uses the midterm recipe (8 epochs, batch 64,
+# 1 frozen warm-up epoch, strong phone-photo augmentation); --grad-accum 2 computes each batch of 64 as
+# two halves of 32 to fit a 16 GB laptop: the same update up to dropout masks and the per-half
+# normalization of the class-weighted loss.
+
+jobs:
+- name: ft_category_s0
+  cmd: [scripts/finetune.py, --dataset, fashiongen, --backbone, clip_vitb16, --tag, category, --grad-accum, '2', --num-workers,
+    '3']
+  outputs: [outputs/results/fashiongen/finetune_clip_vitb16_strong_category.json]
+- name: export_ft_category_s0
+  requires: [ft_category_s0]
+  cmd: [scripts/export_predictions.py, outputs/checkpoints/fashiongen/clip_vitb16_strong_category.pt, --num-workers, '3']
+  outputs: [outputs/scores/fashiongen/clip_vitb16_strong_category.npz]
+- name: ft_imageonly_s0
+  cmd: [scripts/finetune.py, --dataset, fashiongen, --backbone, clip_vitb16, --tag, category, --ignore-inputs, --grad-accum,
+    '2', --num-workers, '3']
+  outputs: [outputs/results/fashiongen/finetune_clip_vitb16_strong_noinputs_category.json]
+- name: export_ft_imageonly_s0
+  requires: [ft_imageonly_s0]
+  cmd: [scripts/export_predictions.py, outputs/checkpoints/fashiongen/clip_vitb16_strong_noinputs_category.pt, --num-workers,
+    '3']
+  outputs: [outputs/scores/fashiongen/clip_vitb16_strong_noinputs_category.npz]
+- name: features_dinov2_resnet
+  cmd: [scripts/extract_features.py, --dataset, fashiongen, --backbones, dinov2_vits14, resnet50, --batch-size, '64']
+  outputs: [outputs/features/fashiongen/dinov2_vits14.npz, outputs/features/fashiongen/resnet50.npz]
+- name: baselines
+  cmd: [scripts/run_baselines.py, --dataset, fashiongen, --backbones, clip_vitb16, dinov2_vits14, resnet50]
+  outputs: [outputs/results/fashiongen/baselines.json]
+  requires: [features_dinov2_resnet]
+- name: features_fashionclip
+  cmd: [scripts/extract_features.py, --dataset, fashiongen, --backbones, fashionclip_vitb32, --batch-size, '64']
+  outputs: [outputs/features/fashiongen/fashionclip_vitb32.npz]
+- name: baselines_fashionclip
+  requires: [features_fashionclip, baselines]
+  cmd: [scripts/run_baselines.py, --dataset, fashiongen, --backbones, fashionclip_vitb32]
+  outputs: [outputs/results/fashiongen/predictions/fashionclip_vitb32_linear_probe.csv]
+- name: robustness_final
+  requires: [ft_category_s0, ft_imageonly_s0]
+  cmd: [scripts/eval_robustness_final.py, --num-workers, '3']
+  outputs: [outputs/results/fashiongen/robustness_final.complete]
+- name: explain_ft_category_s0
+  requires: [export_ft_category_s0]
+  cmd: [scripts/explain.py, outputs/checkpoints/fashiongen/clip_vitb16_strong_category.pt, --n, '12']
+  outputs: [outputs/results/fashiongen/explain_clip_vitb16_strong_category.json]
+- name: parse_garments
+  cmd: [scripts/parse_garments.py, --split, test]
+  outputs: [outputs/masks/fashiongen/test_parsing.npz]
+- name: occlusion
+  requires: [parse_garments, ft_category_s0, ft_imageonly_s0]
+  cmd: [scripts/eval_occlusion.py, --num-workers, '3']
+  outputs: [outputs/results/fashiongen/occlusion.complete]
+- name: runway_transfer
+  requires: [ft_category_s0, ft_imageonly_s0]
+  cmd: [scripts/eval_runway.py, --num-workers, '3']
+  outputs: [reports/final/tables/runway.tex]
+- name: parse_train
+  cmd: [scripts/parse_garments.py, --split, train]
+  outputs: [outputs/masks/fashiongen/train_parsing.npz]
+- name: parse_val
+  cmd: [scripts/parse_garments.py, --split, val]
+  outputs: [outputs/masks/fashiongen/val_parsing.npz]
+- name: runway_transfer_retry
+  requires: [ft_category_s0, ft_imageonly_s0]
+  cmd: [scripts/eval_runway.py, --num-workers, '3']
+  outputs: [reports/final/tables/runway.tex]
+- name: ft_garmentonly_s0
+  requires: [parse_train, parse_val, parse_garments]
+  cmd: [scripts/finetune.py, --dataset, fashiongen, --backbone, clip_vitb16, --tag, category, --input-condition, garment_only,
+    --grad-accum, '2', --num-workers, '3']
+  outputs: [outputs/results/fashiongen/finetune_clip_vitb16_strong_garmentonly_category.json]
+- name: occlusion_garmentonly
+  requires: [ft_garmentonly_s0, occlusion]
+  cmd: [scripts/eval_occlusion_run.py, outputs/checkpoints/fashiongen/clip_vitb16_strong_garmentonly_category.pt, --num-workers,
+    '3']
+  outputs: [outputs/results/fashiongen/occlusion_clip_vitb16_strong_garmentonly_category.done]
+- name: compare_garmentonly
+  requires: [occlusion_garmentonly]
+  cmd: [scripts/compare_occlusion_runs.py, clip_vitb16_strong_garmentonly_category, clip_vitb16_strong_category]
+  outputs: [outputs/results/fashiongen/occlusion_compare_clip_vitb16_strong_garmentonly_category__clip_vitb16_strong_category.json]
+- name: runway_padded
+  requires: [ft_category_s0, ft_imageonly_s0]
+  cmd: [scripts/eval_runway.py, --pad, --num-workers, '3']
+  outputs: [outputs/results/europeana_runway/fashiongen_transfer_padded.json]
+- name: refresh_garmentonly
+  requires: [compare_garmentonly, runway_padded]
+  cmd: [scripts/refresh_report.py, --marker, outputs/logs/refresh/refresh_garmentonly.done]
+  outputs: [outputs/logs/refresh/refresh_garmentonly.done]
+- name: ft_category_s1
+  cmd: [scripts/finetune.py, --dataset, fashiongen, --backbone, clip_vitb16, --tag, category, --seed, '1', --grad-accum, '2',
+    --num-workers, '3']
+  outputs: [outputs/results/fashiongen/finetune_clip_vitb16_strong_seed1_category.json]
+- name: export_ft_category_s1
+  requires: [ft_category_s1]
+  cmd: [scripts/export_predictions.py, outputs/checkpoints/fashiongen/clip_vitb16_strong_seed1_category.pt, --num-workers,
+    '3']
+  outputs: [outputs/scores/fashiongen/clip_vitb16_strong_seed1_category.npz]
+- name: refresh_category_s1
+  requires: [export_ft_category_s1]
+  cmd: [scripts/refresh_report.py, --marker, outputs/logs/refresh/refresh_category_s1.done]
+  outputs: [outputs/logs/refresh/refresh_category_s1.done]
+- name: ft_category_s2
+  cmd: [scripts/finetune.py, --dataset, fashiongen, --backbone, clip_vitb16, --tag, category, --seed, '2', --grad-accum, '2',
+    --num-workers, '3']
+  outputs: [outputs/results/fashiongen/finetune_clip_vitb16_strong_seed2_category.json]
+- name: export_ft_category_s2
+  requires: [ft_category_s2]
+  cmd: [scripts/export_predictions.py, outputs/checkpoints/fashiongen/clip_vitb16_strong_seed2_category.pt, --num-workers,
+    '3']
+  outputs: [outputs/scores/fashiongen/clip_vitb16_strong_seed2_category.npz]
+- name: refresh_category_s2
+  requires: [export_ft_category_s2]
+  cmd: [scripts/refresh_report.py, --marker, outputs/logs/refresh/refresh_category_s2.done]
+  outputs: [outputs/logs/refresh/refresh_category_s2.done]
+- name: ft_imageonly_s1
+  cmd: [scripts/finetune.py, --dataset, fashiongen, --backbone, clip_vitb16, --tag, category, --ignore-inputs, --seed, '1',
+    --grad-accum, '2', --num-workers, '3']
+  outputs: [outputs/results/fashiongen/finetune_clip_vitb16_strong_seed1_noinputs_category.json]
+- name: export_ft_imageonly_s1
+  requires: [ft_imageonly_s1]
+  cmd: [scripts/export_predictions.py, outputs/checkpoints/fashiongen/clip_vitb16_strong_seed1_noinputs_category.pt, --num-workers,
+    '3']
+  outputs: [outputs/scores/fashiongen/clip_vitb16_strong_seed1_noinputs_category.npz]
+- name: refresh_imageonly_s1
+  requires: [export_ft_imageonly_s1]
+  cmd: [scripts/refresh_report.py, --marker, outputs/logs/refresh/refresh_imageonly_s1.done]
+  outputs: [outputs/logs/refresh/refresh_imageonly_s1.done]
+- name: ft_imageonly_s2
+  cmd: [scripts/finetune.py, --dataset, fashiongen, --backbone, clip_vitb16, --tag, category, --ignore-inputs, --seed, '2',
+    --grad-accum, '2', --num-workers, '3']
+  outputs: [outputs/results/fashiongen/finetune_clip_vitb16_strong_seed2_noinputs_category.json]
+- name: export_ft_imageonly_s2
+  requires: [ft_imageonly_s2]
+  cmd: [scripts/export_predictions.py, outputs/checkpoints/fashiongen/clip_vitb16_strong_seed2_noinputs_category.pt, --num-workers,
+    '3']
+  outputs: [outputs/scores/fashiongen/clip_vitb16_strong_seed2_noinputs_category.npz]
+- name: refresh_imageonly_s2
+  requires: [export_ft_imageonly_s2]
+  cmd: [scripts/refresh_report.py, --marker, outputs/logs/refresh/refresh_imageonly_s2.done]
+  outputs: [outputs/logs/refresh/refresh_imageonly_s2.done]

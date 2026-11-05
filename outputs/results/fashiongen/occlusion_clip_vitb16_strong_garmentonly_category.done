@@ -1,0 +1,9 @@
+{
+  "run": "clip_vitb16_strong_garmentonly_category",
+  "checkpoint": {
+    "path": "outputs/checkpoints/fashiongen/clip_vitb16_strong_garmentonly_category.pt",
+    "size": 343399459,
+    "mtime": 1793864952.2101882,
+    "sha1": "3a691fa9d24c569e02946f7122ae4632c59a3240"
+  }
+}

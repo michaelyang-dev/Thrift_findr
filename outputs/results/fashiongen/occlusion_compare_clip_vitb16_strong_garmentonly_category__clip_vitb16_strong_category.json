@@ -1,0 +1,127 @@
+{
+  "run": "clip_vitb16_strong_garmentonly_category",
+  "reference": "clip_vitb16_strong_category",
+  "labels": {
+    "clip_vitb16_strong_garmentonly_category": "clip_vitb16_strong_garmentonly_category",
+    "clip_vitb16_strong_category": "Fine-tuned + category"
+  },
+  "checkpoints": {
+    "clip_vitb16_strong_garmentonly_category": {
+      "path": "outputs/checkpoints/fashiongen/clip_vitb16_strong_garmentonly_category.pt",
+      "size": 343399459,
+      "mtime": 1793864952.2101882,
+      "sha1": "3a691fa9d24c569e02946f7122ae4632c59a3240"
+    },
+    "clip_vitb16_strong_category": {
+      "path": "outputs/checkpoints/fashiongen/clip_vitb16_strong_category.pt",
+      "size": 343396723,
+      "mtime": 1793824250.3903317,
+      "sha1": "5727609387d3d733e9f4d21b9984474f53622bc0"
+    }
+  },
+  "n": 2708,
+  "n_groups": 558,
+  "n_boot": 2000,
+  "conditions": {
+    "clean": {
+      "brand": {
+        "run_accuracy": 0.44165435745937964,
+        "reference_accuracy": 0.6646971935007385,
+        "difference": -0.22304283604135894,
+        "difference_ci95": [-0.2539145180980747, -0.19217868832597243]
+      },
+      "season": {
+        "run_accuracy": 0.336410635155096,
+        "reference_accuracy": 0.7980059084194978,
+        "difference": -0.46159527326440175,
+        "difference_ci95": [-0.49887334177678694, -0.42484046905691025]
+      },
+      "price": {
+        "run_mdape_pct": 33.805493811568574,
+        "reference_mdape_pct": 26.969369211951776,
+        "difference": 6.836124599616799,
+        "difference_ci95": [4.718453019228506, 8.926757740639534]
+      }
+    },
+    "no_head": {
+      "brand": {
+        "run_accuracy": 0.4586410635155096,
+        "reference_accuracy": 0.5657311669128509,
+        "difference": -0.10709010339734121,
+        "difference_ci95": [-0.13559240946156145, -0.07753001987479506]
+      },
+      "season": {
+        "run_accuracy": 0.36004431314623336,
+        "reference_accuracy": 0.5398818316100443,
+        "difference": -0.17983751846381094,
+        "difference_ci95": [-0.21538606403013183, -0.1448131151841934]
+      },
+      "price": {
+        "run_mdape_pct": 33.871014964215995,
+        "reference_mdape_pct": 30.24104610473326,
+        "difference": 3.6299688594827337,
+        "difference_ci95": [1.6685234801681386, 5.4151917342303495]
+      }
+    },
+    "no_shoes_legs": {
+      "brand": {
+        "run_accuracy": 0.45457902511078285,
+        "reference_accuracy": 0.6429098966026587,
+        "difference": -0.1883308714918759,
+        "difference_ci95": [-0.21773372261418925, -0.16002432775429357]
+      },
+      "season": {
+        "run_accuracy": 0.3408419497784343,
+        "reference_accuracy": 0.7832348596750369,
+        "difference": -0.4423929098966027,
+        "difference_ci95": [-0.4795474723874257, -0.4060781346899123]
+      },
+      "price": {
+        "run_mdape_pct": 33.82537878787879,
+        "reference_mdape_pct": 29.1172841151386,
+        "difference": 4.7080946727401916,
+        "difference_ci95": [2.692297620214723, 6.913144578818836]
+      }
+    },
+    "garment_only": {
+      "brand": {
+        "run_accuracy": 0.49704579025110784,
+        "reference_accuracy": 0.36336779911373707,
+        "difference": 0.13367799113737075,
+        "difference_ci95": [0.10646010993008123, 0.1624278308433115]
+      },
+      "season": {
+        "run_accuracy": 0.34601181683899557,
+        "reference_accuracy": 0.25738552437223045,
+        "difference": 0.08862629246676514,
+        "difference_ci95": [0.060916153366540826, 0.1169641522509205]
+      },
+      "price": {
+        "run_mdape_pct": 30.336558448516016,
+        "reference_mdape_pct": 37.87022831050228,
+        "difference": -7.533669861986262,
+        "difference_ci95": [-10.674447117603625, -4.938260821309648]
+      }
+    },
+    "no_garment": {
+      "brand": {
+        "run_accuracy": 0.21750369276218612,
+        "reference_accuracy": 0.4601181683899557,
+        "difference": -0.24261447562776958,
+        "difference_ci95": [-0.27716842060697927, -0.20967886982364659]
+      },
+      "season": {
+        "run_accuracy": 0.21787296898079764,
+        "reference_accuracy": 0.7226735598227474,
+        "difference": -0.5048005908419497,
+        "difference_ci95": [-0.5400012685755708, -0.46956911106444144]
+      },
+      "price": {
+        "run_mdape_pct": 39.2542748917749,
+        "reference_mdape_pct": 35.62215686274509,
+        "difference": 3.6321180290298045,
+        "difference_ci95": [1.8371036864695869, 6.258254135411052]
+      }
+    }
+  }
+}

@@ -1,0 +1,12 @@
+\begin{table}[t]\centering\footnotesize
+\caption{The same fine-tuning recipe trained on the full photos or on garment-only photos (the parser's garment on the white backdrop), both scored on the same test photos: house and season accuracy (\%) and MdAPE (\%, lower is better). Difference: garment-only minus full-photo training, with a 95\% interval that resamples whole product groups (2,708 photos, 558 groups). Seed 0 of each model.}\label{tab:garment_only}
+\setlength{\tabcolsep}{3pt}\begin{tabular}{@{}llccl@{}}\toprule
+Test photo & & \multicolumn{2}{c}{Trained on} & \\\cmidrule(lr){3-4}
+ & & full & garment only & Difference \\\midrule
+Garment only & House & 36.3 & 49.7 & $+$13.4 {\scriptsize[$+$10.6, $+$16.2]} \\
+ & Season & 25.7 & 34.6 & $+$8.9 {\scriptsize[$+$6.1, $+$11.7]} \\
+ & MdAPE & 37.9 & 30.3 & $-$7.5 {\scriptsize[$-$10.7, $-$4.9]} \\\midrule
+Full photo & House & 66.5 & 44.2 & $-$22.3 {\scriptsize[$-$25.4, $-$19.2]} \\
+ & Season & 79.8 & 33.6 & $-$46.2 {\scriptsize[$-$49.9, $-$42.5]} \\
+ & MdAPE & 27.0 & 33.8 & $+$6.8 {\scriptsize[$+$4.7, $+$8.9]} \\
+\bottomrule\end{tabular}\end{table}

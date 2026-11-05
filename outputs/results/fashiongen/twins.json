@@ -1,0 +1,229 @@
+{
+  "definition": "a training product of another product id with the same house, category, retail price and name once leading colour words are dropped",
+  "n_test_photos": 2708,
+  "n_test_products": 651,
+  "twin_photos": 465,
+  "twin_products": 112,
+  "accuracy": {
+    "finetuned_category": {
+      "all": {
+        "brand": {
+          "accuracy": 0.670605612998523,
+          "ci95": [
+            0.6425604670802509,
+            0.6987952937029438
+          ],
+          "n": 2708
+        },
+        "season": {
+          "accuracy": 0.7964057114721811,
+          "ci95": [
+            0.773022265739072,
+            0.8214068155258527
+          ],
+          "n": 2708
+        }
+      },
+      "twin": {
+        "brand": {
+          "accuracy": 0.7842293906810036,
+          "ci95": [
+            0.7266380080256428,
+            0.8365885659833456
+          ],
+          "n": 465
+        },
+        "season": {
+          "accuracy": 0.8659498207885303,
+          "ci95": [
+            0.8226748848232254,
+            0.9049862122358794
+          ],
+          "n": 465
+        }
+      },
+      "no_twin": {
+        "brand": {
+          "accuracy": 0.6470500817357705,
+          "ci95": [
+            0.6160671551081738,
+            0.6773477935598184
+          ],
+          "n": 2243
+        },
+        "season": {
+          "accuracy": 0.7819884083816317,
+          "ci95": [
+            0.753977180281495,
+            0.8090544539411844
+          ],
+          "n": 2243
+        }
+      },
+      "runs": [
+        "finetune_clip_vitb16_strong_category",
+        "finetune_clip_vitb16_strong_seed1_category",
+        "finetune_clip_vitb16_strong_seed2_category"
+      ]
+    },
+    "finetuned_image": {
+      "all": {
+        "brand": {
+          "accuracy": 0.6829148202855735,
+          "ci95": [
+            0.6540779527299134,
+            0.7118047938517321
+          ],
+          "n": 2708
+        },
+        "season": {
+          "accuracy": 0.7943131462333826,
+          "ci95": [
+            0.7705841810408374,
+            0.8185898528423369
+          ],
+          "n": 2708
+        }
+      },
+      "twin": {
+        "brand": {
+          "accuracy": 0.8064516129032258,
+          "ci95": [
+            0.7517311528021476,
+            0.8553194662604916
+          ],
+          "n": 465
+        },
+        "season": {
+          "accuracy": 0.8551971326164874,
+          "ci95": [
+            0.8096189004271351,
+            0.8966054300321861
+          ],
+          "n": 465
+        }
+      },
+      "no_twin": {
+        "brand": {
+          "accuracy": 0.6573042056769206,
+          "ci95": [
+            0.6265102570291098,
+            0.6889309230906352
+          ],
+          "n": 2243
+        },
+        "season": {
+          "accuracy": 0.7816911873978304,
+          "ci95": [
+            0.752880816693281,
+            0.8091387039771841
+          ],
+          "n": 2243
+        }
+      },
+      "runs": [
+        "finetune_clip_vitb16_strong_noinputs_category",
+        "finetune_clip_vitb16_strong_seed1_noinputs_category",
+        "finetune_clip_vitb16_strong_seed2_noinputs_category"
+      ]
+    },
+    "frozen_category": {
+      "all": {
+        "brand": {
+          "accuracy": 0.5500984736582963,
+          "ci95": [
+            0.5200545515528612,
+            0.581624112842765
+          ],
+          "n": 2708
+        },
+        "season": {
+          "accuracy": 0.5889955686853766,
+          "ci95": [
+            0.5609615559257741,
+            0.6200994642042864
+          ],
+          "n": 2708
+        }
+      },
+      "twin": {
+        "brand": {
+          "accuracy": 0.6623655913978495,
+          "ci95": [
+            0.5923466212753495,
+            0.7274721061443867
+          ],
+          "n": 465
+        },
+        "season": {
+          "accuracy": 0.5913978494623656,
+          "ci95": [
+            0.5219265859797172,
+            0.6617129304760876
+          ],
+          "n": 465
+        }
+      },
+      "no_twin": {
+        "brand": {
+          "accuracy": 0.5268241937880813,
+          "ci95": [
+            0.4941514937978631,
+            0.5599655399029058
+          ],
+          "n": 2243
+        },
+        "season": {
+          "accuracy": 0.5884975479268837,
+          "ci95": [
+            0.555749743349837,
+            0.6213783478850805
+          ],
+          "n": 2243
+        }
+      },
+      "runs": [
+        "heads_clip_vitb16",
+        "heads_clip_vitb16_seed1",
+        "heads_clip_vitb16_seed2"
+      ]
+    }
+  },
+  "price": {
+    "all": {
+      "best_mdape_pct": 23.208571428571428,
+      "oracle_mdape_pct": 27.86885245901639,
+      "difference": -4.6602810304449624,
+      "difference_ci95": [
+        -6.794972040223069,
+        -1.881840840606155
+      ],
+      "n": 2704
+    },
+    "twin": {
+      "best_mdape_pct": 18.382608695652177,
+      "oracle_mdape_pct": 33.33333333333333,
+      "difference": -14.950724637681153,
+      "difference_ci95": [
+        -24.11138716356108,
+        -8.754443080357154
+      ],
+      "n": 465
+    },
+    "no_twin": {
+      "best_mdape_pct": 24.412987012987013,
+      "oracle_mdape_pct": 26.262626262626267,
+      "difference": -1.849639249639251,
+      "difference_ci95": [
+        -4.78760101861214,
+        1.1154654548421794
+      ],
+      "n": 2239
+    }
+  },
+  "best_price_model": {
+    "run": "clip_vitb16_strong_seed2_category",
+    "method": "fusion",
+    "label": "head + same-category k-NN (Fine-tuned CLIP ViT-B/16, + category, seed 2)"
+  }
+}

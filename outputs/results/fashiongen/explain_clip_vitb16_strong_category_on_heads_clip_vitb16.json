@@ -1,0 +1,594 @@
+{
+  "run": "clip_vitb16_strong_category",
+  "checkpoint": {
+    "path": "outputs/checkpoints/fashiongen/clip_vitb16_strong_category.pt",
+    "size": 343396723,
+    "mtime": 1793824250.3903317,
+    "modified": "2026-11-04 14:30:50",
+    "sha1": "5727609387d3d733e9f4d21b9984474f53622bc0"
+  },
+  "device": "cpu",
+  "split": "test",
+  "task": "brand",
+  "target": "pred",
+  "seed": 0,
+  "examples_selected_by": "examples of heads_clip_vitb16",
+  "layer": "last block, LayerNorm 1 (the second-to-last block's output, normalised); chosen in an exploratory look at 8 test images, confirmed on the validation images of layer_check_val; no reported number was tuned on it",
+  "definitions": {
+    "rho": "Spearman rank correlation of two maps over the 14 x 14 patches",
+    "foreground": "pixels that are not the white backdrop (near-white region connected to the image border): the person and the garment, skin, hair, face and shoes included",
+    "foreground_energy": "share of a map's mass on the foreground, i.e. off the white backdrop",
+    "image_specificity": "rho with the same image's map under imperceptible input noise minus the mean rho with the other images' maps (0: the map ignores the image)",
+    "follows_own_foreground": "rho of a map with its own image's foreground mask minus the mean rho with the other images' masks"
+  },
+  "examples": [
+    {
+      "image_id": "2357147_3",
+      "true": "Comme des Garcons",
+      "pred": "Yohji Yamamoto",
+      "conf": 0.4639376699924469,
+      "correct": false,
+      "correct_for_heads_clip_vitb16": true,
+      "category": "PANTS",
+      "foreground_area": 0.2966358418367347,
+      "grad_cam_foreground_energy": 0.8650852374089081,
+      "rollout_foreground_energy": 0.46311067373967496
+    },
+    {
+      "image_id": "1979533_1",
+      "true": "Comme des Garcons",
+      "pred": "Issey Miyake",
+      "conf": 0.4441560208797455,
+      "correct": false,
+      "correct_for_heads_clip_vitb16": false,
+      "category": "PANTS",
+      "foreground_area": 0.29884805484693877,
+      "grad_cam_foreground_energy": 0.653033362912538,
+      "rollout_foreground_energy": 0.35193791844805816
+    },
+    {
+      "image_id": "1813433_3",
+      "true": "Maison Margiela",
+      "pred": "Maison Margiela",
+      "conf": 0.5367918014526367,
+      "correct": true,
+      "correct_for_heads_clip_vitb16": true,
+      "category": "SWEATERS",
+      "foreground_area": 0.27672592474489793,
+      "grad_cam_foreground_energy": 0.3358029840629651,
+      "rollout_foreground_energy": 0.4692622642107217
+    },
+    {
+      "image_id": "1097203_2",
+      "true": "Maison Margiela",
+      "pred": "Helmut Lang",
+      "conf": 0.386928915977478,
+      "correct": false,
+      "correct_for_heads_clip_vitb16": false,
+      "category": "TOPS",
+      "foreground_area": 0.282047193877551,
+      "grad_cam_foreground_energy": 0.5476017544231729,
+      "rollout_foreground_energy": 0.40110917602747215
+    },
+    {
+      "image_id": "1045203_3",
+      "true": "Helmut Lang",
+      "pred": "Junya Watanabe",
+      "conf": 0.31791287660598755,
+      "correct": false,
+      "correct_for_heads_clip_vitb16": true,
+      "category": "SHORTS",
+      "foreground_area": 0.27218191964285715,
+      "grad_cam_foreground_energy": 0.5613744772944078,
+      "rollout_foreground_energy": 0.4085870680581194
+    },
+    {
+      "image_id": "105249_1",
+      "true": "Helmut Lang",
+      "pred": "Undercover",
+      "conf": 0.4461062252521515,
+      "correct": false,
+      "correct_for_heads_clip_vitb16": false,
+      "category": "PANTS",
+      "foreground_area": 0.25528140943877553,
+      "grad_cam_foreground_energy": 0.07351411182540135,
+      "rollout_foreground_energy": 0.3438342929143003
+    },
+    {
+      "image_id": "91217_2",
+      "true": "Raf Simons",
+      "pred": "Raf Simons",
+      "conf": 0.6785645484924316,
+      "correct": true,
+      "correct_for_heads_clip_vitb16": true,
+      "category": "SWEATERS",
+      "foreground_area": 0.27040816326530615,
+      "grad_cam_foreground_energy": 0.3105055644367929,
+      "rollout_foreground_energy": 0.44254358731670945
+    },
+    {
+      "image_id": "91226_2",
+      "true": "Raf Simons",
+      "pred": "Undercover",
+      "conf": 0.46731504797935486,
+      "correct": false,
+      "correct_for_heads_clip_vitb16": false,
+      "category": "TOPS",
+      "foreground_area": 0.26602359693877553,
+      "grad_cam_foreground_energy": 0.2177508697407647,
+      "rollout_foreground_energy": 0.47100506907993195
+    },
+    {
+      "image_id": "591603_3",
+      "true": "Junya Watanabe",
+      "pred": "Junya Watanabe",
+      "conf": 0.9028961658477783,
+      "correct": true,
+      "correct_for_heads_clip_vitb16": true,
+      "category": "JEANS",
+      "foreground_area": 0.24354272959183673,
+      "grad_cam_foreground_energy": 0.8104380212929113,
+      "rollout_foreground_energy": 0.43129734265122055
+    },
+    {
+      "image_id": "2364177_1",
+      "true": "Junya Watanabe",
+      "pred": "Comme des Garcons",
+      "conf": 0.7130734920501709,
+      "correct": false,
+      "correct_for_heads_clip_vitb16": false,
+      "category": "TOPS",
+      "foreground_area": 0.32108976403061223,
+      "grad_cam_foreground_energy": 0.8479766565935313,
+      "rollout_foreground_energy": 0.4426370861268988
+    },
+    {
+      "image_id": "2253717_1",
+      "true": "Yohji Yamamoto",
+      "pred": "Yohji Yamamoto",
+      "conf": 0.8709483742713928,
+      "correct": true,
+      "correct_for_heads_clip_vitb16": true,
+      "category": "JACKETS & COATS",
+      "foreground_area": 0.22441007653061223,
+      "grad_cam_foreground_energy": 0.5527856896464438,
+      "rollout_foreground_energy": 0.4248718615691673
+    },
+    {
+      "image_id": "2571598_2",
+      "true": "Yohji Yamamoto",
+      "pred": "Issey Miyake",
+      "conf": 0.5119550824165344,
+      "correct": false,
+      "correct_for_heads_clip_vitb16": false,
+      "category": "SHIRTS",
+      "foreground_area": 0.2823461415816326,
+      "grad_cam_foreground_energy": 0.7334133119721327,
+      "rollout_foreground_energy": 0.46021483128075696
+    }
+  ],
+  "sanity": {
+    "n_images": 12,
+    "between_images": {
+      "grad_cam": {
+        "mean": 0.0038573365296977677,
+        "sd": 0.24131601062791594,
+        "min": -0.5715134668451347,
+        "max": 0.5903112586444454,
+        "n": 66,
+        "n_undefined": 0
+      },
+      "rollout": {
+        "mean": 0.868176203781715,
+        "sd": 0.06079040630084547,
+        "min": 0.7344006247559547,
+        "max": 0.978696140697591,
+        "n": 66,
+        "n_undefined": 0
+      },
+      "foreground_mask": {
+        "mean": 0.879830559935642,
+        "sd": 0.06314889942187309,
+        "min": 0.7552791345908692,
+        "max": 0.9919015836927257,
+        "n": 66,
+        "n_undefined": 0
+      }
+    },
+    "image_specificity": {
+      "grad_cam": {
+        "mean": 0.8876691958143742,
+        "sd": 0.08010335887509665,
+        "min": 0.7870150496293302,
+        "max": 1.048457441838141,
+        "n": 12,
+        "n_undefined": 0
+      },
+      "rollout": {
+        "mean": 0.12061746831832737,
+        "sd": 0.030477381905217857,
+        "min": 0.08973825304499716,
+        "max": 0.2052878231268369,
+        "n": 12,
+        "n_undefined": 0
+      },
+      "foreground_mask": {
+        "mean": 0.120169440064358,
+        "sd": 0.023408257508294027,
+        "min": 0.09338411723868068,
+        "max": 0.16764667797776245,
+        "n": 12,
+        "n_undefined": 0
+      }
+    },
+    "top1_vs_top2_class": {
+      "grad_cam": {
+        "mean": 0.08358961049257659,
+        "sd": 0.2222184100514807,
+        "min": -0.281314130099256,
+        "max": 0.5683970212528975,
+        "n": 12,
+        "n_undefined": 0
+      }
+    },
+    "input_noise": {
+      "noise_std": 0.02,
+      "grad_cam": {
+        "mean": 0.8915265323440719,
+        "sd": 0.03694782100480438,
+        "min": 0.8333203226272148,
+        "max": 0.953257652091806,
+        "n": 12,
+        "n_undefined": 0
+      },
+      "rollout": {
+        "mean": 0.9887936721000424,
+        "sd": 0.003380219690121793,
+        "min": 0.9811106949613112,
+        "max": 0.9934671564838353,
+        "n": 12,
+        "n_undefined": 0
+      }
+    },
+    "randomization": [
+      {
+        "randomized": "head",
+        "grad_cam": {
+          "mean": 0.025364804023001303,
+          "sd": 0.22390298235329797,
+          "min": -0.38706977558886596,
+          "max": 0.3474636115932922,
+          "n": 12,
+          "n_undefined": 0
+        },
+        "rollout": {
+          "mean": 1.0,
+          "sd": 9.064933036736789e-17,
+          "min": 0.9999999999999998,
+          "max": 1.0,
+          "n": 12,
+          "n_undefined": 0
+        }
+      },
+      {
+        "randomized": "head + last 1 block",
+        "grad_cam": {
+          "mean": 0.038096297281656276,
+          "sd": 0.30384310587627544,
+          "min": -0.5277317518232276,
+          "max": 0.5450283815768573,
+          "n": 12,
+          "n_undefined": 0
+        },
+        "rollout": {
+          "mean": 0.9991970079714821,
+          "sd": 0.0010049960357744667,
+          "min": 0.9963725904262524,
+          "max": 0.9998485923068954,
+          "n": 12,
+          "n_undefined": 0
+        }
+      },
+      {
+        "randomized": "head + last 2 blocks",
+        "grad_cam": {
+          "mean": 0.02152498674992463,
+          "sd": 0.25842830120059895,
+          "min": -0.5882869607397851,
+          "max": 0.40187867346356976,
+          "n": 12,
+          "n_undefined": 0
+        },
+        "rollout": {
+          "mean": 0.9975707034082668,
+          "sd": 0.0033851954156945857,
+          "min": 0.9873837547514126,
+          "max": 0.999603152467547,
+          "n": 12,
+          "n_undefined": 0
+        }
+      },
+      {
+        "randomized": "head + last 3 blocks",
+        "grad_cam": {
+          "mean": 0.010816717596162175,
+          "sd": 0.21587007151134102,
+          "min": -0.3751799832338114,
+          "max": 0.3621619841376847,
+          "n": 11,
+          "n_undefined": 1
+        },
+        "rollout": {
+          "mean": 0.9958312415165208,
+          "sd": 0.00566202392782023,
+          "min": 0.9778068197212504,
+          "max": 0.9988556765931675,
+          "n": 12,
+          "n_undefined": 0
+        }
+      }
+    ],
+    "follows_own_foreground": {
+      "grad_cam": {
+        "mean": 0.019941046557344636,
+        "sd": 0.05156511013490526,
+        "min": -0.10098906343492242,
+        "max": 0.10724200873494949,
+        "n": 12,
+        "n_undefined": 0
+      },
+      "rollout": {
+        "mean": 0.07561353264261632,
+        "sd": 0.024253185883033296,
+        "min": 0.04503830953945043,
+        "max": 0.11591026729924692,
+        "n": 12,
+        "n_undefined": 0
+      }
+    }
+  },
+  "layer_check_val": {
+    "n_images": 8,
+    "foreground_area": {
+      "mean": 0.2702088647959184,
+      "sd": 0.05664967493102279,
+      "min": 0.16908482142857142,
+      "max": 0.3483338647959184,
+      "n": 8,
+      "n_undefined": 0
+    },
+    "foreground_mask_between_images": {
+      "mean": 0.8746451481877983,
+      "sd": 0.08090909171803859,
+      "min": 0.6818722834805121,
+      "max": 0.9846807774252163,
+      "n": 28,
+      "n_undefined": 0
+    },
+    "high_norm_token_share": {
+      "mean": 0.04974489891901612,
+      "sd": 0.003374682769582007,
+      "min": 0.04591836780309677,
+      "max": 0.05612244829535484,
+      "n": 8,
+      "n_undefined": 0
+    },
+    "last block, LayerNorm 1 (default)": {
+      "all_zero_maps": 0,
+      "between_images": {
+        "mean": -0.024137026840648872,
+        "sd": 0.18038509777948983,
+        "min": -0.3214497473181287,
+        "max": 0.40415917479137614,
+        "n": 28,
+        "n_undefined": 0
+      },
+      "foreground_energy": {
+        "mean": 0.5076423526920908,
+        "sd": 0.2464755148656852,
+        "min": 0.16772936498716745,
+        "max": 0.9053742427895766,
+        "n": 8,
+        "n_undefined": 0
+      },
+      "worse_than_uniform": {
+        "mean": 0.125,
+        "sd": 0.33071891388307384,
+        "min": 0.0,
+        "max": 1.0,
+        "n": 8,
+        "n_undefined": 0
+      },
+      "mass_on_high_norm_tokens": {
+        "mean": 0.017699593590805307,
+        "sd": 0.017862165530380465,
+        "min": 0.0,
+        "max": 0.049184732139110565,
+        "n": 8,
+        "n_undefined": 0
+      },
+      "peak_on_high_norm_token": {
+        "mean": 0.0,
+        "sd": 0.0,
+        "min": 0.0,
+        "max": 0.0,
+        "n": 8,
+        "n_undefined": 0
+      }
+    },
+    "second-to-last block output": {
+      "all_zero_maps": 0,
+      "between_images": {
+        "mean": -0.019172095419221633,
+        "sd": 0.1870467518966108,
+        "min": -0.385065866684185,
+        "max": 0.31431909661167406,
+        "n": 28,
+        "n_undefined": 0
+      },
+      "foreground_energy": {
+        "mean": 0.4924207393321792,
+        "sd": 0.25263957962938355,
+        "min": 0.14271726096678236,
+        "max": 0.9042038935389825,
+        "n": 8,
+        "n_undefined": 0
+      },
+      "worse_than_uniform": {
+        "mean": 0.25,
+        "sd": 0.4330127018922193,
+        "min": 0.0,
+        "max": 1.0,
+        "n": 8,
+        "n_undefined": 0
+      },
+      "mass_on_high_norm_tokens": {
+        "mean": 0.07555424119345844,
+        "sd": 0.0888694029653942,
+        "min": 0.0,
+        "max": 0.23293377459049225,
+        "n": 8,
+        "n_undefined": 0
+      },
+      "peak_on_high_norm_token": {
+        "mean": 0.375,
+        "sd": 0.4841229182759271,
+        "min": 0.0,
+        "max": 1.0,
+        "n": 8,
+        "n_undefined": 0
+      }
+    },
+    "last block output": {
+      "all_zero_maps": 8,
+      "between_images": {
+        "mean": null,
+        "sd": null,
+        "min": null,
+        "max": null,
+        "n": 0,
+        "n_undefined": 28
+      },
+      "foreground_energy": {
+        "mean": null,
+        "sd": null,
+        "min": null,
+        "max": null,
+        "n": 0,
+        "n_undefined": 8
+      },
+      "worse_than_uniform": {
+        "mean": null,
+        "sd": null,
+        "min": null,
+        "max": null,
+        "n": 0,
+        "n_undefined": 0
+      },
+      "mass_on_high_norm_tokens": {
+        "mean": null,
+        "sd": null,
+        "min": null,
+        "max": null,
+        "n": 0,
+        "n_undefined": 0
+      },
+      "peak_on_high_norm_token": {
+        "mean": null,
+        "sd": null,
+        "min": null,
+        "max": null,
+        "n": 0,
+        "n_undefined": 0
+      }
+    },
+    "attention rollout": {
+      "all_zero_maps": 0,
+      "between_images": {
+        "mean": 0.8569152333215316,
+        "sd": 0.08719285550717408,
+        "min": 0.6386089617416666,
+        "max": 0.9861422116679549,
+        "n": 28,
+        "n_undefined": 0
+      },
+      "foreground_energy": {
+        "mean": 0.43707457175869313,
+        "sd": 0.04675134652585834,
+        "min": 0.35304392708087284,
+        "max": 0.49566867543682896,
+        "n": 8,
+        "n_undefined": 0
+      },
+      "worse_than_uniform": {
+        "mean": 0.0,
+        "sd": 0.0,
+        "min": 0.0,
+        "max": 0.0,
+        "n": 8,
+        "n_undefined": 0
+      },
+      "mass_on_high_norm_tokens": {
+        "mean": 0.04958957992494106,
+        "sd": 0.00236585450400545,
+        "min": 0.04595009610056877,
+        "max": 0.05323253944516182,
+        "n": 8,
+        "n_undefined": 0
+      },
+      "peak_on_high_norm_token": {
+        "mean": 0.0,
+        "sd": 0.0,
+        "min": 0.0,
+        "max": 0.0,
+        "n": 8,
+        "n_undefined": 0
+      }
+    }
+  },
+  "interpretation": {
+    "checks": {
+      "randomization": {
+        "grad_cam": true,
+        "rollout": false,
+        "criterion": "the mean similarity to the trained model's maps after every cascading randomization stage is below the mean similarity under imperceptible input noise",
+        "statement": "Grad-CAM maps change when the head and then the last blocks are re-initialised (mean rho 0.01 to 0.04 across the stages, against 0.89 under imperceptible input noise): they depend on the trained weights; rollout maps barely change when the head and then the last blocks are re-initialised (mean rho 1.00 to 1.00 across the stages, against 0.99 under imperceptible input noise): they reflect the input and the lower blocks, not the weights that decide the prediction"
+      },
+      "class_sensitivity": {
+        "grad_cam": true,
+        "rollout": false,
+        "criterion": "the mean similarity of the top-1 and top-2 class maps is below the mean similarity under imperceptible input noise (rollout has one map per image: class-agnostic by construction)",
+        "statement": "Grad-CAM maps of the top-1 and top-2 brands differ (mean rho 0.08, against 0.89 for the same brand under input noise); rollout gives one map per image whatever the class."
+      },
+      "input_noise_control": {
+        "grad_cam": 0.8915265323440719,
+        "rollout": 0.9887936721000424,
+        "statement": "Under imperceptible input noise (std 0.02 in normalized units) Grad-CAM maps keep a mean rho of 0.89 with the clean maps, rollout 0.99: Grad-CAM is stable. This is the reference for the randomization and class checks."
+      },
+      "image_specificity": {
+        "grad_cam": true,
+        "rollout": true,
+        "foreground_mask": 0.120169440064358,
+        "criterion": "the mean image specificity is above 0 (a map is more similar to the same image's map under input noise than to the other images' maps)",
+        "statement": "Image specificity: Grad-CAM 0.89, rollout 0.12, foreground masks 0.12 (a map that traces the subject exactly); above 0 means the maps depend on the image."
+      },
+      "between_images": {
+        "grad_cam": 0.0038573365296977677,
+        "rollout": 0.868176203781715,
+        "foreground_mask": 0.879830559935642,
+        "pass_fail": null,
+        "statement": "Mean rho between the maps of different images: Grad-CAM 0.00, rollout 0.87, foreground masks 0.88 (maps that trace each image's subject exactly). Every photo shows a centred model on a white backdrop, so maps that follow the subject are this similar across images whether or not they explain the prediction: this describes the maps, it is no pass/fail check. Grad-CAM maps are far less similar across images (they do not follow the shared subject layout) than the silhouettes; rollout maps are about as similar across images as the silhouettes."
+      }
+    },
+    "summary": "Grad-CAM passes both the randomization and the class-sensitivity check; rollout passes neither the randomization nor the class-sensitivity check. Grad-CAM and rollout maps are image-specific. The raw between-image similarity is no criterion on these centred catalog photos. Grad-CAM maps keep a mean rho of 0.89 under imperceptible input noise (rollout 0.99).",
+    "foreground_energy": {
+      "statement": "On 8 validation images 0.51 of the default-layer Grad-CAM mass lies on the foreground, i.e. off the white backdrop (the foreground covers 0.27 of the image); 0.12 of the maps put less mass there than a uniform map would. The foreground includes the model's skin, hair, face and shoes, so this measures mass off the backdrop, not on the garment; which body part a map points at (garment versus face, hair or shoes) is a qualitative reading of the figure, not measured (that needs a human-parsing model).",
+      "definition": "share of the map's mass on pixels that are not the white backdrop (person and garment)"
+    },
+    "examples": {
+      "n": 12,
+      "grad_cam_mostly_on_backdrop": 4,
+      "statement": "4 of the 12 explained images have most of their Grad-CAM mass on the white backdrop."
+    }
+  }
+}

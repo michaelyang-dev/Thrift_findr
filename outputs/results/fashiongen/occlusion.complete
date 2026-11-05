@@ -1,0 +1,39 @@
+{
+  "results": {
+    "path": "outputs/results/fashiongen/occlusion.json",
+    "size": 991238,
+    "mtime": 1793865520.9641511,
+    "sha1": "f40c76bba68507c27c331012b5cecdd6284fcee9"
+  },
+  "manifest_fingerprint": "273706cd6e9c",
+  "n_test": 2708,
+  "conditions": ["clean", "no_head", "no_shoes_legs", "garment_only", "no_garment"],
+  "runs": ["heads_clip_vitb16", "clip_vitb16_strong_category", "clip_vitb16_strong_noinputs_category"],
+  "checkpoints": {
+    "heads_clip_vitb16": {
+      "path": "outputs/checkpoints/fashiongen/heads_clip_vitb16.pt",
+      "size": 130259,
+      "mtime": 1793240465.8459046,
+      "sha1": "1b0e1a8cee87ecdd848d7d33c55bddd0200c6eac"
+    },
+    "clip_vitb16_strong_category": {
+      "path": "outputs/checkpoints/fashiongen/clip_vitb16_strong_category.pt",
+      "size": 343396723,
+      "mtime": 1793824250.3903317,
+      "sha1": "5727609387d3d733e9f4d21b9984474f53622bc0"
+    },
+    "clip_vitb16_strong_noinputs_category": {
+      "path": "outputs/checkpoints/fashiongen/clip_vitb16_strong_noinputs_category.pt",
+      "size": 343330636,
+      "mtime": 1793842615.5874794,
+      "sha1": "c8e2f10808fc7931e188278d3a15ae9e2361eb05"
+    }
+  },
+  "parsing": {
+    "path": "outputs/masks/fashiongen/test_parsing.npz",
+    "model_id": "mattmdjaga/segformer_b2_clothes",
+    "revision": "584abc1e1d260e23c0fc627c5217a09b2b461046",
+    "content_sha1": "ac84cafcafbb25c23db94fcdbded98873d5cfedf"
+  },
+  "written": "2026-11-05 02:59:51"
+}

@@ -1,0 +1,851 @@
+{
+  "manifest_fingerprint": "f51cded7a062",
+  "pad": false,
+  "eras": {
+    "1990s": {
+      "n": 150,
+      "n_shows": 6,
+      "first_year": 1997,
+      "last_year": 1998,
+      "brands": [
+        "Comme des Garcons",
+        "Yohji Yamamoto"
+      ],
+      "by_brand": {
+        "Comme des Garcons": 75,
+        "Yohji Yamamoto": 75
+      }
+    },
+    "2000s": {
+      "n": 3011,
+      "n_shows": 196,
+      "first_year": 2001,
+      "last_year": 2009,
+      "brands": [
+        "Comme des Garcons",
+        "Helmut Lang",
+        "Issey Miyake",
+        "Junya Watanabe",
+        "Maison Margiela",
+        "Raf Simons",
+        "Undercover",
+        "Yohji Yamamoto"
+      ],
+      "by_brand": {
+        "Comme des Garcons": 400,
+        "Helmut Lang": 350,
+        "Issey Miyake": 400,
+        "Junya Watanabe": 400,
+        "Maison Margiela": 400,
+        "Raf Simons": 400,
+        "Undercover": 261,
+        "Yohji Yamamoto": 400
+      }
+    },
+    "2010s": {
+      "n": 2500,
+      "n_shows": 146,
+      "first_year": 2010,
+      "last_year": 2016,
+      "brands": [
+        "Comme des Garcons",
+        "Helmut Lang",
+        "Issey Miyake",
+        "Junya Watanabe",
+        "Maison Margiela",
+        "Raf Simons",
+        "Undercover",
+        "Yohji Yamamoto"
+      ],
+      "by_brand": {
+        "Comme des Garcons": 400,
+        "Helmut Lang": 100,
+        "Issey Miyake": 400,
+        "Junya Watanabe": 400,
+        "Maison Margiela": 400,
+        "Raf Simons": 225,
+        "Undercover": 175,
+        "Yohji Yamamoto": 400
+      }
+    }
+  },
+  "season_subset": {
+    "seasons": {
+      "SS2014": 223,
+      "FW2014": 121,
+      "SS2015": 123,
+      "FW2015": 146,
+      "SS2016": 147
+    },
+    "first": "SS2014",
+    "last": "SS2016",
+    "n_seasons": 5,
+    "n_shows": 45,
+    "brands": [
+      "Comme des Garcons",
+      "Issey Miyake",
+      "Junya Watanabe",
+      "Maison Margiela",
+      "Raf Simons",
+      "Undercover",
+      "Yohji Yamamoto"
+    ],
+    "vocabulary": [
+      "SS2014",
+      "FW2014",
+      "SS2015",
+      "FW2015",
+      "SS2016",
+      "FW2016",
+      "SS2017",
+      "FW2017",
+      "SS2018"
+    ]
+  },
+  "runs": {
+    "heads_clip_vitb16_noinputs": {
+      "n_images": 5661,
+      "n_shows": 348,
+      "shared_brands": [
+        "Comme des Garcons",
+        "Helmut Lang",
+        "Issey Miyake",
+        "Junya Watanabe",
+        "Maison Margiela",
+        "Raf Simons",
+        "Undercover",
+        "Yohji Yamamoto"
+      ],
+      "9way": {
+        "accuracy": 0.19537184243066597,
+        "ci95": [
+          0.16527185849804557,
+          0.22760127783267595
+        ],
+        "by_decade": {
+          "1990s": {
+            "n": 150,
+            "accuracy": 0.42,
+            "ci95": [
+              0.11333333333333333,
+              0.7666666666666667
+            ]
+          },
+          "2000s": {
+            "n": 3011,
+            "accuracy": 0.17967452673530387,
+            "ci95": [
+              0.14367199079130372,
+              0.2179148142267386
+            ]
+          },
+          "2010s": {
+            "n": 2500,
+            "accuracy": 0.2008,
+            "ci95": [
+              0.1516809359778137,
+              0.25136601804837827
+            ]
+          }
+        },
+        "by_brand": {
+          "Comme des Garcons": {
+            "n": 875,
+            "accuracy": 0.06514285714285714
+          },
+          "Helmut Lang": {
+            "n": 450,
+            "accuracy": 0.10222222222222223
+          },
+          "Issey Miyake": {
+            "n": 800,
+            "accuracy": 0.06625
+          },
+          "Junya Watanabe": {
+            "n": 800,
+            "accuracy": 0.0675
+          },
+          "Maison Margiela": {
+            "n": 800,
+            "accuracy": 0.07
+          },
+          "Raf Simons": {
+            "n": 625,
+            "accuracy": 0.1536
+          },
+          "Undercover": {
+            "n": 436,
+            "accuracy": 0.06651376146788991
+          },
+          "Yohji Yamamoto": {
+            "n": 875,
+            "accuracy": 0.8171428571428572
+          }
+        },
+        "predicted_share": {
+          "Comme des Garcons": 0.021904257198374844,
+          "Helmut Lang": 0.018018018018018018,
+          "Issey Miyake": 0.04469175057410352,
+          "Junya Watanabe": 0.03126656067832538,
+          "Maison Margiela": 0.01731142907613496,
+          "Prada": 0.2132132132132132,
+          "Raf Simons": 0.06906906906906907,
+          "Undercover": 0.01784137078254725,
+          "Yohji Yamamoto": 0.5666843313902138
+        }
+      },
+      "8way": {
+        "accuracy": 0.23176117293764353,
+        "ci95": [
+          0.20020301258635664,
+          0.26424826544010815
+        ],
+        "by_decade": {
+          "1990s": {
+            "n": 150,
+            "accuracy": 0.46,
+            "ci95": [
+              0.14650000000000002,
+              0.7933333333333333
+            ]
+          },
+          "2000s": {
+            "n": 3011,
+            "accuracy": 0.21222185320491532,
+            "ci95": [
+              0.17445386082265188,
+              0.25066692799301366
+            ]
+          },
+          "2010s": {
+            "n": 2500,
+            "accuracy": 0.2416,
+            "ci95": [
+              0.18949386273073335,
+              0.2934854788441299
+            ]
+          }
+        },
+        "by_brand": {
+          "Comme des Garcons": {
+            "n": 875,
+            "accuracy": 0.06971428571428571
+          },
+          "Helmut Lang": {
+            "n": 450,
+            "accuracy": 0.14222222222222222
+          },
+          "Issey Miyake": {
+            "n": 800,
+            "accuracy": 0.095
+          },
+          "Junya Watanabe": {
+            "n": 800,
+            "accuracy": 0.10125
+          },
+          "Maison Margiela": {
+            "n": 800,
+            "accuracy": 0.11875
+          },
+          "Raf Simons": {
+            "n": 625,
+            "accuracy": 0.1952
+          },
+          "Undercover": {
+            "n": 436,
+            "accuracy": 0.10779816513761468
+          },
+          "Yohji Yamamoto": {
+            "n": 875,
+            "accuracy": 0.8754285714285714
+          }
+        },
+        "predicted_share": {
+          "Comme des Garcons": 0.026673732556085496,
+          "Helmut Lang": 0.030206677265500796,
+          "Issey Miyake": 0.05652711535064476,
+          "Junya Watanabe": 0.047164811870694226,
+          "Maison Margiela": 0.03532944709415298,
+          "Prada": 0.0,
+          "Raf Simons": 0.09644939056703762,
+          "Undercover": 0.030559971736442326,
+          "Yohji Yamamoto": 0.6770888535594418
+        }
+      },
+      "season_2014_2018": {
+        "n": 760,
+        "n_shows": 45,
+        "accuracy": 0.13815789473684212,
+        "ci95": [
+          0.05707208868285194,
+          0.22670457548984047
+        ],
+        "year_accuracy": 0.14473684210526316,
+        "chance_majority": 0.29342105263157897
+      },
+      "checkpoint": {
+        "path": "outputs/checkpoints/fashiongen/heads_clip_vitb16_noinputs.pt",
+        "size": 62393,
+        "sha1": "3909f14cd11416e43beaed5bfa13fc33cc8da76c"
+      }
+    },
+    "heads_clip_vitb16": {
+      "n_images": 5661,
+      "n_shows": 348,
+      "shared_brands": [
+        "Comme des Garcons",
+        "Helmut Lang",
+        "Issey Miyake",
+        "Junya Watanabe",
+        "Maison Margiela",
+        "Raf Simons",
+        "Undercover",
+        "Yohji Yamamoto"
+      ],
+      "9way": {
+        "accuracy": 0.21162338809397632,
+        "ci95": [
+          0.18537679920529757,
+          0.24027233460810538
+        ],
+        "by_decade": {
+          "1990s": {
+            "n": 150,
+            "accuracy": 0.35333333333333333,
+            "ci95": [
+              0.08,
+              0.6733333333333333
+            ]
+          },
+          "2000s": {
+            "n": 3011,
+            "accuracy": 0.20225838591829956,
+            "ci95": [
+              0.16782234763518936,
+              0.23813456595233745
+            ]
+          },
+          "2010s": {
+            "n": 2500,
+            "accuracy": 0.2144,
+            "ci95": [
+              0.17037514152985236,
+              0.25919884961128115
+            ]
+          }
+        },
+        "by_brand": {
+          "Comme des Garcons": {
+            "n": 875,
+            "accuracy": 0.08571428571428572
+          },
+          "Helmut Lang": {
+            "n": 450,
+            "accuracy": 0.13111111111111112
+          },
+          "Issey Miyake": {
+            "n": 800,
+            "accuracy": 0.11
+          },
+          "Junya Watanabe": {
+            "n": 800,
+            "accuracy": 0.07875
+          },
+          "Maison Margiela": {
+            "n": 800,
+            "accuracy": 0.135
+          },
+          "Raf Simons": {
+            "n": 625,
+            "accuracy": 0.2144
+          },
+          "Undercover": {
+            "n": 436,
+            "accuracy": 0.0871559633027523
+          },
+          "Yohji Yamamoto": {
+            "n": 875,
+            "accuracy": 0.7234285714285714
+          }
+        },
+        "predicted_share": {
+          "Comme des Garcons": 0.02791026320438085,
+          "Helmut Lang": 0.023494082317611728,
+          "Issey Miyake": 0.07065889418830595,
+          "Junya Watanabe": 0.034976152623211444,
+          "Maison Margiela": 0.040982158629217454,
+          "Prada": 0.14361420243773185,
+          "Raf Simons": 0.12594947889065536,
+          "Undercover": 0.03833245009715598,
+          "Yohji Yamamoto": 0.4940823176117294
+        }
+      },
+      "8way": {
+        "accuracy": 0.23547076488252958,
+        "ci95": [
+          0.20765975567097658,
+          0.2649133687744028
+        ],
+        "by_decade": {
+          "1990s": {
+            "n": 150,
+            "accuracy": 0.38,
+            "ci95": [
+              0.09333333333333334,
+              0.7066666666666667
+            ]
+          },
+          "2000s": {
+            "n": 3011,
+            "accuracy": 0.22318166722019261,
+            "ci95": [
+              0.18720638286749142,
+              0.2588143733220974
+            ]
+          },
+          "2010s": {
+            "n": 2500,
+            "accuracy": 0.2416,
+            "ci95": [
+              0.194649999733134,
+              0.28814717468956097
+            ]
+          }
+        },
+        "by_brand": {
+          "Comme des Garcons": {
+            "n": 875,
+            "accuracy": 0.09028571428571429
+          },
+          "Helmut Lang": {
+            "n": 450,
+            "accuracy": 0.1511111111111111
+          },
+          "Issey Miyake": {
+            "n": 800,
+            "accuracy": 0.1275
+          },
+          "Junya Watanabe": {
+            "n": 800,
+            "accuracy": 0.105
+          },
+          "Maison Margiela": {
+            "n": 800,
+            "accuracy": 0.17
+          },
+          "Raf Simons": {
+            "n": 625,
+            "accuracy": 0.2464
+          },
+          "Undercover": {
+            "n": 436,
+            "accuracy": 0.11697247706422019
+          },
+          "Yohji Yamamoto": {
+            "n": 875,
+            "accuracy": 0.7531428571428571
+          }
+        },
+        "predicted_share": {
+          "Comme des Garcons": 0.032503091326620735,
+          "Helmut Lang": 0.031089913442854618,
+          "Issey Miyake": 0.0789613142554319,
+          "Junya Watanabe": 0.047164811870694226,
+          "Maison Margiela": 0.059530118353647764,
+          "Prada": 0.0,
+          "Raf Simons": 0.15403638933050698,
+          "Undercover": 0.050167814873697224,
+          "Yohji Yamamoto": 0.5465465465465466
+        }
+      },
+      "season_2014_2018": {
+        "n": 760,
+        "n_shows": 45,
+        "accuracy": 0.11973684210526316,
+        "ci95": [
+          0.04919768868095413,
+          0.19945738360269807
+        ],
+        "year_accuracy": 0.12763157894736843,
+        "chance_majority": 0.29342105263157897
+      },
+      "checkpoint": {
+        "path": "outputs/checkpoints/fashiongen/heads_clip_vitb16.pt",
+        "size": 130259,
+        "sha1": "1b0e1a8cee87ecdd848d7d33c55bddd0200c6eac"
+      }
+    },
+    "clip_vitb16_strong_noinputs_category": {
+      "n_images": 5661,
+      "n_shows": 348,
+      "shared_brands": [
+        "Comme des Garcons",
+        "Helmut Lang",
+        "Issey Miyake",
+        "Junya Watanabe",
+        "Maison Margiela",
+        "Raf Simons",
+        "Undercover",
+        "Yohji Yamamoto"
+      ],
+      "9way": {
+        "accuracy": 0.21904257198374846,
+        "ci95": [
+          0.20014147643417093,
+          0.24032562458687767
+        ],
+        "by_decade": {
+          "1990s": {
+            "n": 150,
+            "accuracy": 0.12,
+            "ci95": [
+              0.013333333333333334,
+              0.25333333333333335
+            ]
+          },
+          "2000s": {
+            "n": 3011,
+            "accuracy": 0.19163068747924278,
+            "ci95": [
+              0.16622278819460734,
+              0.21868448163364113
+            ]
+          },
+          "2010s": {
+            "n": 2500,
+            "accuracy": 0.258,
+            "ci95": [
+              0.22665056360708535,
+              0.2879533875110531
+            ]
+          }
+        },
+        "by_brand": {
+          "Comme des Garcons": {
+            "n": 875,
+            "accuracy": 0.184
+          },
+          "Helmut Lang": {
+            "n": 450,
+            "accuracy": 0.14888888888888888
+          },
+          "Issey Miyake": {
+            "n": 800,
+            "accuracy": 0.16375
+          },
+          "Junya Watanabe": {
+            "n": 800,
+            "accuracy": 0.3225
+          },
+          "Maison Margiela": {
+            "n": 800,
+            "accuracy": 0.25
+          },
+          "Raf Simons": {
+            "n": 625,
+            "accuracy": 0.1936
+          },
+          "Undercover": {
+            "n": 436,
+            "accuracy": 0.1444954128440367
+          },
+          "Yohji Yamamoto": {
+            "n": 875,
+            "accuracy": 0.27314285714285713
+          }
+        },
+        "predicted_share": {
+          "Comme des Garcons": 0.06518282988871224,
+          "Helmut Lang": 0.02932344108814697,
+          "Issey Miyake": 0.10952128599187423,
+          "Junya Watanabe": 0.1906023670729553,
+          "Maison Margiela": 0.13018901254195372,
+          "Prada": 0.25066242713301534,
+          "Raf Simons": 0.03868574456809751,
+          "Undercover": 0.0628864158275923,
+          "Yohji Yamamoto": 0.12294647588765235
+        }
+      },
+      "8way": {
+        "accuracy": 0.27680621798268856,
+        "ci95": [
+          0.25403805933816725,
+          0.30087004068025003
+        ],
+        "by_decade": {
+          "1990s": {
+            "n": 150,
+            "accuracy": 0.14,
+            "ci95": [
+              0.03333333333333333,
+              0.2733333333333333
+            ]
+          },
+          "2000s": {
+            "n": 3011,
+            "accuracy": 0.25008302889405515,
+            "ci95": [
+              0.2195748057687233,
+              0.2808429899350467
+            ]
+          },
+          "2010s": {
+            "n": 2500,
+            "accuracy": 0.3172,
+            "ci95": [
+              0.2810157912731595,
+              0.35184587603019585
+            ]
+          }
+        },
+        "by_brand": {
+          "Comme des Garcons": {
+            "n": 875,
+            "accuracy": 0.21257142857142858
+          },
+          "Helmut Lang": {
+            "n": 450,
+            "accuracy": 0.18888888888888888
+          },
+          "Issey Miyake": {
+            "n": 800,
+            "accuracy": 0.20625
+          },
+          "Junya Watanabe": {
+            "n": 800,
+            "accuracy": 0.42625
+          },
+          "Maison Margiela": {
+            "n": 800,
+            "accuracy": 0.33
+          },
+          "Raf Simons": {
+            "n": 625,
+            "accuracy": 0.2432
+          },
+          "Undercover": {
+            "n": 436,
+            "accuracy": 0.22247706422018348
+          },
+          "Yohji Yamamoto": {
+            "n": 875,
+            "accuracy": 0.31657142857142856
+          }
+        },
+        "predicted_share": {
+          "Comme des Garcons": 0.0824942589648472,
+          "Helmut Lang": 0.040275569687334395,
+          "Issey Miyake": 0.142730966260378,
+          "Junya Watanabe": 0.24624624624624625,
+          "Maison Margiela": 0.18724606959901077,
+          "Prada": 0.0,
+          "Raf Simons": 0.04822469528351881,
+          "Undercover": 0.09715597950892069,
+          "Yohji Yamamoto": 0.15562621444974387
+        }
+      },
+      "season_2014_2018": {
+        "n": 760,
+        "n_shows": 45,
+        "accuracy": 0.05921052631578947,
+        "ci95": [
+          0.02204928664072633,
+          0.10486431080637294
+        ],
+        "year_accuracy": 0.07368421052631578,
+        "chance_majority": 0.29342105263157897
+      },
+      "checkpoint": {
+        "path": "outputs/checkpoints/fashiongen/clip_vitb16_strong_noinputs_category.pt",
+        "size": 343330636,
+        "sha1": "c8e2f10808fc7931e188278d3a15ae9e2361eb05"
+      }
+    },
+    "clip_vitb16_strong_category": {
+      "n_images": 5661,
+      "n_shows": 348,
+      "shared_brands": [
+        "Comme des Garcons",
+        "Helmut Lang",
+        "Issey Miyake",
+        "Junya Watanabe",
+        "Maison Margiela",
+        "Raf Simons",
+        "Undercover",
+        "Yohji Yamamoto"
+      ],
+      "9way": {
+        "accuracy": 0.20208443737855503,
+        "ci95": [
+          0.18391260699571774,
+          0.22216591142495676
+        ],
+        "by_decade": {
+          "1990s": {
+            "n": 150,
+            "accuracy": 0.13333333333333333,
+            "ci95": [
+              0.05333333333333334,
+              0.23333333333333334
+            ]
+          },
+          "2000s": {
+            "n": 3011,
+            "accuracy": 0.18199933576884755,
+            "ci95": [
+              0.15631855152003107,
+              0.20814350976736926
+            ]
+          },
+          "2010s": {
+            "n": 2500,
+            "accuracy": 0.2304,
+            "ci95": [
+              0.20100569462921672,
+              0.26107978349343147
+            ]
+          }
+        },
+        "by_brand": {
+          "Comme des Garcons": {
+            "n": 875,
+            "accuracy": 0.14971428571428572
+          },
+          "Helmut Lang": {
+            "n": 450,
+            "accuracy": 0.10444444444444445
+          },
+          "Issey Miyake": {
+            "n": 800,
+            "accuracy": 0.12
+          },
+          "Junya Watanabe": {
+            "n": 800,
+            "accuracy": 0.30875
+          },
+          "Maison Margiela": {
+            "n": 800,
+            "accuracy": 0.32875
+          },
+          "Raf Simons": {
+            "n": 625,
+            "accuracy": 0.1776
+          },
+          "Undercover": {
+            "n": 436,
+            "accuracy": 0.11238532110091744
+          },
+          "Yohji Yamamoto": {
+            "n": 875,
+            "accuracy": 0.22857142857142856
+          }
+        },
+        "predicted_share": {
+          "Comme des Garcons": 0.04893128422540187,
+          "Helmut Lang": 0.018724606959901077,
+          "Issey Miyake": 0.1031619855149267,
+          "Junya Watanabe": 0.17046458222928812,
+          "Maison Margiela": 0.19413531178237062,
+          "Prada": 0.2656774421480304,
+          "Raf Simons": 0.040982158629217454,
+          "Undercover": 0.05847023494082318,
+          "Yohji Yamamoto": 0.09945239357004063
+        }
+      },
+      "8way": {
+        "accuracy": 0.26126126126126126,
+        "ci95": [
+          0.23954332623697192,
+          0.2840642084287366
+        ],
+        "by_decade": {
+          "1990s": {
+            "n": 150,
+            "accuracy": 0.14666666666666667,
+            "ci95": [
+              0.07333333333333333,
+              0.24666666666666667
+            ]
+          },
+          "2000s": {
+            "n": 3011,
+            "accuracy": 0.2321487877781468,
+            "ci95": [
+              0.2021397867239363,
+              0.2629074383851901
+            ]
+          },
+          "2010s": {
+            "n": 2500,
+            "accuracy": 0.3032,
+            "ci95": [
+              0.2681870042085096,
+              0.3387246755494216
+            ]
+          }
+        },
+        "by_brand": {
+          "Comme des Garcons": {
+            "n": 875,
+            "accuracy": 0.18057142857142858
+          },
+          "Helmut Lang": {
+            "n": 450,
+            "accuracy": 0.12222222222222222
+          },
+          "Issey Miyake": {
+            "n": 800,
+            "accuracy": 0.1625
+          },
+          "Junya Watanabe": {
+            "n": 800,
+            "accuracy": 0.40125
+          },
+          "Maison Margiela": {
+            "n": 800,
+            "accuracy": 0.43125
+          },
+          "Raf Simons": {
+            "n": 625,
+            "accuracy": 0.248
+          },
+          "Undercover": {
+            "n": 436,
+            "accuracy": 0.1926605504587156
+          },
+          "Yohji Yamamoto": {
+            "n": 875,
+            "accuracy": 0.264
+          }
+        },
+        "predicted_share": {
+          "Comme des Garcons": 0.06606606606606606,
+          "Helmut Lang": 0.022964140611199436,
+          "Issey Miyake": 0.13301536830948596,
+          "Junya Watanabe": 0.22469528351881293,
+          "Maison Margiela": 0.27627627627627627,
+          "Prada": 0.0,
+          "Raf Simons": 0.055467231937820174,
+          "Undercover": 0.09097332626744392,
+          "Yohji Yamamoto": 0.13054230701289524
+        }
+      },
+      "season_2014_2018": {
+        "n": 760,
+        "n_shows": 45,
+        "accuracy": 0.07236842105263158,
+        "ci95": [
+          0.03167894358605821,
+          0.12345679012345678
+        ],
+        "year_accuracy": 0.09078947368421053,
+        "chance_majority": 0.29342105263157897
+      },
+      "checkpoint": {
+        "path": "outputs/checkpoints/fashiongen/clip_vitb16_strong_category.pt",
+        "size": 343396723,
+        "sha1": "5727609387d3d733e9f4d21b9984474f53622bc0"
+      }
+    }
+  }
+}

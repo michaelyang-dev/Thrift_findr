@@ -169,7 +169,9 @@ def fingerprint(df: pd.DataFrame, tasks=()) -> str:
     import hashlib
 
     cols = ["image_id", "split", *tasks]
-    return hashlib.sha1(df[cols].sort_values("image_id").to_csv(index=False).encode()).hexdigest()[:12]
+    # fixed line ending: to_csv defaults to os.linesep, which would give Windows a different hash
+    csv = df[cols].sort_values("image_id").to_csv(index=False, lineterminator="\n")
+    return hashlib.sha1(csv.encode()).hexdigest()[:12]
 
 
 def save(df: pd.DataFrame, name: str) -> Path:

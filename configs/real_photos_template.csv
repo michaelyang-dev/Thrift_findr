@@ -1,0 +1,8 @@
+item_id,file,photo_type,category,brand,season,year,price_paid,resale_price,source,notes
+example-cdg-001,example-cdg-001_front.jpg,garment,JACKETS & COATS,Comme des Garcons,FW2016,2016,45,380,thrift store,EXAMPLE ROW: delete the example rows before use
+example-cdg-001,example-cdg-001_back.jpg,garment,,,,,,,,
+example-cdg-001,example-cdg-001_label.jpg,label,,,,,,,,
+example-cdg-001,example-cdg-001_care.jpg,care_tag,,,,,,,,care tag shows AD2016
+example-yy-002,example-yy-002_front.jpg,garment,PANTS,Yohji Yamamoto,,,25,,thrift store,season unknown so left blank
+example-yy-002,example-yy-002_label.jpg,label,,,,,,,,
+example-other-003,example-other-003_front.jpg,garment,SWEATERS,Acne Studios,,2015,15,90,thrift store,a brand outside the nine: reported separately

@@ -1,0 +1,616 @@
+% Final presentation. Build: cd reports/final/slides && latexmk -pdf slides.tex
+% Every result comes from ../numbers.tex (scripts/make_report_numbers.py), like the report; dataset counts are
+% typed, as in data.tex.
+\documentclass[aspectratio=169,10pt]{beamer}
+\usetheme[progressbar=frametitle,numbering=fraction,block=fill]{metropolis}
+\usepackage[sfdefault]{FiraSans}
+\usepackage{FiraMono}
+\usepackage[T1]{fontenc}
+\usepackage{booktabs,tikz,pgfplots,appendixnumberbeamer}
+\pgfplotsset{compat=1.18, legend cell align=left,
+  short line legend/.style={legend image code/.code={\draw[##1] (0cm,0cm) -- (0.3cm,0cm);}}}  % as wide as a bar swatch
+\usetikzlibrary{positioning,arrows.meta,shapes.geometric,calc}
+\graphicspath{{../figures/}}
+\input{../numbers}
+\ifdefined\withnotes\setbeameroption{show only notes}\fi  % slides_notes.tex: speaker notes
+\newcommand{\ifoneseed}[2]{\ifnum\FTCatSeeds<2 #1\else #2\fi}  % text for one fine-tuning seed / for several
+% Both fine-tuned models: #1 both have one seed, #2 one has several and the other one, #3 both have several.
+\newcommand{\ftseeds}[3]{\ifnum\FTCatSeeds<2 \ifnum\FTImgSeeds<2 #1\else #2\fi\else\ifnum\FTImgSeeds<2 #2\else #3\fi\fi}
+\newcommand{\nseeds}[1]{\ifnum#1<2 one seed\else #1~seeds\fi}  % \nseeds{\FTImgSeeds}: one seed / 3~seeds
+% Text that needs the garment-only model's paired comparison (scripts/compare_occlusion_runs.py).
+\newcommand{\ifgarmentonly}[2]{\IfFileExists{../../../outputs/results/fashiongen/occlusion_compare_clip_vitb16_strong_garmentonly_category__clip_vitb16_strong_category.json}{#1}{#2}}
+
+\definecolor{ink}{HTML}{1C1C1C}
+\definecolor{rust}{HTML}{B5462E}
+\definecolor{stone}{HTML}{6B6B6B}
+\definecolor{mist}{HTML}{F2F2F2}
+\definecolor{sea}{HTML}{2A78D6}
+\definecolor{wrong}{HTML}{EB6834}  % the figures' colour for wrong predictions (thriftfindr.viz.SERIES[1])
+\setbeamercolor{frametitle}{bg=ink,fg=white}
+\setbeamercolor{background canvas}{bg=white}
+\setbeamercolor{normal text}{fg=ink}
+\setbeamercolor{alerted text}{fg=rust}
+\setbeamercolor{progress bar}{fg=rust,bg=stone!30}
+\setbeamercolor{title separator}{fg=rust}
+\setbeamercolor{block title}{bg=mist,fg=ink}
+\setbeamercolor{block body}{bg=mist!50,fg=ink}
+\setbeamerfont{frametitle}{size=\large,series=\bfseries}
+
+\newcommand{\stat}[3]{% big number, label, sub-label
+  \begin{minipage}[t]{#3}\centering
+  {\fontsize{22}{24}\selectfont\bfseries\color{rust}#1}\\[2pt]
+  {\small #2}\end{minipage}}
+\newcommand{\muted}[1]{{\color{stone}#1}}
+
+\title{Thrift Findr}
+\subtitle{Recognizing the house, season and value of archive garments from a photo}
+\author{Alex Ryan \and Michael Yang}
+\date{Final project}
+
+\begin{document}
+
+{\setbeamercolor{background canvas}{bg=ink}\setbeamercolor{normal text}{fg=white}\usebeamercolor[fg]{normal text}
+\begin{frame}[plain]
+\vspace{1.2cm}
+{\fontsize{34}{36}\selectfont\bfseries Thrift Findr}\\[6pt]
+{\large Recognizing the house, season and value of\\archive garments from a photo}\\[1.4cm]
+{\color{rust}\rule{3cm}{1.5pt}}\\[6pt]
+Alex Ryan \quad Michael Yang\\[4pt]
+\muted{Comme des Gar\c{c}ons \textbullet{} Maison Margiela \textbullet{} Undercover \textbullet{} Yohji Yamamoto
+\textbullet{} Junya Watanabe\\Issey Miyake \textbullet{} Helmut Lang \textbullet{} Raf Simons \textbullet{} Prada}
+\note{\small\begin{itemize}\setlength\itemsep{2pt}
+\item Thrift Findr: from a photo of a garment and its category, name the design house, the season and the retail price, and show comparable items.
+\item Nine archive houses resellers look for (listed on the slide). About 12--15 minutes; roughly a minute per slide.
+\end{itemize}}
+\end{frame}}
+
+\begin{frame}{The problem}
+\begin{columns}[T]
+\begin{column}{0.48\textwidth}
+Resellers profit from spotting under-priced \alert{archive pieces} on thrift-store racks, but pricing them takes
+expert knowledge:
+\begin{itemize}
+\item the \textbf{house} and sub-line
+\item the \textbf{season} it comes from
+\item what \textbf{comparable} pieces cost
+\end{itemize}
+Collectors read this from the cut, the fabric and the label.\\[6pt]
+\textbf{Thrift Findr}: from a photo and the garment's category, predict house, season and price, show comparable
+items, and read the label.
+\end{column}
+\begin{column}{0.5\textwidth}
+\centering
+\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}[node distance=4mm, every node/.style={font=\footnotesize},
+  box/.style={draw=stone!60, fill=mist, rounded corners=2pt, minimum height=7mm, align=center, text width=24mm},
+  outbox/.style={draw=rust, fill=white, rounded corners=2pt, minimum height=6mm, align=center, text width=22mm},
+  arr/.style={-{Stealth[length=2mm]}, stone}]
+\node[box] (photo) {photo(s) of\\the garment};
+\node[box, below=of photo] (cat) {category\\(e.g.\ jacket)};
+\node[box, right=8mm of $(photo.east)!0.5!(cat.east)$, fill=ink, text=white] (clip) {CLIP ViT-B/16\\+ FiLM(category)};
+\node[outbox, right=8mm of clip, yshift=9mm] (house) {house (9)};
+\node[outbox, below=2mm of house] (season) {season (9)};
+\node[outbox, below=2mm of season] (price) {price + range};
+\node[box, below=7mm of cat] (label) {label photo\\(optional)};
+\node[box, right=8mm of label, fill=ink, text=white] (ocr) {OCR + date-code\\parser};
+\node[outbox, right=8mm of ocr] (conf) {brand / date\\confirmation};
+\draw[arr] (photo) -- (clip); \draw[arr] (cat) -- (clip);
+\draw[arr] (clip) -- (house); \draw[arr] (clip) -- (season); \draw[arr] (clip) -- (price);
+\draw[arr] (label) -- (ocr); \draw[arr] (ocr) -- (conf);
+\end{tikzpicture}}\\[4pt]
+\muted{\footnotesize + the 5 most similar catalog items (comparables)}
+\end{column}
+\end{columns}
+\note{\small\begin{itemize}\setlength\itemsep{2pt}
+\item Resellers profit from spotting under-priced archive pieces, but that takes expert knowledge: house and sub-line, season, what comparable pieces cost.
+\item Our system: photo(s) + category in; house, season, price with a range out, plus the 5 most similar catalog items.
+\item Optional label photo: OCR reads the brand and, for some houses, the printed date code.
+\end{itemize}}
+\end{frame}
+
+\begin{frame}{Data: a catalog stands in for resale listings}
+\begin{columns}[T]
+\begin{column}{0.44\textwidth}
+Resale sites block automated collection, so we use \textbf{Fashion-Gen} (SSENSE catalog):
+\begin{itemize}
+\item 9 archive houses, sub-lines folded in
+\item 9 selling seasons, SS2014--SS2018
+\item retail price (MSRP) as the price label
+\item 11 categories, given as input
+\end{itemize}
+\textbf{Leakage-free splits}: products that share a photo are grouped; 5:1:1 train / val / test, stratified by
+house and year.
+\end{column}
+\begin{column}{0.54\textwidth}
+\centering
+\stat{18,959}{photos}{0.32\textwidth}\hfill\stat{4,560}{products}{0.3\textwidth}\hfill\stat{651}{test products}{0.3\textwidth}\\[14pt]
+\begin{tikzpicture}
+\begin{axis}[xbar, width=6.2cm, height=4.4cm, bar width=5pt, xmin=0, xmax=6500, xlabel={images}, xlabel style={font=\scriptsize},
+  symbolic y coords={Undercover,Prada,Issey Miyake,Yohji Yamamoto,Junya Watanabe,Raf Simons,Helmut Lang,Maison Margiela,Comme des Garcons},
+  ytick=data, yticklabels={Undercover,Prada,Issey Miyake,Yohji Yamamoto,Junya Watanabe,Raf Simons,Helmut Lang,Maison Margiela,Comme des Gar\c{c}ons},
+  yticklabel style={font=\scriptsize}, xticklabel style={font=\scriptsize}, axis line style={stone!50},
+  major tick style={draw=none}, nodes near coords, nodes near coords style={font=\tiny, color=stone},
+  ]
+\addplot[fill=sea, draw=none] coordinates {(692,Undercover) (922,Prada) (1036,Issey Miyake) (1139,Yohji Yamamoto) (1257,Junya Watanabe)
+  (1454,Raf Simons) (2799,Helmut Lang) (4185,Maison Margiela) (5475,Comme des Garcons)};
+\end{axis}
+\end{tikzpicture}
+\end{column}
+\end{columns}
+\note{\small\begin{itemize}\setlength\itemsep{2pt}
+\item Resale sites block automated collection (the change we made at the midterm), so a catalog stands in: Fashion-Gen, SSENSE product photos.
+\item 18,959 photos of 4,560 products, 9 houses, 9 selling seasons SS2014--SS2018, retail price (MSRP), 11 categories.
+\item Splits keep every product, and products that share a photo, in one split, so no test photo or near-copy of it is in training. The same style in another colour is a separate product and can be (\TwinPhotoShare\% of test photos have such a twin).
+\end{itemize}}
+\end{frame}
+
+\begin{frame}{Method}
+\begin{columns}[T]
+\begin{column}{0.5\textwidth}
+\begin{block}{Model}
+CLIP ViT-B/16 image feature $f(x)$, conditioned on the category by FiLM:
+$g = f(x)\odot(1+\gamma_c)+\beta_c$, then one linear head per task (house, season, log price).
+\end{block}
+\begin{block}{Training}
+Epoch 1 trains only FiLM + heads on the frozen encoder; then everything, with a 50$\times$ smaller encoder learning
+rate. 8 epochs, class-balanced losses, phone-photo augmentation (blur, glare, tilt, perspective, JPEG).
+\end{block}
+\end{column}
+\begin{column}{0.48\textwidth}
+\begin{block}{Pricing by comparables}
+The $k$ most similar \emph{training} items of the same category; similarity-weighted geometric mean of their
+prices, blended with the price head; a calibrated price range from their spread.
+\end{block}
+\begin{block}{Evaluation}
+Test split scored once; everything else chosen on validation. 95\% intervals and paired differences by a
+bootstrap over product groups.
+\end{block}
+\end{column}
+\end{columns}
+\note{\small\begin{itemize}\setlength\itemsep{2pt}
+\item CLIP ViT-B/16 image features; the category modulates them by FiLM (a learned scale and shift per category); one linear head per task.
+\item Training: one epoch that trains only FiLM and the heads on the frozen encoder (in the spirit of linear-probe-then-fine-tune, but one epoch, not a converged probe), then everything with a 50 times smaller encoder learning rate; 8 epochs in all, phone-photo augmentation.
+\item Price: the k most similar training items of the same category, a similarity-weighted geometric mean of their prices, blended with the price head; the range comes from their spread.
+\item Everything is chosen on validation; the test split is scored once; intervals from a bootstrap over product groups.
+\end{itemize}}
+\end{frame}
+
+\begin{frame}{Fine-tuning is the largest gain over the midterm}
+\centering
+\begin{tikzpicture}
+\begin{axis}[ybar, width=11.5cm, height=4.8cm, bar width=16pt, ymin=0, ymax=100, enlarge x limits=0.35,
+  symbolic x coords={House,Season}, xtick=data, ylabel={test accuracy (\%)}, ylabel style={font=\small},
+  legend style={at={(0.5,1.03)}, anchor=south, legend columns=2, draw=none, font=\small,
+    /tikz/every even column/.append style={column sep=10pt}},
+  nodes near coords={\pgfmathprintnumber[fixed,fixed zerofill,precision=1]{\pgfplotspointmeta}},
+  nodes near coords style={font=\footnotesize}, axis line style={stone!50},
+  major tick style={draw=none}, ymajorgrids, grid style={stone!15}]
+\addplot[fill=stone!35, draw=none] coordinates {(House,\MajCatBrandAcc) (Season,\MajCatSeasonAcc)};
+\addplot[fill=sea!45, draw=none] coordinates {(House,\FRCatBrandAcc) (Season,\FRCatSeasonAcc)};
+\addplot[fill=rust, draw=none] coordinates {(House,\FTCatBrandAcc) (Season,\FTCatSeasonAcc)};
+\addplot[fill=ink, draw=none] coordinates {(House,\MVFTCatBrandAcc) (Season,\MVFTCatSeasonAcc)};
+\legend{no image (most common for the category), frozen CLIP (midterm), fine-tuned,
+  + all photos of a product (per product)}
+\end{axis}
+\end{tikzpicture}\\
+\muted{\footnotesize Paired differences, fine-tuned minus frozen (both with category): house \DiffFTvsFRCatBrand{}
+points [\DiffFTvsFRCatBrandLo, \DiffFTvsFRCatBrandHi], season \DiffFTvsFRCatSeason{} points
+[\DiffFTvsFRCatSeasonLo, \DiffFTvsFRCatSeasonHi]. A linear probe per task on frozen CLIP reaches
+\ProbeCLIPBrandAcc\% (house) and \ProbeCLIPSeasonAcc\% (season); fine-tuning still adds \FTvsProbeBrand{} and
+\FTvsProbeSeason{} points over it. Fine-tuned bars: \ifoneseed{one training seed so far}{mean of \FTCatSeeds{} seeds}.}
+\note{\small\begin{itemize}\setlength\itemsep{2pt}
+\item Midterm: frozen CLIP features with heads, \FRCatBrandAcc\% house and \FRCatSeasonAcc\% season.
+\item Fine-tuning: \FTCatBrandAcc\% and \FTCatSeasonAcc\% (paired gain \DiffFTvsFRCatBrand{} and \DiffFTvsFRCatSeason{} points; intervals far from zero).
+\item Combining all photos of a product: \MVFTCatBrandAcc\% and \MVFTCatSeasonAcc\%.
+\item Even a well-tuned linear probe on frozen features (\ProbeCLIPBrandAcc\% / \ProbeCLIPSeasonAcc\%) stays well below fine-tuning.
+\item Keep the season number in mind: the occlusion study will explain where it comes from.
+\end{itemize}}
+\end{frame}
+
+\begin{frame}{\ifnum\CatInputAccNull=1 The category input helps price, not house or season\else The category input helps price\ifnum\DiffCatvsImgFTBrandSig=1{}, costs a little house accuracy\fi\fi}
+\begin{columns}[c]
+\begin{column}{0.46\textwidth}
+Paired effect of giving the category (fine-tuned):
+\begin{itemize}
+\item house: \DiffCatvsImgFTBrand{} points\ifnum\DiffCatvsImgFTBrandSig=0{} (no measurable change)\else{} [\DiffCatvsImgFTBrandLo, \DiffCatvsImgFTBrandHi]\ifnum\FTBrandSeedPairsImgAhead=\FTBrandSeedPairs{}, image only ahead in every seed pair\fi\fi
+\item season: \DiffCatvsImgFTSeason{} points\ifnum\DiffCatvsImgFTSeasonSig=0{} (no measurable change)\fi
+\item price error: \alert{\DiffCatvsImgFTPrice{} points} [\DiffCatvsImgFTPriceLo, \DiffCatvsImgFTPriceHi]
+\end{itemize}
+Why: house and season belong to the whole \emph{look}; the price belongs to one garment, and in a full-body
+outfit shot the category says \emph{which} one.
+\end{column}
+\begin{column}{0.52\textwidth}
+\centering
+\begin{tikzpicture}
+\begin{axis}[ybar, width=7.2cm, height=5.2cm, bar width=14pt, ymin=0, enlarge x limits=0.4,
+  enlarge y limits={upper, value=0.15},
+  symbolic x coords={front crop,outfit shot}, xtick=data, ylabel={price error, MdAPE (\%)}, ylabel style={font=\small},
+  legend style={at={(0.5,1.03)}, anchor=south, legend columns=2, draw=none, font=\small,
+    /tikz/every even column/.append style={column sep=10pt}},
+  nodes near coords={\pgfmathprintnumber[fixed,fixed zerofill,precision=1]{\pgfplotspointmeta}},
+  nodes near coords style={font=\footnotesize}, axis line style={stone!50},
+  major tick style={draw=none}, ymajorgrids, grid style={stone!15}]
+\addplot[fill=stone!45, draw=none] coordinates {(front crop,\PoseFTImgFrontPrice) (outfit shot,\PoseFTImgOutfitPrice)};
+\addplot[fill=rust, draw=none] coordinates {(front crop,\PoseFTCatFrontPrice) (outfit shot,\PoseFTCatOutfitPrice)};
+\legend{image only, + category}
+\end{axis}
+\end{tikzpicture}
+\end{column}
+\end{columns}
+\note{\small\begin{itemize}\setlength\itemsep{2pt}
+\item Giving the category \ifnum\CatInputAccNull=1 does not measurably change house or season accuracy, but\fi{} lowers the price-head error by \DiffCatvsImgFTPriceAbs{} points (\ftseeds{both single training runs, so do not over-read a point or two}{one of them is still a single run}{seed means; the intervals leave out seed variation}).\ifnum\DiffCatvsImgFTBrandSig=1{} Fine-tuned, it costs about \DiffCatvsImgFTBrandAbs{} points of house accuracy\ifnum\FTBrandSeedPairsImgAhead=\FTBrandSeedPairs{}: the image-only model is ahead in every seed pair, and runs with the same seed share their data order and augmentations\fi.\fi
+\item Why: house and season belong to the whole outfit; the price belongs to one garment. In a full-body outfit shot, the category says which garment to price: there the error drops from \PoseFTImgOutfitPrice\% to \PoseFTCatOutfitPrice\%.
+\end{itemize}}
+\end{frame}
+
+\begin{frame}{Which houses and seasons get confused}
+\begin{columns}[c]
+\begin{column}{0.68\textwidth}
+% Slide-sized version (scripts/make_slide_figures.py); the report's figure is the fallback.
+\IfFileExists{../figures/confusion_slides.pdf}{\includegraphics[width=\textwidth]{confusion_slides.pdf}}%
+{\includegraphics[width=\textwidth]{confusion.pdf}}
+\end{column}
+\begin{column}{0.3\textwidth}
+\footnotesize
+\begin{itemize}
+\item Per house: best \PBFTCatBestBrand{} \PBFTCatBestAcc\%, worst \PBFTCatWorstBrand{} \PBFTCatWorstAcc\%
+\item Maison Margiela: \PBFRCatMargielaAcc\% frozen $\to$ \alert{\PBFTCatMargielaAcc\%} fine-tuned
+\item Junya Watanabe (a CDG line) $\to$ CDG; Issey $\leftrightarrow$ Yohji
+\item Seasons: \SeasonFTCatWithinTwoHalves\% of errors within a year (chance \SeasonFTCatWithinTwoHalvesChance\%);
+year right \SeasonFTCatYearAccSummed\%, SS vs.\ FW right \SeasonFTCatHalfAcc\%
+\end{itemize}
+\end{column}
+\end{columns}
+\note{\small\begin{itemize}\setlength\itemsep{2pt}
+\item Best house \PBFTCatBestBrand{} (\PBFTCatBestAcc\%), worst \PBFTCatWorstBrand{} (\PBFTCatWorstAcc\%); Undercover, the smallest class, gains nothing from fine-tuning.
+\item Errors are spread out. Some are the ones a person would make: Junya Watanabe, a Comme des Gar\c{c}ons line, taken for Comme des Gar\c{c}ons, and Issey Miyake and Yohji Yamamoto confused both ways. The most common wrong answers are Undercover and Maison Margiela, and Margiela and Helmut Lang are confused both ways.
+\item Season errors are mostly near misses: \SeasonFTCatWithinTwoHalves\% within a year.
+\end{itemize}}
+\end{frame}
+
+\begin{frame}{Pricing by comparables}
+\begin{columns}[c]
+\begin{column}{0.5\textwidth}
+\centering
+\begin{tikzpicture}
+\begin{axis}[xbar, bar shift=0pt, width=5.6cm, height=6cm, bar width=8pt, xmin=0, xmax=50,
+  xlabel={median abs.\ error (\%), lower is better}, xlabel style={font=\scriptsize}, ytick={1,...,6}, ymin=0.4, ymax=6.6,
+  yticklabels={category median, {true brand +\\category median}, {frozen comparables\\(any category)},
+    {frozen price head\\(with category)}, {frozen comparables\\(same category)}, {fine-tuned\\comparables + head}},
+  yticklabel style={font=\scriptsize, align=right}, xticklabel style={font=\scriptsize},
+  axis line style={stone!50}, major tick style={draw=none},
+  nodes near coords={\pgfmathprintnumber[fixed,fixed zerofill,precision=1]{\pgfplotspointmeta}},
+  nodes near coords style={font=\scriptsize}]
+\addplot[fill=stone!35, draw=none] coordinates {(\PriceCatMedianMdAPE,1) (\PriceOracleMdAPE,2)};
+\addplot[fill=sea!50, draw=none] coordinates {(\PriceFRKnnAnyKfiveMdAPE,3) (\FRCatPriceMdAPE,4) (\PriceFRKnnSameKfiveMdAPE,5)};
+\addplot[fill=rust, draw=none] coordinates {(\PriceBestMdAPE,6)};
+\end{axis}
+\end{tikzpicture}
+\end{column}
+\begin{column}{0.48\textwidth}
+\small
+\begin{itemize}
+\item Comparables beat the price head only \textbf{within the category}
+\item \PriceBestModel{} (best\ifnum\PriceBestNSeeds>1{}, seed~\PriceBestSeed\fi): \alert{\PriceBestMdAPE\%} median error,
+\PriceBestWithin\% within 25\% of the retail price\ifnum\PriceBestIsDemo=1{} (the app's model)\else{} (the app's
+run\ifnum\PriceFTCatNSeeds>1{}, seed~\PriceFTCatSeed\fi: \PriceFTCatFusionMdAPE\%)\fi
+\item Beats the \emph{true} brand + category median, mostly via styles re-listed in other colours
+\item Range (same model): holds \PriceIntervalCoverage\% of test prices for a nominal 50\%
+\item The app shows the comparables themselves
+\end{itemize}
+\muted{\footnotesize Retail price (MSRP), not resale value.}
+\end{column}
+\end{columns}
+\note{\small\begin{itemize}\setlength\itemsep{2pt}
+\item Comparables from the same category beat the price head on the same features; from any category they do not beat the heads that get the category (\PriceFRKnnAnyKfiveMdAPE\% vs.\ \FRCatPriceMdAPE\% frozen).
+\item Best price model (chosen on validation): \PriceBestMdAPE\% median error, lower than the median price of the true brand and category (\PriceOracleMdAPE\%). Most of that edge comes from the \TwinPhotoShare\% of test photos whose style the catalog also sells in another colour (\PriceTwinBest\% against \PriceTwinOracle\%); on the others the difference is small (\PriceNoTwinBest\% against \PriceNoTwinOracle\%\ifnum\PriceNoTwinDiffSig=0, within test noise\fi). An archive piece will rarely have such a twin.
+\item The 50\% price range holds \PriceIntervalCoverage\% of test prices, so it is calibrated. It is the retail price, not resale value.
+\end{itemize}}
+\end{frame}
+
+\begin{frame}{More robust to simulated phone-photo corruptions}
+\centering
+% Slide-sized version (house and season rows; scripts/make_slide_figures.py); the report's figure is the fallback.
+\IfFileExists{../figures/robustness_slides.pdf}{\includegraphics[width=\textwidth]{robustness_slides.pdf}}%
+{\includegraphics[height=0.7\textheight]{robustness.pdf}}\\[2pt]
+\muted{\footnotesize House accuracy, clean $\to$ mean over 6 corruptions $\times$ 3 severities (seed-0 models):
+\RobFTCatBrandClean\% $\to$ \RobFTCatBrandMean\% fine-tuned, \RobFRCatBrandClean\% $\to$ \RobFRCatBrandMean\% frozen.
+Only the fine-tuned model\IfFileExists{../figures/robustness_slides.pdf}{ was}{s were} trained with similar augmentations.}
+\note{\small\begin{itemize}\setlength\itemsep{2pt}
+\item Six simulated phone-photo problems (blur, glare, rotation, perspective, JPEG, low light) at three severities.
+\item House accuracy, clean vs.\ the mean over corruptions: fine-tuned \RobFTCatBrandClean\% $\to$ \RobFTCatBrandMean\%, frozen \RobFRCatBrandClean\% $\to$ \RobFRCatBrandMean\% (season: \RobFTCatSeasonClean\% $\to$ \RobFTCatSeasonMean\% vs.\ \RobFRCatSeasonClean\% $\to$ \RobFRCatSeasonMean\%).
+\item Caveat: the fine-tuned model was trained with augmentations of these kinds, so this is not a test of fine-tuning alone. Heavy JPEG and darkness still hurt most.
+\end{itemize}}
+\end{frame}
+
+\IfFileExists{../figures/explain_compare_images.png}{%
+\begin{frame}{Where does the model look? Grad-CAM, frozen vs.\ fine-tuned}
+\centering
+% The report's twelve photos in 3 rows (scripts/make_slide_figures.py); the report's 6-row grid is the fallback.
+\IfFileExists{../figures/explain_compare_slides_images.pdf}%
+{\includegraphics{explain_compare_slides_images.pdf}}%
+{\includegraphics[height=0.55\textheight]{explain_compare_images.png}}\\[-2pt]
+\footnotesize
+\begin{columns}[T]
+\begin{column}{0.49\textwidth}
+\begin{itemize}
+\item frozen: \ExplainFRForeground\% of the Grad-CAM mass on the person, face and hair included
+(\ExplainForegroundArea\% of the image), the rest on the white backdrop (64 validation photos, seed-0 models)
+\item fine-tuned: \ExplainFTForeground\%; in these examples more on prints, pockets, seams
+\end{itemize}
+\end{column}
+\begin{column}{0.49\textwidth}
+\begin{itemize}
+\item \textcolor{wrong}{orange} = wrong house; a right and a wrong frozen prediction for each of the six most
+frequent houses (fine-tuned: \ExplainCmpFTRight{} of \ExplainCmpN{} right, below its test accuracy)
+\item maps pass randomization and class-sensitivity checks (attention rollout does not)
+\end{itemize}
+\end{column}
+\end{columns}
+\note{\small\begin{itemize}\setlength\itemsep{2pt}
+\item Grad-CAM maps for the predicted house, frozen vs.\ fine-tuned, on the same photos (orange: wrong house).
+\item Frozen: \ExplainFRForeground\% of the map's mass is off the backdrop, on the person, who covers \ExplainForegroundArea\% of the image; fine-tuned: \ExplainFTForeground\% (64 validation photos). In these examples the fine-tuned maps sit more on prints, pockets and seams, though not always: a reading of the figure, not a measurement.
+\item Maps are suggestive, not proof; the next slide measures.
+\end{itemize}}
+\end{frame}}{}
+
+\IfFileExists{../figures/occlusion_examples_images.png}{%
+\begin{frame}{Does the model look at the garment? An occlusion study}
+\begin{columns}[c]
+\begin{column}{0.5\textwidth}
+\centering\includegraphics[width=\linewidth,height=0.8\textheight,keepaspectratio]{occlusion_examples_images.png}
+\end{column}
+\begin{column}{0.48\textwidth}
+A clothes parser segments every test photo; we repaint parts in the studio colour\ifoneseed{.}{ and score the
+seed-0 model.}\\[4pt]
+\begin{tabular}{@{}lrr@{}}\toprule
+fine-tuned + category & house & season \\\midrule
+clean photo & \OccFTCatCleanBrand & \OccFTCatCleanSeason \\
+no head & \OccFTCatNoHeadBrand & \OccFTCatNoHeadSeason \\
+\alert{no garment} & \OccFTCatNoGarmentBrand & \alert{\OccFTCatNoGarmentSeason} \\
+\alert{garment only} & \OccFTCatGarmentOnlyBrand & \alert{\OccFTCatGarmentOnlySeason} \\
+no image & \MajCatBrandAcc & \MajCatSeasonAcc \\\bottomrule
+\end{tabular}\\[6pt]
+The \textbf{season is read mostly from the photo shoot}, not the garment; the house partly too.
+\end{column}
+\end{columns}
+\note{\small\begin{itemize}\setlength\itemsep{2pt}
+\item A clothes parser segments every test photo into head, garment, other clothes, shoes and legs; we paint parts out in the white of the backdrop.
+\item Removing the head drops season accuracy from \OccFTCatCleanSeason\% to \OccFTCatNoHeadSeason\%. Removing the garment itself still leaves \OccFTCatNoGarmentSeason\%! The garment alone gives \OccFTCatGarmentOnlySeason\%, only a few points above the no-image \MajCatSeasonAcc\%.
+\item So the season is read mostly from the photo shoot rather than the garment. Removing the head costs the most, so presumably each season's models, hair and make-up matter (our inference, not measured). The house is partly in the garment.
+\end{itemize}}
+\end{frame}}{}
+
+% Shown once the paired comparison exists (scripts/compare_occlusion_runs.py, after the occlusion run of the
+% garment-only model): both models scored on the same test photos, seed 0 each.
+\IfFileExists{../../../outputs/results/fashiongen/occlusion_compare_clip_vitb16_strong_garmentonly_category__clip_vitb16_strong_category.json}{%
+\begin{frame}{Training on garment-only photos}
+Same recipe, trained on the parser's garment-only versions of the training photos; both models scored on the
+same test photos\ifoneseed{}{ (full-photo model: seed 0)}, paired differences with 95\% intervals over product groups.\\[6pt]
+\centering\small
+\begin{tabular}{@{}lrrrr@{}}\toprule
+tested on & \multicolumn{2}{c}{garment-only photos} & \multicolumn{2}{c}{full photos} \\\cmidrule(lr){2-3}\cmidrule(l){4-5}
+trained on & house & season & house & season \\\midrule
+full photos & \OccFTCatGarmentOnlyBrand & \OccFTCatGarmentOnlySeason & \OccFTCatCleanBrand & \OccFTCatCleanSeason \\
+garment-only photos & \OccGOCatGarmentOnlyBrand & \OccGOCatGarmentOnlySeason & \OccGOCatCleanBrand & \OccGOCatCleanSeason \\\midrule
+difference & \GOvsFTGarmentOnlyBrand & \GOvsFTGarmentOnlySeason & \GOvsFTCleanBrand & \GOvsFTCleanSeason \\
+\muted{95\% interval} & \muted{[\GOvsFTGarmentOnlyBrandLo, \GOvsFTGarmentOnlyBrandHi]}
+ & \muted{[\GOvsFTGarmentOnlySeasonLo, \GOvsFTGarmentOnlySeasonHi]}
+ & \muted{[\GOvsFTCleanBrandLo, \GOvsFTCleanBrandHi]} & \muted{[\GOvsFTCleanSeasonLo, \GOvsFTCleanSeasonHi]} \\\bottomrule
+\end{tabular}\\[5pt]
+\muted{\footnotesize Difference: garment-only model minus full-photo model, in points. Price from the garment
+alone: \OccGOCatGarmentOnlyPrice\% MdAPE (full photo: \OccFTCatCleanPrice\%, category median: \PriceCatMedianMdAPE\%).}\\[4pt]
+The garment carries \textbf{much of the house} and most of the price, but \textbf{little of the season}.
+\note{\small\begin{itemize}\setlength\itemsep{2pt}
+\item Objection: a lone garment is an unfamiliar input. So we trained the same model on garment-only photos.
+\item It reaches \OccGOCatGarmentOnlyBrand\% house (+\GOvsFTGarmentOnlyBrandAbs{} points) and \OccGOCatGarmentOnlySeason\% season on garment-only photos, and \OccGOCatGarmentOnlyPrice\% price error.
+\item Conclusion: the garment carries much of the house and most of the price, but little of the season.
+\end{itemize}}
+\end{frame}}{}
+
+\IfFileExists{../tables/runway.tex}{%
+\begin{frame}{Out of the catalog: real runway photos}
+\begin{columns}[c]
+\begin{column}{0.48\textwidth}
+\centering
+\begin{tikzpicture}
+\begin{axis}[ybar, width=6.3cm, height=5.4cm, bar width=13pt, ymin=0, ymax=80, enlarge x limits=0.45,
+  symbolic x coords={frozen,fine-tuned}, xtick=data, ylabel={house accuracy (\%)}, ylabel style={font=\small},
+  legend style={at={(0.5,1.03)}, anchor=south, legend columns=2, draw=none, font=\scriptsize,
+    /tikz/every even column/.append style={column sep=6pt}},
+  nodes near coords={\pgfmathprintnumber[fixed,fixed zerofill,precision=1]{\pgfplotspointmeta}},
+  nodes near coords style={font=\footnotesize}, axis line style={stone!50},
+  major tick style={draw=none}, ymajorgrids, grid style={stone!15}]
+% Catalog bars: the same seed-0 checkpoints as the runway bars (not the seed means of the other slides).
+\addplot[fill=sea!50, draw=none] coordinates {(frozen,\OccFRCatCleanBrand) (fine-tuned,\OccFTCatCleanBrand)};
+\addplot[fill=rust, draw=none] coordinates {(frozen,\RunwayFRCatBrand) (fine-tuned,\RunwayFTCatBrand)};
+\draw[stone, dashed] (rel axis cs:0,\RunwayMajorityShare/80) -- (rel axis cs:1,\RunwayMajorityShare/80);
+\addlegendimage{stone, dashed, short line legend}
+\legend{catalog test photos, runway photos, most common runway house}
+\end{axis}
+\end{tikzpicture}
+\end{column}
+\begin{column}{0.5\textwidth}
+\small
+\RunwayNImages{} Europeana runway photos of 8 houses, 1990s--2010s, never trained on (seed-0 models):
+\begin{itemize}
+\item house: \alert{\RunwayFTCatBrand\%} (fine-tuned) vs.\ \RunwayMajorityShare\% for the most common house; fine-tuning
+does not help (frozen: \RunwayFRCatBrand\%)
+\item exact season, \RunwaySeasonNShows{} shows of \RunwaySeasonFirst--\RunwaySeasonLast: \RunwayFTCatSeason\%
+(most common: \RunwaySeasonMajority\%)
+\item fine-tuned: \RunwayFTCatPradaShare\% of answers Prada, which has no runway photos here; frozen:
+\RunwayFRCatYohjiShare\% Yohji Yamamoto (\RunwayFRCatYohjiRecall\% of the Yohji photos right)
+\end{itemize}
+\muted{\footnotesize \IfFileExists{../../../outputs/results/europeana_runway/fashiongen_transfer_padded.json}{Padded to a
+square instead of centre-cropped (head and feet kept): house \RunwayPadFTCatBrand\%, season \RunwayPadFTCatSeason\%
+(fine-tuned), so the crop is not the reason. }{}The models learned the
+catalog as much as the clothes.}
+\end{column}
+\end{columns}
+\note{\small\begin{itemize}\setlength\itemsep{2pt}
+\item A different kind of real photo: \RunwayNImages{} Europeana runway photos of 8 of the houses, never trained on.
+\item House: \RunwayFTCatBrand\% against \RunwayMajorityShare\% for always naming the most common house; season: \RunwayFTCatSeason\% against \RunwaySeasonMajority\%.
+\item Padding the photos so head and feet stay in view barely moves the accuracy, so the crop is not the reason. But runway photos change more than the shoot: most are older collections, so the designs differ too, and even the 2010s shows reach only \RunwayFTCatBrandTens\%. The photos a thrift-store model will see should be part of its training data.
+\end{itemize}}
+\end{frame}}{}
+
+\begin{frame}{Reading the label}
+\begin{columns}[c]
+\begin{column}{0.56\textwidth}
+\small
+\textbf{Real label photos} (332 test photos, 11 high-street brands):
+\begin{itemize}
+\item OCR names the brand for \LabelOCRCoverage\% of labels, never wrongly
+\item OCR override, for a CLIP fine-tuned on the training split: brand accuracy \LabelFTAcc\% $\to$
+\alert{\LabelFTOCRAcc\%}
+\end{itemize}
+\textbf{Rendered labels} of the nine houses (held-out set):
+\begin{itemize}
+\item house named for \OCRHeldCleanBrandCov\% of clean labels at \OCRHeldCleanBrandPrec\% precision
+\item date codes (CDG and Junya ``AD'' year + season letter, Margiela, Undercover; Yohji: mostly candidate seasons): exact season for
+\OCRHeldCleanSeason\% of dated tags
+\end{itemize}
+\muted{\footnotesize A pipeline check on known text, not real archive labels.}
+\end{column}
+\begin{column}{0.42\textwidth}
+\centering\includegraphics[width=\textwidth]{synthetic_labels.png}\\[2pt]
+\muted{\scriptsize Rendered labels of the development set}
+\end{column}
+\end{columns}
+\note{\small\begin{itemize}\setlength\itemsep{2pt}
+\item On 332 real label photos of high-street brands, OCR names the brand for \LabelOCRCoverage\% of labels and is never wrong when it does.
+\item Letting OCR override an image classifier trained on label photos lifts its accuracy from \LabelFTAcc\% to \LabelFTOCRAcc\%.
+\item For five of the houses we decode printed date codes; on clean rendered tags the exact season is right \OCRHeldCleanSeason\% of the time, and \OCRHeldCorruptSeason\% under phone-photo corruptions. That checks the pipeline on known text; real archive labels are still to be tested.
+\end{itemize}}
+\end{frame}
+
+\IfFileExists{../figures/demo_images.png}{%
+\begin{frame}{Demo}
+\begin{columns}[c]
+\begin{column}{0.64\textwidth}
+\centering\includegraphics[width=\textwidth,height=0.66\textheight,keepaspectratio]{demo_images.png}\\[2pt]
+\muted{\scriptsize Shown: four photos of a test coat (Raf Simons, FW2015, \$2{,}075). Raf Simons comes second (32\%), the season is right (72\%), the price is too low, and the app warns that the price head and the comparables disagree.}
+\end{column}
+\begin{column}{0.34\textwidth}
+\small
+\begin{itemize}
+\item several photos + category (+ label close-ups)
+\item calibrated house / season / year
+\item price with a calibrated range
+\item the 5 most similar catalog items
+\item label reading (with a label close-up) and warnings
+\end{itemize}
+\muted{\footnotesize Runs locally; about a second per photo on a laptop CPU.}
+\end{column}
+\end{columns}
+\note{\small\begin{itemize}\setlength\itemsep{2pt}
+\item Show the app if there is time (or this screenshot): several photos plus the category, optional label close-ups.
+\item It returns calibrated house, season and year probabilities, a price with a range, the 5 most similar catalog items, the label reading and photo-quality warnings. About a second per photo on a laptop CPU.
+\item This screenshot: a Raf Simons test coat; the app ranks Junya Watanabe first (43\%, Raf Simons 32\%), gets the season right, prices it too low and flags that the price head and the comparables disagree. No label photo was given, so nothing is read.
+\end{itemize}}
+\end{frame}}{}
+
+\begin{frame}{Limitations and next steps}
+\begin{columns}[T]
+\begin{column}{0.48\textwidth}
+\begin{block}{Limitations}
+\begin{itemize}
+\item catalog photos, not thrift-store photos: the model uses the photo shoot
+\item retail price (MSRP), not resale value
+\item season = when SSENSE sold it (2014--18), not when it was made
+\ftseeds{\item fine-tuned models: one training seed so far}%
+{\item fine-tuned models: \nseeds{\FTCatSeeds} with the category, \nseeds{\FTImgSeeds} image only}%
+{\item robustness, occlusion, runway, Grad-CAM: seed-0 runs; intervals leave out seed variation}
+\end{itemize}
+\end{block}
+\end{column}
+\begin{column}{0.48\textwidth}
+\begin{block}{Next steps}
+\begin{itemize}
+\item our own labelled thrift-store photos (harness and photo guide ready)
+\ifgarmentonly{\item test the garment-only model on real hanger and flat-lay photos}%
+{\item training on garment-only photos (in progress)}
+\item resale prices from sold listings
+\item real archive labels for the date-code reader
+\end{itemize}
+\end{block}
+\end{column}
+\end{columns}
+\note{\small\begin{itemize}\setlength\itemsep{2pt}
+\item Biggest limitation: catalog photos, not thrift-store photos, and the model uses the photo shoot (occlusion, runway).
+\item Retail price is not resale value; the season is when SSENSE sold the item, not when it was made.
+\ftseeds{\item The fine-tuned models are one training seed so far, so their intervals leave out seed variation.}{\item Fine-tuned models: \nseeds{\FTCatSeeds} with the category, \nseeds{\FTImgSeeds} image only.}{\item The robustness, occlusion, runway and Grad-CAM results are seed-0 runs, and the intervals leave out seed variation.}
+\item Next: our own labelled thrift-store photos (the evaluation harness and a photo guide are ready)\ifgarmentonly{, testing the garment-only model on real hanger and flat-lay photos}{}, resale prices from sold listings, real archive labels.
+\end{itemize}}
+\end{frame}
+
+{\setbeamercolor{background canvas}{bg=ink}\setbeamercolor{normal text}{fg=white}\usebeamercolor[fg]{normal text}
+\begin{frame}[plain]
+\vspace{1.5cm}
+{\fontsize{28}{30}\selectfont\bfseries Thank you}\\[10pt]
+{\large Questions?}\\[1.2cm]
+\muted{House \FTCatBrandAcc\% \textbullet{} season \FTCatSeasonAcc\% \textbullet{} median price error \PriceBestMdAPE\%\\
+The season is read mostly from the photo shoot.}
+\note{\small\begin{itemize}\setlength\itemsep{2pt}
+\item Why a catalog? Resale sites block scraping; the catalog is a stand-in, and the occlusion and runway tests show how far it carries.
+\item Is \FTCatSeasonAcc\% season accuracy real? On catalog photos yes, but it comes mostly from the shoot: on runway photos it is below the most-common-season guess.
+\item Leakage? No photo or near-copy crosses splits and the test split was scored once; the same style in another colour can (\TwinPhotoShare\% of test photos), and without those photos house and season accuracy are \NoTwinFTCatBrandAcc\% and \NoTwinFTCatSeasonAcc\%.
+\item Significance? Paired bootstrap intervals over product groups for the main comparisons: fine-tuned vs.\ frozen, with vs.\ without the category, each occlusion condition vs.\ the clean photo, the garment-only vs.\ the full-photo model. They cover test-sample variation only; the fine-tuned models are \ftseeds{single training runs so far}{partly single runs}{seed means} (seed 0 in the occlusion and garment-only tests). The robustness gap and the label-OCR gain have only per-model intervals; the Grad-CAM shares and calibration errors have none.
+\end{itemize}}
+\end{frame}}
+
+\appendix
+\begin{frame}{Backup: what pretraining already knows}
+\begin{columns}[c]
+\begin{column}{0.5\textwidth}
+Frozen features, per-task linear probe (test accuracy):\\[4pt]
+\begin{tabular}{@{}lrr@{}}\toprule
+backbone & house & season \\\midrule
+CLIP ViT-B/16 & \ProbeCLIPBrandAcc & \ProbeCLIPSeasonAcc \\
+FashionCLIP ViT-B/32 & \ProbeFashionCLIPBrandAcc & \ProbeFashionCLIPSeasonAcc \\
+DINOv2 ViT-S/14 & \ProbeDINOBrandAcc & \ProbeDINOSeasonAcc \\
+ResNet-50 & \ProbeResNetBrandAcc & \ProbeResNetSeasonAcc \\\bottomrule
+\end{tabular}
+\end{column}
+\begin{column}{0.48\textwidth}
+\begin{itemize}
+\item zero-shot CLIP names the house \ZSCLIPBrandAcc\% of the time (most common house: \MajBrandAcc\%)
+\item FashionCLIP \ZSFashionCLIPBrandAcc\% vs.\ its LAION base \ZSLAIONBrandAcc\%
+\item season: barely readable zero-shot (CLIP ViT-B/16 at chance, the best label-free model a few points above
+the most common season)
+\end{itemize}
+\end{column}
+\end{columns}
+\note{\small\begin{itemize}\setlength\itemsep{2pt}
+\item With a linear probe on frozen features, CLIP ViT-B/16 is best for the season and level with FashionCLIP for the house; for comparables from any category FashionCLIP's features are the best frozen ones (\KnnFashionCLIPPriceMdAPE\% vs.\ \KnnCLIPPriceMdAPE\%). FashionCLIP has another architecture and base model, so this is no test of fashion fine-tuning; zero-shot it beats its own LAION base (\ZSFashionCLIPBrandAcc\% vs.\ \ZSLAIONBrandAcc\%).
+\item Zero-shot CLIP names the house less often (\ZSCLIPBrandAcc\%) than always guessing the most common house (\MajBrandAcc\%), and not the season: the labels have to be learned.
+\end{itemize}}
+\end{frame}
+
+\begin{frame}{Backup: calibration}
+\begin{columns}[c]
+\begin{column}{0.55\textwidth}
+\includegraphics[width=\textwidth]{calibration.pdf}
+\end{column}
+\begin{column}{0.42\textwidth}
+The trained models are \emph{under}-confident. Temperature scaling on validation:\\[4pt]
+house ECE \CalFTCatBrandECEBefore\% $\to$ \CalFTCatBrandECEAfter\%\\
+season ECE \CalFTCatSeasonECEBefore\% $\to$ \CalFTCatSeasonECEAfter\%\\[4pt]
+\muted{The demo shows calibrated probabilities.}
+\end{column}
+\end{columns}
+\note{\small\begin{itemize}\setlength\itemsep{2pt}
+\item The trained models are under-confident; one temperature per task, fitted on validation, reduces it (ECE \CalFTCatBrandECEBefore\% $\to$ \CalFTCatBrandECEAfter\% for the house, \CalFTCatSeasonECEBefore\% $\to$ \CalFTCatSeasonECEAfter\% for the season). The demo shows calibrated probabilities.
+\end{itemize}}
+\end{frame}
+
+\begin{frame}{Backup: several photos of one item}
+\centering\includegraphics[width=0.92\textwidth]{multiview.pdf}\\
+\muted{\footnotesize Per product: one random photo \MVFTCatOneViewBrandAcc\% $\to$ all photos \MVFTCatBrandAcc\%
+(house), \MVFTCatOneViewSeasonAcc\% $\to$ \MVFTCatSeasonAcc\% (season).}
+\note{\small\begin{itemize}\setlength\itemsep{2pt}
+\item Averaging the predictions over all photos of an item helps steadily: one photo \MVFTCatOneViewBrandAcc\%, all photos \MVFTCatBrandAcc\% house accuracy.
+\end{itemize}}
+\end{frame}
+
+\end{document}

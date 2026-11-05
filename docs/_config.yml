@@ -1,0 +1,4 @@
+# GitHub Pages settings for the project page (served from docs/): the team's working notes stay off the site.
+# This does not make them private: the file is still in the (public) repository.
+exclude:
+  - final_project_progress.md

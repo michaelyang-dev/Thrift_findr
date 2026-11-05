@@ -1,0 +1,42 @@
+\section{Related Work}
+\label{sec:related}
+\textbf{Fashion recognition and retrieval.} DeepFashion~\cite{liu2016deepfashion} and
+DeepFashion2~\cite{ge2019deepfashion2} provide large benchmarks for clothing categories, attributes,
+landmarks and consumer-to-shop retrieval, and street-to-shop matching finds the exact product shown in
+a photo~\cite{kiapour2015where}. Style has been rated by crowds~\cite{kiapour2014hipster} and learned as
+embeddings from weak labels~\cite{simoserra2016fashion}. These systems recognize \emph{what} a garment is
+or find the same product; they do not predict a second-hand item's provenance (design house and season),
+which drives much of the value of archive pieces. Fashion-Gen~\cite{rostamzadeh2018fashiongen}, our
+dataset, was released for text-to-image generation; we use its brand, season and price metadata as
+supervision. FashionCLIP~\cite{chia2022fashionclip} adapts CLIP to the Farfetch catalog, whose captions
+include brand names; we use its 2.0 release, which starts from LAION CLIP ViT-B/32~\cite{schuhmann2022laion5b}
+instead of OpenAI's CLIP, and compare it with that base model to see what fashion-specific pretraining adds.
+
+\textbf{Dating clothing.} Estimating when a photo was taken has been studied for historical colour
+photographs~\cite{palermo2012dating} and a century of yearbook portraits~\cite{ginosar2017century}.
+Closest to our season task, \citet{vittayakorn2017when} estimate when clothing was made from dated
+Flickr and museum images, and Runway to Realway~\cite{vittayakorn2015runway} predicts the brand, season
+and year of runway looks; trend studies model how styles evolve over
+time~\cite{alhalah2017fashion,he2016ups,mall2019geostyle,hsiao2021culture}. We predict the selling season
+of catalog items within five years, where neighbouring seasons share much of their design language,
+and add printed date codes read from the label, which give sharp era boundaries for some houses.
+
+\textbf{Price prediction.} \citet{han2020price} regress the prices of second-hand marketplace items from
+their listing photos, aided by category, brand and platform statistics. We compare a regression head with retrieval of comparable items, which is how
+resellers price archive pieces and which returns the comparables themselves.
+
+\textbf{Representations, conditioning and robustness.} We build on CLIP ViT-B/16~\cite{radford2021clip},
+compared with the smaller DINOv2 ViT-S/14~\cite{oquab2024dinov2} and an ImageNet~\cite{deng2009imagenet}
+ResNet-50~\cite{he2016resnet}, following standard transfer protocols~\cite{kornblith2019transfer} and
+the observation that fitting a head before fine-tuning distorts pretrained features
+less~\cite{kumar2022finetuning}. Telling archive houses apart is fine-grained
+recognition~\cite{wei2022finegrained}. The garment category enters through feature-wise linear
+modulation (FiLM)~\cite{perez2018film}. We evaluate under phone-photo corruptions modelled on common
+corruptions~\cite{hendrycks2019corruptions},
+check for shortcut learning~\cite{geirhos2020shortcut}, calibrate with temperature
+scaling~\cite{guo2017calibration}, and inspect the model with Grad-CAM~\cite{selvaraju2017gradcam},
+attention rollout~\cite{abnar2020attention} and saliency sanity checks~\cite{adebayo2018sanity}.
+
+\textbf{Reading labels.} Brand marks are close to logo detection~\cite{wang2022logodet3k}, and printed
+label text calls for scene-text detection and recognition~\cite{baek2019craft,shi2017crnn}, which
+EasyOCR~\cite{easyocr} packages.
