@@ -1,0 +1,4046 @@
+{
+ "settings": {
+  "checkpoint": "/Users/michaelslyanggmail.com/Thrift_findr/Thrift_findr/outputs/checkpoints/fashiongen/clip_vitb16_strong_category.pt",
+  "run": "clip_vitb16_strong_category",
+  "selection": {
+   "how": "default",
+   "run": "clip_vitb16_strong_category",
+   "val_scores": {
+    "clip_vitb16_strong_category": 0.6278842573989813
+   },
+   "skipped": {
+    "heads_clip_vitb16": [
+     "its checkpoint heads_clip_vitb16.pt",
+     "exported scores (run scripts/export_predictions.py /Users/michaelslyanggmail.com/Thrift_findr/Thrift_findr/outputs/checkpoints/fashiongen/heads_clip_vitb16.pt)"
+    ],
+    "clip_vitb16_strong_seed1_category": [
+     "its checkpoint clip_vitb16_strong_seed1_category.pt",
+     "exported scores (run scripts/export_predictions.py /Users/michaelslyanggmail.com/Thrift_findr/Thrift_findr/outputs/checkpoints/fashiongen/clip_vitb16_strong_seed1_category.pt)"
+    ],
+    "clip_vitb16_strong_seed2_category": [
+     "its checkpoint clip_vitb16_strong_seed2_category.pt",
+     "exported scores (run scripts/export_predictions.py /Users/michaelslyanggmail.com/Thrift_findr/Thrift_findr/outputs/checkpoints/fashiongen/clip_vitb16_strong_seed2_category.pt)"
+    ]
+   },
+   "notes": [
+    "clip_vitb16_strong_seed1_category is not used: it lacks its checkpoint clip_vitb16_strong_seed1_category.pt; exported scores (run scripts/export_predictions.py /Users/michaelslyanggmail.com/Thrift_findr/Thrift_findr/outputs/checkpoints/fashiongen/clip_vitb16_strong_seed1_category.pt). Using clip_vitb16_strong_category.",
+    "clip_vitb16_strong_seed2_category is not used: it lacks its checkpoint clip_vitb16_strong_seed2_category.pt; exported scores (run scripts/export_predictions.py /Users/michaelslyanggmail.com/Thrift_findr/Thrift_findr/outputs/checkpoints/fashiongen/clip_vitb16_strong_seed2_category.pt). Using clip_vitb16_strong_category."
+   ]
+  },
+  "backbone": "clip_vitb16",
+  "frozen_backbone": false,
+  "aug": "strong",
+  "inputs": [
+   "category"
+  ],
+  "temperature": {
+   "brand": 0.7542262428983384,
+   "season": 0.7134638907838589
+  },
+  "temperature_source": "final_summary.json",
+  "retrieval": {
+   "embedding": "feat",
+   "k": 10,
+   "weight": 0.4,
+   "interval_k": 5,
+   "scale": 2.0096151061375407,
+   "coverage": 0.5,
+   "test_coverage": 0.5358197932053176,
+   "source": "price_retrieval.json"
+  },
+  "dark_threshold": 87.0,
+  "notes": [
+   "clip_vitb16_strong_seed1_category is not used: it lacks its checkpoint clip_vitb16_strong_seed1_category.pt; exported scores (run scripts/export_predictions.py /Users/michaelslyanggmail.com/Thrift_findr/Thrift_findr/outputs/checkpoints/fashiongen/clip_vitb16_strong_seed1_category.pt). Using clip_vitb16_strong_category.",
+   "clip_vitb16_strong_seed2_category is not used: it lacks its checkpoint clip_vitb16_strong_seed2_category.pt; exported scores (run scripts/export_predictions.py /Users/michaelslyanggmail.com/Thrift_findr/Thrift_findr/outputs/checkpoints/fashiongen/clip_vitb16_strong_seed2_category.pt). Using clip_vitb16_strong_category."
+  ]
+ },
+ "init_warnings": [
+  "clip_vitb16_strong_seed1_category is not used: it lacks its checkpoint clip_vitb16_strong_seed1_category.pt; exported scores (run scripts/export_predictions.py /Users/michaelslyanggmail.com/Thrift_findr/Thrift_findr/outputs/checkpoints/fashiongen/clip_vitb16_strong_seed1_category.pt). Using clip_vitb16_strong_category.",
+  "clip_vitb16_strong_seed2_category is not used: it lacks its checkpoint clip_vitb16_strong_seed2_category.pt; exported scores (run scripts/export_predictions.py /Users/michaelslyanggmail.com/Thrift_findr/Thrift_findr/outputs/checkpoints/fashiongen/clip_vitb16_strong_seed2_category.pt). Using clip_vitb16_strong_category."
+ ],
+ "garments": {
+  "cdg-001": {
+   "as_shot/photos_only": {
+    "brand": [
+     {
+      "name": "Undercover",
+      "prob": 0.43489694595336914
+     },
+     {
+      "name": "Yohji Yamamoto",
+      "prob": 0.18853643536567688
+     },
+     {
+      "name": "Raf Simons",
+      "prob": 0.14413543045520782
+     },
+     {
+      "name": "Junya Watanabe",
+      "prob": 0.08240879327058792
+     },
+     {
+      "name": "Maison Margiela",
+      "prob": 0.0605214461684227
+     },
+     {
+      "name": "Prada",
+      "prob": 0.02674189954996109
+     },
+     {
+      "name": "Helmut Lang",
+      "prob": 0.025787318125367165
+     },
+     {
+      "name": "Issey Miyake",
+      "prob": 0.023095935583114624
+     },
+     {
+      "name": "Comme des Garcons",
+      "prob": 0.013875787146389484
+     }
+    ],
+    "season": [
+     {
+      "name": "SS2017",
+      "prob": 0.3749185800552368
+     },
+     {
+      "name": "FW2014",
+      "prob": 0.2960222661495209
+     },
+     {
+      "name": "FW2017",
+      "prob": 0.18020589649677277
+     },
+     {
+      "name": "SS2014",
+      "prob": 0.0426604300737381
+     },
+     {
+      "name": "SS2015",
+      "prob": 0.03710712492465973
+     },
+     {
+      "name": "FW2015",
+      "prob": 0.028298739343881607
+     },
+     {
+      "name": "SS2016",
+      "prob": 0.015118652023375034
+     },
+     {
+      "name": "FW2016",
+      "prob": 0.01470345351845026
+     },
+     {
+      "name": "SS2018",
+      "prob": 0.010964829474687576
+     }
+    ],
+    "year": [
+     {
+      "name": "2017",
+      "prob": 0.5551244765520096
+     },
+     {
+      "name": "2014",
+      "prob": 0.33868269622325897
+     },
+     {
+      "name": "2015",
+      "prob": 0.06540586426854134
+     },
+     {
+      "name": "2016",
+      "prob": 0.029822105541825294
+     },
+     {
+      "name": "2018",
+      "prob": 0.010964829474687576
+     }
+    ],
+    "price": {
+     "head": 403.5196178559415,
+     "knn": 302.9265403310364,
+     "estimate": 339.7412312496139,
+     "low": 233.08006857800075,
+     "high": 339.7412312496139
+    },
+    "comparables": [
+     {
+      "image_id": "1890313_3",
+      "path": "/Users/michaelslyanggmail.com/Thrift_findr/Thrift_findr/data/processed/fashiongen/images/1890313_3.jpg",
+      "brand": "Yohji Yamamoto",
+      "season": "SS2017",
+      "category": "TOPS",
+      "price": 290.0,
+      "name": "Off-White Back Logo T-Shirt",
+      "similarity": 0.30975157022476196
+     },
+     {
+      "image_id": "1939243_2",
+      "path": "/Users/michaelslyanggmail.com/Thrift_findr/Thrift_findr/data/processed/fashiongen/images/1939243_2.jpg",
+      "brand": "Undercover",
+      "season": "SS2017",
+      "category": "TOPS",
+      "price": 255.0,
+      "name": "Black Logo T-Shirt",
+      "similarity": 0.28804558515548706
+     },
+     {
+      "image_id": "2180717_1",
+      "path": "/Users/michaelslyanggmail.com/Thrift_findr/Thrift_findr/data/processed/fashiongen/images/2180717_1.jpg",
+      "brand": "Raf Simons",
+      "season": "FW2017",
+      "category": "TOPS",
+      "price": 275.0,
+      "name": "White 'Sumer Games' Easy Fit T-Shirt",
+      "similarity": 0.28399571776390076
+     },
+     {
+      "image_id": "2281737_1",
+      "path": "/Users/michaelslyanggmail.com/Thrift_findr/Thrift_findr/data/processed/fashiongen/images/2281737_1.jpg",
+      "brand": "Raf Simons",
+      "season": "FW2017",
+      "category": "TOPS",
+      "price": 355.0,
+      "name": "Red 'Summer Games' Easy Fit T-Shirt",
+      "similarity": 0.27859964966773987
+     },
+     {
+      "image_id": "2017213_1",
+      "path": "/Users/michaelslyanggmail.com/Thrift_findr/Thrift_findr/data/processed/fashiongen/images/2017213_1.jpg",
+      "brand": "Junya Watanabe",
+      "season": "SS2017",
+      "category": "TOPS",
+      "price": 440.0,
+      "name": "White Tulle Sequin T-Shirt",
+      "similarity": 0.27618607878685
+     }
+    ],
+    "ocr": null,
+    "final": {
+     "brand": "Undercover",
+     "brand_source": "image",
+     "brand_note": null,
+     "season": "SS2017",
+     "season_source": "image",
+     "year": 2017,
+     "year_source": "image",
+     "era": null,
+     "date_note": null,
+     "price": 339.7412312496139
+    },
+    "warnings": [],
+    "quality": {
+     "blur": 1146.1093319683825,
+     "brightness": 131.48493303571428,
+     "min_side": 864,
+     "photos": [
+      {
+       "kind": "garment",
+       "index": 1,
+       "blur": 1146.1093319683825,
+       "brightness": 131.48493303571428,
+       "width": 864,
+       "height": 1536,
+       "crop": [
+        0,
+        336,
+        864,
+        1200
+       ],
+       "kept": 0.5625,
+       "flags": []
+      }
+     ],
+     "unreadable": []
+    },
+    "model": {
+     "checkpoint": "/Users/michaelslyanggmail.com/Thrift_findr/Thrift_findr/outputs/checkpoints/fashiongen/clip_vitb16_strong_category.pt",
+     "run": "clip_vitb16_strong_category",
+     "selection": {
+      "how": "default",
+      "run": "clip_vitb16_strong_category",
+      "val_scores": {
+       "clip_vitb16_strong_category": 0.6278842573989813
+      },
+      "skipped": {
+       "heads_clip_vitb16": [
+        "its checkpoint heads_clip_vitb16.pt",
+        "exported scores (run scripts/export_predictions.py /Users/michaelslyanggmail.com/Thrift_findr/Thrift_findr/outputs/checkpoints/fashiongen/heads_clip_vitb16.pt)"
+       ],
+       "clip_vitb16_strong_seed1_category": [
+        "its checkpoint clip_vitb16_strong_seed1_category.pt",
+        "exported scores (run scripts/export_predictions.py /Users/michaelslyanggmail.com/Thrift_findr/Thrift_findr/outputs/checkpoints/fashiongen/clip_vitb16_strong_seed1_category.pt)"
+       ],
+       "clip_vitb16_strong_seed2_category": [
+        "its checkpoint clip_vitb16_strong_seed2_category.pt",
+        "exported scores (run scripts/export_predictions.py /Users/michaelslyanggmail.com/Thrift_findr/Thrift_findr/outputs/checkpoints/fashiongen/clip_vitb16_strong_seed2_category.pt)"
+       ]
+      },
+      "notes": [
+       "clip_vitb16_strong_seed1_category is not used: it lacks its checkpoint clip_vitb16_strong_seed1_category.pt; exported scores (run scripts/export_predictions.py /Users/michaelslyanggmail.com/Thrift_findr/Thrift_findr/outputs/checkpoints/fashiongen/clip_vitb16_strong_seed1_category.pt). Using clip_vitb16_strong_category.",
+       "clip_vitb16_strong_seed2_category is not used: it lacks its checkpoint clip_vitb16_strong_seed2_category.pt; exported scores (run scripts/export_predictions.py /Users/michaelslyanggmail.com/Thrift_findr/Thrift_findr/outputs/checkpoints/fashiongen/clip_vitb16_strong_seed2_category.pt). Using clip_vitb16_strong_category."
+      ]
+     },
+     "backbone": "clip_vitb16",
+     "frozen_backbone": false,
+     "aug": "strong",
+     "inputs": [
+      "category"
+     ],
+     "temperature": {
+      "brand": 0.7542262428983384,
+      "season": 0.7134638907838589
+     },
+     "temperature_source": "final_summary.json",
+     "retrieval": {
+      "embedding": "feat",
+      "k": 10,
+      "weight": 0.4,
+      "interval_k": 5,
+      "scale": 2.0096151061375407,
+      "coverage": 0.5,
+      "test_coverage": 0.5358197932053176,
+      "source": "price_retrieval.json"
+     },
+     "dark_threshold": 87.0,
+     "notes": [
+      "clip_vitb16_strong_seed1_category is not used: it lacks its checkpoint clip_vitb16_strong_seed1_category.pt; exported scores (run scripts/export_predictions.py /Users/michaelslyanggmail.com/Thrift_findr/Thrift_findr/outputs/checkpoints/fashiongen/clip_vitb16_strong_seed1_category.pt). Using clip_vitb16_strong_category.",
+      "clip_vitb16_strong_seed2_category is not used: it lacks its checkpoint clip_vitb16_strong_seed2_category.pt; exported scores (run scripts/export_predictions.py /Users/michaelslyanggmail.com/Thrift_findr/Thrift_findr/outputs/checkpoints/fashiongen/clip_vitb16_strong_seed2_category.pt). Using clip_vitb16_strong_category."
+     ]
+    },
+    "inputs": {
+     "garment_photos": [
+      "cdg-001_front.jpg"
+     ],
+     "label_photos": [],
+     "category": "TOPS"
+    }
+   },
+   "as_shot/plus_brand_label": {
+    "brand": [
+     {
+      "name": "Undercover",
+      "prob": 0.43489694595336914
+     },
+     {
+      "name": "Yohji Yamamoto",
+      "prob": 0.18853643536567688
+     },
+     {
+      "name": "Raf Simons",
+      "prob": 0.14413543045520782
+     },
+     {
+      "name": "Junya Watanabe",
+      "prob": 0.08240879327058792
+     },
+     {
+      "name": "Maison Margiela",
+      "prob": 0.0605214461684227
+     },
+     {
+      "name": "Prada",
+      "prob": 0.02674189954996109
+     },
+     {
+      "name": "Helmut Lang",
+      "prob": 0.025787318125367165
+     },
+     {
+      "name": "Issey Miyake",
+      "prob": 0.023095935583114624
+     },
+     {
+      "name": "Comme des Garcons",
+      "prob": 0.013875787146389484
+     }
+    ],
+    "season": [
+     {
+      "name": "SS2017",
+      "prob": 0.3749185800552368
+     },
+     {
+      "name": "FW2014",
+      "prob": 0.2960222661495209
+     },
+     {
+      "name": "FW2017",
+      "prob": 0.18020589649677277
+     },
+     {
+      "name": "SS2014",
+      "prob": 0.0426604300737381
+     },
+     {
+      "name": "SS2015",
+      "prob": 0.03710712492465973
+     },
+     {
+      "name": "FW2015",
+      "prob": 0.028298739343881607
+     },
+     {
+      "name": "SS2016",
+      "prob": 0.015118652023375034
+     },
+     {
+      "name": "FW2016",
+      "prob": 0.01470345351845026
+     },
+     {
+      "name": "SS2018",
+      "prob": 0.010964829474687576
+     }
+    ],
+    "year": [
+     {
+      "name": "2017",
+      "prob": 0.5551244765520096
+     },
+     {
+      "name": "2014",
+      "prob": 0.33868269622325897
+     },
+     {
+      "name": "2015",
+      "prob": 0.06540586426854134
+     },
+     {
+      "name": "2016",
+      "prob": 0.029822105541825294
+     },
+     {
+      "name": "2018",
+      "prob": 0.010964829474687576
+     }
+    ],
+    "price": {
+     "head": 403.5196178559415,
+     "knn": 302.9265403310364,
+     "estimate": 339.7412312496139,
+     "low": 233.08006857800075,
+     "high": 339.7412312496139
+    },
+    "comparables": [
+     {
+      "image_id": "1890313_3",
+      "path": "/Users/michaelslyanggmail.com/Thrift_findr/Thrift_findr/data/processed/fashiongen/images/1890313_3.jpg",
+      "brand": "Yohji Yamamoto",
+      "season": "SS2017",
+      "category": "TOPS",
+      "price": 290.0,
+      "name": "Off-White Back Logo T-Shirt",
+      "similarity": 0.30975157022476196
+     },
+     {
+      "image_id": "1939243_2",
+      "path": "/Users/michaelslyanggmail.com/Thrift_findr/Thrift_findr/data/processed/fashiongen/images/1939243_2.jpg",
+      "brand": "Undercover",
+      "season": "SS2017",
+      "category": "TOPS",
+      "price": 255.0,
+      "name": "Black Logo T-Shirt",
+      "similarity": 0.28804558515548706
+     },
+     {
+      "image_id": "2180717_1",
+      "path": "/Users/michaelslyanggmail.com/Thrift_findr/Thrift_findr/data/processed/fashiongen/images/2180717_1.jpg",
+      "brand": "Raf Simons",
+      "season": "FW2017",
+      "category": "TOPS",
+      "price": 275.0,
+      "name": "White 'Sumer Games' Easy Fit T-Shirt",
+      "similarity": 0.28399571776390076
+     },
+     {
+      "image_id": "2281737_1",
+      "path": "/Users/michaelslyanggmail.com/Thrift_findr/Thrift_findr/data/processed/fashiongen/images/2281737_1.jpg",
+      "brand": "Raf Simons",
+      "season": "FW2017",
+      "category": "TOPS",
+      "price": 355.0,
+      "name": "Red 'Summer Games' Easy Fit T-Shirt",
+      "similarity": 0.27859964966773987
+     },
+     {
+      "image_id": "2017213_1",
+      "path": "/Users/michaelslyanggmail.com/Thrift_findr/Thrift_findr/data/processed/fashiongen/images/2017213_1.jpg",
+      "brand": "Junya Watanabe",
+      "season": "SS2017",
+      "category": "TOPS",
+      "price": 440.0,
+      "name": "White Tulle Sequin T-Shirt",
+      "similarity": 0.27618607878685
+     }
+    ],
+    "ocr": {
+     "text": [
+      "CDG",
+      "M",
+      "2"
+     ],
+     "brand": "Comme des Garcons",
+     "brand_score": 1.0,
+     "brand_candidates": {
+      "Comme des Garcons": 1.0,
+      "Helmut Lang": 0.1538,
+      "Undercover": 0.1538,
+      "Maison Margiela": 0.1176,
+      "Raf Simons": 0.1111,
+      "Issey Miyake": 0.0909,
+      "Yohji Yamamoto": 0.0769,
+      "Junya Watanabe": 0.0,
+      "Prada": 0.0
+     },
+     "date": null,
+     "era": null,
+     "evidence": "brand: Comme des Garcons (score 1.00) from 'CDG'"
+    },
+    "final": {
+     "brand": "Comme des Garcons",
+     "brand_source": "ocr",
+     "brand_note": "OCR read Comme des Garcons (1.00 >= 0.80), overriding the image model's Undercover (p = 0.43)",
+     "season": "SS2017",
+     "season_source": "image",
+     "year": 2017,
+     "year_source": "image",
+     "era": null,
+     "date_note": null,
+     "price": 339.7412312496139
+    },
+    "warnings": [],
+    "quality": {
+     "blur": 1146.1093319683825,
+     "brightness": 131.48493303571428,
+     "min_side": 864,
+     "photos": [
+      {
+       "kind": "garment",
+       "index": 1,
+       "blur": 1146.1093319683825,
+       "brightness": 131.48493303571428,
+       "width": 864,
+       "height": 1536,
+       "crop": [
+        0,
+        336,
+        864,
+        1200
+       ],
+       "kept": 0.5625,
+       "flags": []
+      },
+      {
+       "kind": "label",
+       "index": 1,
+       "blur": 371.480435424503,
+       "brightness": 144.33118990384617,
+       "width": 864,
+       "height": 1536,
+       "flags": []
+      }
+     ],
+     "unreadable": []
+    },
+    "model": {
+     "checkpoint": "/Users/michaelslyanggmail.com/Thrift_findr/Thrift_findr/outputs/checkpoints/fashiongen/clip_vitb16_strong_category.pt",
+     "run": "clip_vitb16_strong_category",
+     "selection": {
+      "how": "default",
+      "run": "clip_vitb16_strong_category",
+      "val_scores": {
+       "clip_vitb16_strong_category": 0.6278842573989813
+      },
+      "skipped": {
+       "heads_clip_vitb16": [
+        "its checkpoint heads_clip_vitb16.pt",
+        "exported scores (run scripts/export_predictions.py /Users/michaelslyanggmail.com/Thrift_findr/Thrift_findr/outputs/checkpoints/fashiongen/heads_clip_vitb16.pt)"
+       ],
+       "clip_vitb16_strong_seed1_category": [
+        "its checkpoint clip_vitb16_strong_seed1_category.pt",
+        "exported scores (run scripts/export_predictions.py /Users/michaelslyanggmail.com/Thrift_findr/Thrift_findr/outputs/checkpoints/fashiongen/clip_vitb16_strong_seed1_category.pt)"
+       ],
+       "clip_vitb16_strong_seed2_category": [
+        "its checkpoint clip_vitb16_strong_seed2_category.pt",
+        "exported scores (run scripts/export_predictions.py /Users/michaelslyanggmail.com/Thrift_findr/Thrift_findr/outputs/checkpoints/fashiongen/clip_vitb16_strong_seed2_category.pt)"
+       ]
+      },
+      "notes": [
+       "clip_vitb16_strong_seed1_category is not used: it lacks its checkpoint clip_vitb16_strong_seed1_category.pt; exported scores (run scripts/export_predictions.py /Users/michaelslyanggmail.com/Thrift_findr/Thrift_findr/outputs/checkpoints/fashiongen/clip_vitb16_strong_seed1_category.pt). Using clip_vitb16_strong_category.",
+       "clip_vitb16_strong_seed2_category is not used: it lacks its checkpoint clip_vitb16_strong_seed2_category.pt; exported scores (run scripts/export_predictions.py /Users/michaelslyanggmail.com/Thrift_findr/Thrift_findr/outputs/checkpoints/fashiongen/clip_vitb16_strong_seed2_category.pt). Using clip_vitb16_strong_category."
+      ]
+     },
+     "backbone": "clip_vitb16",
+     "frozen_backbone": false,
+     "aug": "strong",
+     "inputs": [
+      "category"
+     ],
+     "temperature": {
+      "brand": 0.7542262428983384,
+      "season": 0.7134638907838589
+     },
+     "temperature_source": "final_summary.json",
+     "retrieval": {
+      "embedding": "feat",
+      "k": 10,
+      "weight": 0.4,
+      "interval_k": 5,
+      "scale": 2.0096151061375407,
+      "coverage": 0.5,
+      "test_coverage": 0.5358197932053176,
+      "source": "price_retrieval.json"
+     },
+     "dark_threshold": 87.0,
+     "notes": [
+      "clip_vitb16_strong_seed1_category is not used: it lacks its checkpoint clip_vitb16_strong_seed1_category.pt; exported scores (run scripts/export_predictions.py /Users/michaelslyanggmail.com/Thrift_findr/Thrift_findr/outputs/checkpoints/fashiongen/clip_vitb16_strong_seed1_category.pt). Using clip_vitb16_strong_category.",
+      "clip_vitb16_strong_seed2_category is not used: it lacks its checkpoint clip_vitb16_strong_seed2_category.pt; exported scores (run scripts/export_predictions.py /Users/michaelslyanggmail.com/Thrift_findr/Thrift_findr/outputs/checkpoints/fashiongen/clip_vitb16_strong_seed2_category.pt). Using clip_vitb16_strong_category."
+     ]
+    },
+    "inputs": {
+     "garment_photos": [
+      "cdg-001_front.jpg"
+     ],
+     "label_photos": [
+      "cdg-001_label.jpg"
+     ],
+     "category": "TOPS"
+    }
+   },
+   "as_shot/plus_brand_label_and_care_tag": {
+    "brand": [
+     {
+      "name": "Undercover",
+      "prob": 0.43489694595336914
+     },
+     {
+      "name": "Yohji Yamamoto",
+      "prob": 0.18853643536567688
+     },
+     {
+      "name": "Raf Simons",
+      "prob": 0.14413543045520782
+     },
+     {
+      "name": "Junya Watanabe",
+      "prob": 0.08240879327058792
+     },
+     {
+      "name": "Maison Margiela",
+      "prob": 0.0605214461684227
+     },
+     {
+      "name": "Prada",
+      "prob": 0.02674189954996109
+     },
+     {
+      "name": "Helmut Lang",
+      "prob": 0.025787318125367165
+     },
+     {
+      "name": "Issey Miyake",
+      "prob": 0.023095935583114624
+     },
+     {
+      "name": "Comme des Garcons",
+      "prob": 0.013875787146389484
+     }
+    ],
+    "season": [
+     {
+      "name": "SS2017",
+      "prob": 0.3749185800552368
+     },
+     {
+      "name": "FW2014",
+      "prob": 0.2960222661495209
+     },
+     {
+      "name": "FW2017",
+      "prob": 0.18020589649677277
+     },
+     {
+      "name": "SS2014",
+      "prob": 0.0426604300737381
+     },
+     {
+      "name": "SS2015",
+      "prob": 0.03710712492465973
+     },
+     {
+      "name": "FW2015",
+      "prob": 0.028298739343881607
+     },
+     {
+      "name": "SS2016",
+      "prob": 0.015118652023375034
+     },
+     {
+      "name": "FW2016",
+      "prob": 0.01470345351845026
+     },
+     {
+      "name": "SS2018",
+      "prob": 0.010964829474687576
+     }
+    ],
+    "year": [
+     {
+      "name": "2017",
+      "prob": 0.5551244765520096
+     },
+     {
+      "name": "2014",
+      "prob": 0.33868269622325897
+     },
+     {
+      "name": "2015",
+      "prob": 0.06540586426854134
+     },
+     {
+      "name": "2016",
+      "prob": 0.029822105541825294
+     },
+     {
+      "name": "2018",
+      "prob": 0.010964829474687576
+     }
+    ],
+    "price": {
+     "head": 403.5196178559415,
+     "knn": 302.9265403310364,
+     "estimate": 339.7412312496139,
+     "low": 233.08006857800075,
+     "high": 339.7412312496139
+    },
+    "comparables": [
+     {
+      "image_id": "1890313_3",
+      "path": "/Users/michaelslyanggmail.com/Thrift_findr/Thrift_findr/data/processed/fashiongen/images/1890313_3.jpg",
+      "brand": "Yohji Yamamoto",
+      "season": "SS2017",
+      "category": "TOPS",
+      "price": 290.0,
+      "name": "Off-White Back Logo T-Shirt",
+      "similarity": 0.30975157022476196
+     },
+     {
+      "image_id": "1939243_2",
+      "path": "/Users/michaelslyanggmail.com/Thrift_findr/Thrift_findr/data/processed/fashiongen/images/1939243_2.jpg",
+      "brand": "Undercover",
+      "season": "SS2017",
+      "category": "TOPS",
+      "price": 255.0,
+      "name": "Black Logo T-Shirt",
+      "similarity": 0.28804558515548706
+     },
+     {
+      "image_id": "2180717_1",
+      "path": "/Users/michaelslyanggmail.com/Thrift_findr/Thrift_findr/data/processed/fashiongen/images/2180717_1.jpg",
+      "brand": "Raf Simons",
+      "season": "FW2017",
+      "category": "TOPS",
+      "price": 275.0,
+      "name": "White 'Sumer Games' Easy Fit T-Shirt",
+      "similarity": 0.28399571776390076
+     },
+     {
+      "image_id": "2281737_1",
+      "path": "/Users/michaelslyanggmail.com/Thrift_findr/Thrift_findr/data/processed/fashiongen/images/2281737_1.jpg",
+      "brand": "Raf Simons",
+      "season": "FW2017",
+      "category": "TOPS",
+      "price": 355.0,
+      "name": "Red 'Summer Games' Easy Fit T-Shirt",
+      "similarity": 0.27859964966773987
+     },
+     {
+      "image_id": "2017213_1",
+      "path": "/Users/michaelslyanggmail.com/Thrift_findr/Thrift_findr/data/processed/fashiongen/images/2017213_1.jpg",
+      "brand": "Junya Watanabe",
+      "season": "SS2017",
+      "category": "TOPS",
+      "price": 440.0,
+      "name": "White Tulle Sequin T-Shirt",
+      "similarity": 0.27618607878685
+     }
+    ],
+    "ocr": {
+     "text": [
+      "CDG",
+      "M",
+      "2",
+      "38 Sz-T028",
+      "Jn",
+      "7i",
+      "4a6t 4d2025",
+      "X<DAx",
+      "37-W BtTRA",
+      "322",
+      "424\" 32 # {-17>",
+      "132Z085-I1-5",
+      "5 Sz-T028",
+      "3",
+      "K",
+      "1 1",
+      "1",
+      "\""
+     ],
+     "brand": "Comme des Garcons",
+     "brand_score": 1.0,
+     "brand_candidates": {
+      "Comme des Garcons": 1.0,
+      "Raf Simons": 0.3333,
+      "Undercover": 0.3158,
+      "Issey Miyake": 0.2727,
+      "Helmut Lang": 0.2667,
+      "Junya Watanabe": 0.2353,
+      "Yohji Yamamoto": 0.2353,
+      "Maison Margiela": 0.2222,
+      "Prada": 0.0
+     },
+     "date": {
+      "brand_hint": "Comme des Garcons",
+      "season": null,
+      "year": null,
+      "year_range": [
+       2025,
+       2026
+      ],
+      "candidates": [
+       "FW2025",
+       "SS2026"
+      ],
+      "era_class": "2018-",
+      "evidence": [
+       "SZ-T028",
+       "4D2025"
+      ],
+      "confidence": 0.9,
+      "line": "SHIRT",
+      "note": "SZ-T028: Z = staple item, no season; AD year only"
+     },
+     "era": "2018-",
+     "evidence": "brand: Comme des Garcons (score 1.00) from 'CDG'; date: SZ-T028 + 4D2025 -> FW2025 or SS2026, era 2018- (Comme des Garcons; SZ-T028: Z = staple item, no season; AD year only)"
+    },
+    "final": {
+     "brand": "Comme des Garcons",
+     "brand_source": "ocr",
+     "brand_note": "OCR read Comme des Garcons (1.00 >= 0.80), overriding the image model's Undercover (p = 0.43)",
+     "season": "SS2017",
+     "season_source": "image",
+     "year": 2017,
+     "year_source": "image",
+     "era": "2018-",
+     "date_note": "fits FW2025 or SS2026: no single year, so not used",
+     "price": 339.7412312496139
+    },
+    "warnings": [],
+    "quality": {
+     "blur": 1146.1093319683825,
+     "brightness": 131.48493303571428,
+     "min_side": 864,
+     "photos": [
+      {
+       "kind": "garment",
+       "index": 1,
+       "blur": 1146.1093319683825,
+       "brightness": 131.48493303571428,
+       "width": 864,
+       "height": 1536,
+       "crop": [
+        0,
+        336,
+        864,
+        1200
+       ],
+       "kept": 0.5625,
+       "flags": []
+      },
+      {
+       "kind": "label",
+       "index": 1,
+       "blur": 371.480435424503,
+       "brightness": 144.33118990384617,
+       "width": 864,
+       "height": 1536,
+       "flags": []
+      },
+      {
+       "kind": "label",
+       "index": 2,
+       "blur": 367.3693338087084,
+       "brightness": 137.9154017857143,
+       "width": 864,
+       "height": 1536,
+       "flags": []
+      }
+     ],
+     "unreadable": []
+    },
+    "model": {
+     "checkpoint": "/Users/michaelslyanggmail.com/Thrift_findr/Thrift_findr/outputs/checkpoints/fashiongen/clip_vitb16_strong_category.pt",
+     "run": "clip_vitb16_strong_category",
+     "selection": {
+      "how": "default",
+      "run": "clip_vitb16_strong_category",
+      "val_scores": {
+       "clip_vitb16_strong_category": 0.6278842573989813
+      },
+      "skipped": {
+       "heads_clip_vitb16": [
+        "its checkpoint heads_clip_vitb16.pt",
+        "exported scores (run scripts/export_predictions.py /Users/michaelslyanggmail.com/Thrift_findr/Thrift_findr/outputs/checkpoints/fashiongen/heads_clip_vitb16.pt)"
+       ],
+       "clip_vitb16_strong_seed1_category": [
+        "its checkpoint clip_vitb16_strong_seed1_category.pt",
+        "exported scores (run scripts/export_predictions.py /Users/michaelslyanggmail.com/Thrift_findr/Thrift_findr/outputs/checkpoints/fashiongen/clip_vitb16_strong_seed1_category.pt)"
+       ],
+       "clip_vitb16_strong_seed2_category": [
+        "its checkpoint clip_vitb16_strong_seed2_category.pt",
+        "exported scores (run scripts/export_predictions.py /Users/michaelslyanggmail.com/Thrift_findr/Thrift_findr/outputs/checkpoints/fashiongen/clip_vitb16_strong_seed2_category.pt)"
+       ]
+      },
+      "notes": [
+       "clip_vitb16_strong_seed1_category is not used: it lacks its checkpoint clip_vitb16_strong_seed1_category.pt; exported scores (run scripts/export_predictions.py /Users/michaelslyanggmail.com/Thrift_findr/Thrift_findr/outputs/checkpoints/fashiongen/clip_vitb16_strong_seed1_category.pt). Using clip_vitb16_strong_category.",
+       "clip_vitb16_strong_seed2_category is not used: it lacks its checkpoint clip_vitb16_strong_seed2_category.pt; exported scores (run scripts/export_predictions.py /Users/michaelslyanggmail.com/Thrift_findr/Thrift_findr/outputs/checkpoints/fashiongen/clip_vitb16_strong_seed2_category.pt). Using clip_vitb16_strong_category."
+      ]
+     },
+     "backbone": "clip_vitb16",
+     "frozen_backbone": false,
+     "aug": "strong",
+     "inputs": [
+      "category"
+     ],
+     "temperature": {
+      "brand": 0.7542262428983384,
+      "season": 0.7134638907838589
+     },
+     "temperature_source": "final_summary.json",
+     "retrieval": {
+      "embedding": "feat",
+      "k": 10,
+      "weight": 0.4,
+      "interval_k": 5,
+      "scale": 2.0096151061375407,
+      "coverage": 0.5,
+      "test_coverage": 0.5358197932053176,
+      "source": "price_retrieval.json"
+     },
+     "dark_threshold": 87.0,
+     "notes": [
+      "clip_vitb16_strong_seed1_category is not used: it lacks its checkpoint clip_vitb16_strong_seed1_category.pt; exported scores (run scripts/export_predictions.py /Users/michaelslyanggmail.com/Thrift_findr/Thrift_findr/outputs/checkpoints/fashiongen/clip_vitb16_strong_seed1_category.pt). Using clip_vitb16_strong_category.",
+      "clip_vitb16_strong_seed2_category is not used: it lacks its checkpoint clip_vitb16_strong_seed2_category.pt; exported scores (run scripts/export_predictions.py /Users/michaelslyanggmail.com/Thrift_findr/Thrift_findr/outputs/checkpoints/fashiongen/clip_vitb16_strong_seed2_category.pt). Using clip_vitb16_strong_category."
+     ]
+    },
+    "inputs": {
+     "garment_photos": [
+      "cdg-001_front.jpg"
+     ],
+     "label_photos": [
+      "cdg-001_label.jpg",
+      "cdg-001_care.jpg"
+     ],
+     "category": "TOPS"
+    }
+   }
+  },
+  "cdgshirt-002": {
+   "as_shot/photos_only": {
+    "brand": [
+     {
+      "name": "Yohji Yamamoto",
+      "prob": 0.9206416606903076
+     },
+     {
+      "name": "Raf Simons",
+      "prob": 0.04059123992919922
+     },
+     {
+      "name": "Undercover",
+      "prob": 0.0196226816624403
+     },
+     {
+      "name": "Helmut Lang",
+      "prob": 0.013484406284987926
+     },
+     {
+      "name": "Junya Watanabe",
+      "prob": 0.0027003877330571413
+     },
+     {
+      "name": "Issey Miyake",
+      "prob": 0.0014567708130925894
+     },
+     {
+      "name": "Prada",
+      "prob": 0.0010173119371756911
+     },
+     {
+      "name": "Comme des Garcons",
+      "prob": 0.00035329381353221834
+     },
+     {
+      "name": "Maison Margiela",
+      "prob": 0.00013226651935838163
+     }
+    ],
+    "season": [
+     {
+      "name": "SS2018",
+      "prob": 0.30475276708602905
+     },
+     {
+      "name": "FW2017",
+      "prob": 0.24720153212547302
+     },
+     {
+      "name": "FW2015",
+      "prob": 0.1558227837085724
+     },
+     {
+      "name": "SS2017",
+      "prob": 0.111103355884552
+     },
+     {
+      "name": "FW2014",
+      "prob": 0.08101195096969604
+     },
+     {
+      "name": "SS2016",
+      "prob": 0.04824882000684738
+     },
+     {
+      "name": "FW2016",
+      "prob": 0.020464127883315086
+     },
+     {
+      "name": "SS2015",
+      "prob": 0.01700163446366787
+     },
+     {
+      "name": "SS2014",
+      "prob": 0.01439307164400816
+     }
+    ],
+    "year": [
+     {
+      "name": "2017",
+      "prob": 0.358304888010025
+     },
+     {
+      "name": "2018",
+      "prob": 0.30475276708602905
+     },
+     {
+      "name": "2015",
+      "prob": 0.17282441817224026
+     },
+     {
+      "name": "2014",
+      "prob": 0.0954050226137042
+     },
+     {
+      "name": "2016",
+      "prob": 0.06871294789016247
+     }
+    ],
+    "price": {
+     "head": 360.8321876945162,
+     "knn": 336.7057976136245,
+     "estimate": 346.1564794120328,
+     "low": 334.6062539372199,
+     "high": 484.99470940139776
+    },
+    "comparables": [
+     {
+      "image_id": "2574118_3",
+      "path": "/Users/michaelslyanggmail.com/Thrift_findr/Thrift_findr/data/processed/fashiongen/images/2574118_3.jpg",
+      "brand": "Yohji Yamamoto",
+      "season": "SS2018",
+      "category": "TOPS",
+      "price": 410.0,
+      "name": "Black & White Long Sleeve Striped Staff T-Shirt",
+      "similarity": 0.45484381914138794
+     },
+     {
+      "image_id": "2689488_1",
+      "path": "/Users/michaelslyanggmail.com/Thrift_findr/Thrift_findr/data/processed/fashiongen/images/2689488_1.jpg",
+      "brand": "Raf Simons",
+      "season": "SS2018",
+      "category": "TOPS",
+      "price": 375.0,
+      "name": "White New Order Power, Corruption & Lies 'Movement' Regular T-Shirt",
+      "similarity": 0.4090508222579956
+     },
+     {
+      "image_id": "2710388_2",
+      "path": "/Users/michaelslyanggmail.com/Thrift_findr/Thrift_findr/data/processed/fashiongen/images/2710388_2.jpg",
+      "brand": "Helmut Lang",
+      "season": "SS2018",
+      "category": "TOPS",
+      "price": 125.0,
+      "name": "White Long Sleeve Taxi Copyright Logo T-Shirt",
+      "similarity": 0.40746402740478516
+     },
+     {
+      "image_id": "1890283_3",
+      "path": "/Users/michaelslyanggmail.com/Thrift_findr/Thrift_findr/data/processed/fashiongen/images/1890283_3.jpg",
+      "brand": "Yohji Yamamoto",
+      "season": "SS2017",
+      "category": "TOPS",
+      "price": 370.0,
+      "name": "Black Back Logo T-Shirt",
+      "similarity": 0.4055215120315552
+     },
+     {
+      "image_id": "2575098_4",
+      "path": "/Users/michaelslyanggmail.com/Thrift_findr/Thrift_findr/data/processed/fashiongen/images/2575098_4.jpg",
+      "brand": "Yohji Yamamoto",
+      "season": "SS2018",
+      "category": "TOPS",
+      "price": 520.0,
+      "name": "Black 'Midnight Daily Lessons' T-Shirt",
+      "similarity": 0.4042742848396301
+     }
+    ],
+    "ocr": null,
+    "final": {
+     "brand": "Yohji Yamamoto",
+     "brand_source": "image",
+     "brand_note": null,
+     "season": "SS2018",
+     "season_source": "image",
+     "year": 2017,
+     "year_source": "image",
+     "era": null,
+     "date_note": null,
+     "price": 346.1564794120328
+    },
+    "warnings": [
+     "Garment photo 1 is darker than the catalog photos the model learned from (brightness 71/255; they are 181-245, and this model is flagged below 87): use daylight or a brighter room."
+    ],
+    "quality": {
+     "blur": 754.9201102460482,
+     "brightness": 71.13604910714285,
+     "min_side": 864,
+     "photos": [
+      {
+       "kind": "garment",
+       "index": 1,
+       "blur": 754.9201102460482,
+       "brightness": 71.13604910714285,
+       "width": 1536,
+       "height": 864,
+       "crop": [
+        336,
+        0,
+        1200,
+        864
+       ],
+       "kept": 0.5625,
+       "flags": [
+        "dark"
+       ]
+      }
+     ],
+     "unreadable": []
+    },
+    "model": {
+     "checkpoint": "/Users/michaelslyanggmail.com/Thrift_findr/Thrift_findr/outputs/checkpoints/fashiongen/clip_vitb16_strong_category.pt",
+     "run": "clip_vitb16_strong_category",
+     "selection": {
+      "how": "default",
+      "run": "clip_vitb16_strong_category",
+      "val_scores": {
+       "clip_vitb16_strong_category": 0.6278842573989813
+      },
+      "skipped": {
+       "heads_clip_vitb16": [
+        "its checkpoint heads_clip_vitb16.pt",
+        "exported scores (run scripts/export_predictions.py /Users/michaelslyanggmail.com/Thrift_findr/Thrift_findr/outputs/checkpoints/fashiongen/heads_clip_vitb16.pt)"
+       ],
+       "clip_vitb16_strong_seed1_category": [
+        "its checkpoint clip_vitb16_strong_seed1_category.pt",
+        "exported scores (run scripts/export_predictions.py /Users/michaelslyanggmail.com/Thrift_findr/Thrift_findr/outputs/checkpoints/fashiongen/clip_vitb16_strong_seed1_category.pt)"
+       ],
+       "clip_vitb16_strong_seed2_category": [
+        "its checkpoint clip_vitb16_strong_seed2_category.pt",
+        "exported scores (run scripts/export_predictions.py /Users/michaelslyanggmail.com/Thrift_findr/Thrift_findr/outputs/checkpoints/fashiongen/clip_vitb16_strong_seed2_category.pt)"
+       ]
+      },
+      "notes": [
+       "clip_vitb16_strong_seed1_category is not used: it lacks its checkpoint clip_vitb16_strong_seed1_category.pt; exported scores (run scripts/export_predictions.py /Users/michaelslyanggmail.com/Thrift_findr/Thrift_findr/outputs/checkpoints/fashiongen/clip_vitb16_strong_seed1_category.pt). Using clip_vitb16_strong_category.",
+       "clip_vitb16_strong_seed2_category is not used: it lacks its checkpoint clip_vitb16_strong_seed2_category.pt; exported scores (run scripts/export_predictions.py /Users/michaelslyanggmail.com/Thrift_findr/Thrift_findr/outputs/checkpoints/fashiongen/clip_vitb16_strong_seed2_category.pt). Using clip_vitb16_strong_category."
+      ]
+     },
+     "backbone": "clip_vitb16",
+     "frozen_backbone": false,
+     "aug": "strong",
+     "inputs": [
+      "category"
+     ],
+     "temperature": {
+      "brand": 0.7542262428983384,
+      "season": 0.7134638907838589
+     },
+     "temperature_source": "final_summary.json",
+     "retrieval": {
+      "embedding": "feat",
+      "k": 10,
+      "weight": 0.4,
+      "interval_k": 5,
+      "scale": 2.0096151061375407,
+      "coverage": 0.5,
+      "test_coverage": 0.5358197932053176,
+      "source": "price_retrieval.json"
+     },
+     "dark_threshold": 87.0,
+     "notes": [
+      "clip_vitb16_strong_seed1_category is not used: it lacks its checkpoint clip_vitb16_strong_seed1_category.pt; exported scores (run scripts/export_predictions.py /Users/michaelslyanggmail.com/Thrift_findr/Thrift_findr/outputs/checkpoints/fashiongen/clip_vitb16_strong_seed1_category.pt). Using clip_vitb16_strong_category.",
+      "clip_vitb16_strong_seed2_category is not used: it lacks its checkpoint clip_vitb16_strong_seed2_category.pt; exported scores (run scripts/export_predictions.py /Users/michaelslyanggmail.com/Thrift_findr/Thrift_findr/outputs/checkpoints/fashiongen/clip_vitb16_strong_seed2_category.pt). Using clip_vitb16_strong_category."
+     ]
+    },
+    "inputs": {
+     "garment_photos": [
+      "cdgshirt-002_front.jpg"
+     ],
+     "label_photos": [],
+     "category": "TOPS"
+    }
+   },
+   "as_shot/plus_brand_label": {
+    "brand": [
+     {
+      "name": "Yohji Yamamoto",
+      "prob": 0.9206416606903076
+     },
+     {
+      "name": "Raf Simons",
+      "prob": 0.04059123992919922
+     },
+     {
+      "name": "Undercover",
+      "prob": 0.0196226816624403
+     },
+     {
+      "name": "Helmut Lang",
+      "prob": 0.013484406284987926
+     },
+     {
+      "name": "Junya Watanabe",
+      "prob": 0.0027003877330571413
+     },
+     {
+      "name": "Issey Miyake",
+      "prob": 0.0014567708130925894
+     },
+     {
+      "name": "Prada",
+      "prob": 0.0010173119371756911
+     },
+     {
+      "name": "Comme des Garcons",
+      "prob": 0.00035329381353221834
+     },
+     {
+      "name": "Maison Margiela",
+      "prob": 0.00013226651935838163
+     }
+    ],
+    "season": [
+     {
+      "name": "SS2018",
+      "prob": 0.30475276708602905
+     },
+     {
+      "name": "FW2017",
+      "prob": 0.24720153212547302
+     },
+     {
+      "name": "FW2015",
+      "prob": 0.1558227837085724
+     },
+     {
+      "name": "SS2017",
+      "prob": 0.111103355884552
+     },
+     {
+      "name": "FW2014",
+      "prob": 0.08101195096969604
+     },
+     {
+      "name": "SS2016",
+      "prob": 0.04824882000684738
+     },
+     {
+      "name": "FW2016",
+      "prob": 0.020464127883315086
+     },
+     {
+      "name": "SS2015",
+      "prob": 0.01700163446366787
+     },
+     {
+      "name": "SS2014",
+      "prob": 0.01439307164400816
+     }
+    ],
+    "year": [
+     {
+      "name": "2017",
+      "prob": 0.358304888010025
+     },
+     {
+      "name": "2018",
+      "prob": 0.30475276708602905
+     },
+     {
+      "name": "2015",
+      "prob": 0.17282441817224026
+     },
+     {
+      "name": "2014",
+      "prob": 0.0954050226137042
+     },
+     {
+      "name": "2016",
+      "prob": 0.06871294789016247
+     }
+    ],
+    "price": {
+     "head": 360.8321876945162,
+     "knn": 336.7057976136245,
+     "estimate": 346.1564794120328,
+     "low": 334.6062539372199,
+     "high": 484.99470940139776
+    },
+    "comparables": [
+     {
+      "image_id": "2574118_3",
+      "path": "/Users/michaelslyanggmail.com/Thrift_findr/Thrift_findr/data/processed/fashiongen/images/2574118_3.jpg",
+      "brand": "Yohji Yamamoto",
+      "season": "SS2018",
+      "category": "TOPS",
+      "price": 410.0,
+      "name": "Black & White Long Sleeve Striped Staff T-Shirt",
+      "similarity": 0.45484381914138794
+     },
+     {
+      "image_id": "2689488_1",
+      "path": "/Users/michaelslyanggmail.com/Thrift_findr/Thrift_findr/data/processed/fashiongen/images/2689488_1.jpg",
+      "brand": "Raf Simons",
+      "season": "SS2018",
+      "category": "TOPS",
+      "price": 375.0,
+      "name": "White New Order Power, Corruption & Lies 'Movement' Regular T-Shirt",
+      "similarity": 0.4090508222579956
+     },
+     {
+      "image_id": "2710388_2",
+      "path": "/Users/michaelslyanggmail.com/Thrift_findr/Thrift_findr/data/processed/fashiongen/images/2710388_2.jpg",
+      "brand": "Helmut Lang",
+      "season": "SS2018",
+      "category": "TOPS",
+      "price": 125.0,
+      "name": "White Long Sleeve Taxi Copyright Logo T-Shirt",
+      "similarity": 0.40746402740478516
+     },
+     {
+      "image_id": "1890283_3",
+      "path": "/Users/michaelslyanggmail.com/Thrift_findr/Thrift_findr/data/processed/fashiongen/images/1890283_3.jpg",
+      "brand": "Yohji Yamamoto",
+      "season": "SS2017",
+      "category": "TOPS",
+      "price": 370.0,
+      "name": "Black Back Logo T-Shirt",
+      "similarity": 0.4055215120315552
+     },
+     {
+      "image_id": "2575098_4",
+      "path": "/Users/michaelslyanggmail.com/Thrift_findr/Thrift_findr/data/processed/fashiongen/images/2575098_4.jpg",
+      "brand": "Yohji Yamamoto",
+      "season": "SS2018",
+      "category": "TOPS",
+      "price": 520.0,
+      "name": "Black 'Midnight Daily Lessons' T-Shirt",
+      "similarity": 0.4042742848396301
+     }
+    ],
+    "ocr": {
+     "text": [
+      "COMME des GARCONS  Shirt",
+      "M",
+      "NWI",
+      "QiNsEr",
+      "Idip",
+      "2",
+      "3"
+     ],
+     "brand": "Comme des Garcons",
+     "brand_score": 1.0,
+     "brand_candidates": {
+      "Comme des Garcons": 1.0,
+      "Undercover": 0.5217,
+      "Raf Simons": 0.5,
+      "Issey Miyake": 0.3529,
+      "Yohji Yamamoto": 0.3333,
+      "Maison Margiela": 0.3158,
+      "Helmut Lang": 0.3,
+      "Junya Watanabe": 0.2308,
+      "Prada": 0.0
+     },
+     "date": null,
+     "era": null,
+     "evidence": "brand: Comme des Garcons (score 1.00) from 'COMME des GARCONS  Shirt'"
+    },
+    "final": {
+     "brand": "Comme des Garcons",
+     "brand_source": "ocr",
+     "brand_note": "OCR read Comme des Garcons (1.00 >= 0.80), overriding the image model's Yohji Yamamoto (p = 0.92)",
+     "season": "SS2018",
+     "season_source": "image",
+     "year": 2017,
+     "year_source": "image",
+     "era": null,
+     "date_note": null,
+     "price": 346.1564794120328
+    },
+    "warnings": [
+     "Garment photo 1 is darker than the catalog photos the model learned from (brightness 71/255; they are 181-245, and this model is flagged below 87): use daylight or a brighter room."
+    ],
+    "quality": {
+     "blur": 754.9201102460482,
+     "brightness": 71.13604910714285,
+     "min_side": 864,
+     "photos": [
+      {
+       "kind": "garment",
+       "index": 1,
+       "blur": 754.9201102460482,
+       "brightness": 71.13604910714285,
+       "width": 1536,
+       "height": 864,
+       "crop": [
+        336,
+        0,
+        1200,
+        864
+       ],
+       "kept": 0.5625,
+       "flags": [
+        "dark"
+       ]
+      },
+      {
+       "kind": "label",
+       "index": 1,
+       "blur": 696.8036518910243,
+       "brightness": 87.40178571428571,
+       "width": 1536,
+       "height": 864,
+       "flags": []
+      }
+     ],
+     "unreadable": []
+    },
+    "model": {
+     "checkpoint": "/Users/michaelslyanggmail.com/Thrift_findr/Thrift_findr/outputs/checkpoints/fashiongen/clip_vitb16_strong_category.pt",
+     "run": "clip_vitb16_strong_category",
+     "selection": {
+      "how": "default",
+      "run": "clip_vitb16_strong_category",
+      "val_scores": {
+       "clip_vitb16_strong_category": 0.6278842573989813
+      },
+      "skipped": {
+       "heads_clip_vitb16": [
+        "its checkpoint heads_clip_vitb16.pt",
+        "exported scores (run scripts/export_predictions.py /Users/michaelslyanggmail.com/Thrift_findr/Thrift_findr/outputs/checkpoints/fashiongen/heads_clip_vitb16.pt)"
+       ],
+       "clip_vitb16_strong_seed1_category": [
+        "its checkpoint clip_vitb16_strong_seed1_category.pt",
+        "exported scores (run scripts/export_predictions.py /Users/michaelslyanggmail.com/Thrift_findr/Thrift_findr/outputs/checkpoints/fashiongen/clip_vitb16_strong_seed1_category.pt)"
+       ],
+       "clip_vitb16_strong_seed2_category": [
+        "its checkpoint clip_vitb16_strong_seed2_category.pt",
+        "exported scores (run scripts/export_predictions.py /Users/michaelslyanggmail.com/Thrift_findr/Thrift_findr/outputs/checkpoints/fashiongen/clip_vitb16_strong_seed2_category.pt)"
+       ]
+      },
+      "notes": [
+       "clip_vitb16_strong_seed1_category is not used: it lacks its checkpoint clip_vitb16_strong_seed1_category.pt; exported scores (run scripts/export_predictions.py /Users/michaelslyanggmail.com/Thrift_findr/Thrift_findr/outputs/checkpoints/fashiongen/clip_vitb16_strong_seed1_category.pt). Using clip_vitb16_strong_category.",
+       "clip_vitb16_strong_seed2_category is not used: it lacks its checkpoint clip_vitb16_strong_seed2_category.pt; exported scores (run scripts/export_predictions.py /Users/michaelslyanggmail.com/Thrift_findr/Thrift_findr/outputs/checkpoints/fashiongen/clip_vitb16_strong_seed2_category.pt). Using clip_vitb16_strong_category."
+      ]
+     },
+     "backbone": "clip_vitb16",
+     "frozen_backbone": false,
+     "aug": "strong",
+     "inputs": [
+      "category"
+     ],
+     "temperature": {
+      "brand": 0.7542262428983384,
+      "season": 0.7134638907838589
+     },
+     "temperature_source": "final_summary.json",
+     "retrieval": {
+      "embedding": "feat",
+      "k": 10,
+      "weight": 0.4,
+      "interval_k": 5,
+      "scale": 2.0096151061375407,
+      "coverage": 0.5,
+      "test_coverage": 0.5358197932053176,
+      "source": "price_retrieval.json"
+     },
+     "dark_threshold": 87.0,
+     "notes": [
+      "clip_vitb16_strong_seed1_category is not used: it lacks its checkpoint clip_vitb16_strong_seed1_category.pt; exported scores (run scripts/export_predictions.py /Users/michaelslyanggmail.com/Thrift_findr/Thrift_findr/outputs/checkpoints/fashiongen/clip_vitb16_strong_seed1_category.pt). Using clip_vitb16_strong_category.",
+      "clip_vitb16_strong_seed2_category is not used: it lacks its checkpoint clip_vitb16_strong_seed2_category.pt; exported scores (run scripts/export_predictions.py /Users/michaelslyanggmail.com/Thrift_findr/Thrift_findr/outputs/checkpoints/fashiongen/clip_vitb16_strong_seed2_category.pt). Using clip_vitb16_strong_category."
+     ]
+    },
+    "inputs": {
+     "garment_photos": [
+      "cdgshirt-002_front.jpg"
+     ],
+     "label_photos": [
+      "cdgshirt-002_label.jpg"
+     ],
+     "category": "TOPS"
+    }
+   },
+   "as_shot/plus_brand_label_and_care_tag": {
+    "brand": [
+     {
+      "name": "Yohji Yamamoto",
+      "prob": 0.9206416606903076
+     },
+     {
+      "name": "Raf Simons",
+      "prob": 0.04059123992919922
+     },
+     {
+      "name": "Undercover",
+      "prob": 0.0196226816624403
+     },
+     {
+      "name": "Helmut Lang",
+      "prob": 0.013484406284987926
+     },
+     {
+      "name": "Junya Watanabe",
+      "prob": 0.0027003877330571413
+     },
+     {
+      "name": "Issey Miyake",
+      "prob": 0.0014567708130925894
+     },
+     {
+      "name": "Prada",
+      "prob": 0.0010173119371756911
+     },
+     {
+      "name": "Comme des Garcons",
+      "prob": 0.00035329381353221834
+     },
+     {
+      "name": "Maison Margiela",
+      "prob": 0.00013226651935838163
+     }
+    ],
+    "season": [
+     {
+      "name": "SS2018",
+      "prob": 0.30475276708602905
+     },
+     {
+      "name": "FW2017",
+      "prob": 0.24720153212547302
+     },
+     {
+      "name": "FW2015",
+      "prob": 0.1558227837085724
+     },
+     {
+      "name": "SS2017",
+      "prob": 0.111103355884552
+     },
+     {
+      "name": "FW2014",
+      "prob": 0.08101195096969604
+     },
+     {
+      "name": "SS2016",
+      "prob": 0.04824882000684738
+     },
+     {
+      "name": "FW2016",
+      "prob": 0.020464127883315086
+     },
+     {
+      "name": "SS2015",
+      "prob": 0.01700163446366787
+     },
+     {
+      "name": "SS2014",
+      "prob": 0.01439307164400816
+     }
+    ],
+    "year": [
+     {
+      "name": "2017",
+      "prob": 0.358304888010025
+     },
+     {
+      "name": "2018",
+      "prob": 0.30475276708602905
+     },
+     {
+      "name": "2015",
+      "prob": 0.17282441817224026
+     },
+     {
+      "name": "2014",
+      "prob": 0.0954050226137042
+     },
+     {
+      "name": "2016",
+      "prob": 0.06871294789016247
+     }
+    ],
+    "price": {
+     "head": 360.8321876945162,
+     "knn": 336.7057976136245,
+     "estimate": 346.1564794120328,
+     "low": 334.6062539372199,
+     "high": 484.99470940139776
+    },
+    "comparables": [
+     {
+      "image_id": "2574118_3",
+      "path": "/Users/michaelslyanggmail.com/Thrift_findr/Thrift_findr/data/processed/fashiongen/images/2574118_3.jpg",
+      "brand": "Yohji Yamamoto",
+      "season": "SS2018",
+      "category": "TOPS",
+      "price": 410.0,
+      "name": "Black & White Long Sleeve Striped Staff T-Shirt",
+      "similarity": 0.45484381914138794
+     },
+     {
+      "image_id": "2689488_1",
+      "path": "/Users/michaelslyanggmail.com/Thrift_findr/Thrift_findr/data/processed/fashiongen/images/2689488_1.jpg",
+      "brand": "Raf Simons",
+      "season": "SS2018",
+      "category": "TOPS",
+      "price": 375.0,
+      "name": "White New Order Power, Corruption & Lies 'Movement' Regular T-Shirt",
+      "similarity": 0.4090508222579956
+     },
+     {
+      "image_id": "2710388_2",
+      "path": "/Users/michaelslyanggmail.com/Thrift_findr/Thrift_findr/data/processed/fashiongen/images/2710388_2.jpg",
+      "brand": "Helmut Lang",
+      "season": "SS2018",
+      "category": "TOPS",
+      "price": 125.0,
+      "name": "White Long Sleeve Taxi Copyright Logo T-Shirt",
+      "similarity": 0.40746402740478516
+     },
+     {
+      "image_id": "1890283_3",
+      "path": "/Users/michaelslyanggmail.com/Thrift_findr/Thrift_findr/data/processed/fashiongen/images/1890283_3.jpg",
+      "brand": "Yohji Yamamoto",
+      "season": "SS2017",
+      "category": "TOPS",
+      "price": 370.0,
+      "name": "Black Back Logo T-Shirt",
+      "similarity": 0.4055215120315552
+     },
+     {
+      "image_id": "2575098_4",
+      "path": "/Users/michaelslyanggmail.com/Thrift_findr/Thrift_findr/data/processed/fashiongen/images/2575098_4.jpg",
+      "brand": "Yohji Yamamoto",
+      "season": "SS2018",
+      "category": "TOPS",
+      "price": 520.0,
+      "name": "Black 'Midnight Daily Lessons' T-Shirt",
+      "similarity": 0.4042742848396301
+     }
+    ],
+    "ocr": {
+     "text": [
+      "COMME des GARCONS  Shirt",
+      "M",
+      "NWI",
+      "QiNsEr",
+      "Idip",
+      "2",
+      "3",
+      "88 FZ-T002",
+      "7 10 05",
+      "30 XBHA1",
+      "WII Fi?",
+      "7549172 Ti ) >",
+      "3227118' {-5",
+      "74038103. ltatfe_ttale Zoemeelsts o@npunt{snrutt,",
+      "Rzv} NRizzf#7 O_eateuttaly",
+      "0 2001-Z3",
+      "0 ;",
+      "8 3",
+      ": 6",
+      "1 1",
+      "1",
+      "\"2417321547 60 5o72 1"
+     ],
+     "brand": "Comme des Garcons",
+     "brand_score": 1.0,
+     "brand_candidates": {
+      "Comme des Garcons": 1.0,
+      "Undercover": 0.5217,
+      "Raf Simons": 0.5,
+      "Issey Miyake": 0.4167,
+      "Helmut Lang": 0.4,
+      "Junya Watanabe": 0.3333,
+      "Yohji Yamamoto": 0.3333,
+      "Maison Margiela": 0.32,
+      "Prada": 0.0
+     },
+     "date": {
+      "brand_hint": "Comme des Garcons",
+      "season": null,
+      "year": null,
+      "year_range": null,
+      "candidates": [],
+      "era_class": null,
+      "evidence": [
+       "FZ-T002"
+      ],
+      "confidence": 0.9,
+      "line": "SHIRT",
+      "note": "FZ-T002: Z = staple item, no season"
+     },
+     "era": null,
+     "evidence": "brand: Comme des Garcons (score 1.00) from 'COMME des GARCONS  Shirt'; date: FZ-T002 -> undated (Comme des Garcons; FZ-T002: Z = staple item, no season)"
+    },
+    "final": {
+     "brand": "Comme des Garcons",
+     "brand_source": "ocr",
+     "brand_note": "OCR read Comme des Garcons (1.00 >= 0.80), overriding the image model's Yohji Yamamoto (p = 0.92)",
+     "season": "SS2018",
+     "season_source": "image",
+     "year": 2017,
+     "year_source": "image",
+     "era": null,
+     "date_note": "fits undated: no single year, so not used",
+     "price": 346.1564794120328
+    },
+    "warnings": [
+     "Garment photo 1 is darker than the catalog photos the model learned from (brightness 71/255; they are 181-245, and this model is flagged below 87): use daylight or a brighter room."
+    ],
+    "quality": {
+     "blur": 754.9201102460482,
+     "brightness": 71.13604910714285,
+     "min_side": 864,
+     "photos": [
+      {
+       "kind": "garment",
+       "index": 1,
+       "blur": 754.9201102460482,
+       "brightness": 71.13604910714285,
+       "width": 1536,
+       "height": 864,
+       "crop": [
+        336,
+        0,
+        1200,
+        864
+       ],
+       "kept": 0.5625,
+       "flags": [
+        "dark"
+       ]
+      },
+      {
+       "kind": "label",
+       "index": 1,
+       "blur": 696.8036518910243,
+       "brightness": 87.40178571428571,
+       "width": 1536,
+       "height": 864,
+       "flags": []
+      },
+      {
+       "kind": "label",
+       "index": 2,
+       "blur": 343.87759522892696,
+       "brightness": 124.96438873626374,
+       "width": 864,
+       "height": 1536,
+       "flags": []
+      }
+     ],
+     "unreadable": []
+    },
+    "model": {
+     "checkpoint": "/Users/michaelslyanggmail.com/Thrift_findr/Thrift_findr/outputs/checkpoints/fashiongen/clip_vitb16_strong_category.pt",
+     "run": "clip_vitb16_strong_category",
+     "selection": {
+      "how": "default",
+      "run": "clip_vitb16_strong_category",
+      "val_scores": {
+       "clip_vitb16_strong_category": 0.6278842573989813
+      },
+      "skipped": {
+       "heads_clip_vitb16": [
+        "its checkpoint heads_clip_vitb16.pt",
+        "exported scores (run scripts/export_predictions.py /Users/michaelslyanggmail.com/Thrift_findr/Thrift_findr/outputs/checkpoints/fashiongen/heads_clip_vitb16.pt)"
+       ],
+       "clip_vitb16_strong_seed1_category": [
+        "its checkpoint clip_vitb16_strong_seed1_category.pt",
+        "exported scores (run scripts/export_predictions.py /Users/michaelslyanggmail.com/Thrift_findr/Thrift_findr/outputs/checkpoints/fashiongen/clip_vitb16_strong_seed1_category.pt)"
+       ],
+       "clip_vitb16_strong_seed2_category": [
+        "its checkpoint clip_vitb16_strong_seed2_category.pt",
+        "exported scores (run scripts/export_predictions.py /Users/michaelslyanggmail.com/Thrift_findr/Thrift_findr/outputs/checkpoints/fashiongen/clip_vitb16_strong_seed2_category.pt)"
+       ]
+      },
+      "notes": [
+       "clip_vitb16_strong_seed1_category is not used: it lacks its checkpoint clip_vitb16_strong_seed1_category.pt; exported scores (run scripts/export_predictions.py /Users/michaelslyanggmail.com/Thrift_findr/Thrift_findr/outputs/checkpoints/fashiongen/clip_vitb16_strong_seed1_category.pt). Using clip_vitb16_strong_category.",
+       "clip_vitb16_strong_seed2_category is not used: it lacks its checkpoint clip_vitb16_strong_seed2_category.pt; exported scores (run scripts/export_predictions.py /Users/michaelslyanggmail.com/Thrift_findr/Thrift_findr/outputs/checkpoints/fashiongen/clip_vitb16_strong_seed2_category.pt). Using clip_vitb16_strong_category."
+      ]
+     },
+     "backbone": "clip_vitb16",
+     "frozen_backbone": false,
+     "aug": "strong",
+     "inputs": [
+      "category"
+     ],
+     "temperature": {
+      "brand": 0.7542262428983384,
+      "season": 0.7134638907838589
+     },
+     "temperature_source": "final_summary.json",
+     "retrieval": {
+      "embedding": "feat",
+      "k": 10,
+      "weight": 0.4,
+      "interval_k": 5,
+      "scale": 2.0096151061375407,
+      "coverage": 0.5,
+      "test_coverage": 0.5358197932053176,
+      "source": "price_retrieval.json"
+     },
+     "dark_threshold": 87.0,
+     "notes": [
+      "clip_vitb16_strong_seed1_category is not used: it lacks its checkpoint clip_vitb16_strong_seed1_category.pt; exported scores (run scripts/export_predictions.py /Users/michaelslyanggmail.com/Thrift_findr/Thrift_findr/outputs/checkpoints/fashiongen/clip_vitb16_strong_seed1_category.pt). Using clip_vitb16_strong_category.",
+      "clip_vitb16_strong_seed2_category is not used: it lacks its checkpoint clip_vitb16_strong_seed2_category.pt; exported scores (run scripts/export_predictions.py /Users/michaelslyanggmail.com/Thrift_findr/Thrift_findr/outputs/checkpoints/fashiongen/clip_vitb16_strong_seed2_category.pt). Using clip_vitb16_strong_category."
+     ]
+    },
+    "inputs": {
+     "garment_photos": [
+      "cdgshirt-002_front.jpg"
+     ],
+     "label_photos": [
+      "cdgshirt-002_label.jpg",
+      "cdgshirt-002_care.jpg"
+     ],
+     "category": "TOPS"
+    }
+   },
+   "upright/photos_only": {
+    "brand": [
+     {
+      "name": "Undercover",
+      "prob": 0.41404205560684204
+     },
+     {
+      "name": "Yohji Yamamoto",
+      "prob": 0.2618226408958435
+     },
+     {
+      "name": "Raf Simons",
+      "prob": 0.15837298333644867
+     },
+     {
+      "name": "Junya Watanabe",
+      "prob": 0.0572216734290123
+     },
+     {
+      "name": "Helmut Lang",
+      "prob": 0.055598147213459015
+     },
+     {
+      "name": "Issey Miyake",
+      "prob": 0.027464082464575768
+     },
+     {
+      "name": "Prada",
+      "prob": 0.011628375388681889
+     },
+     {
+      "name": "Maison Margiela",
+      "prob": 0.011560279875993729
+     },
+     {
+      "name": "Comme des Garcons",
+      "prob": 0.0022898328024894
+     }
+    ],
+    "season": [
+     {
+      "name": "SS2017",
+      "prob": 0.5075480937957764
+     },
+     {
+      "name": "SS2014",
+      "prob": 0.1221405640244484
+     },
+     {
+      "name": "FW2014",
+      "prob": 0.10307321697473526
+     },
+     {
+      "name": "FW2017",
+      "prob": 0.10263802111148834
+     },
+     {
+      "name": "SS2018",
+      "prob": 0.07153771072626114
+     },
+     {
+      "name": "FW2015",
+      "prob": 0.047892361879348755
+     },
+     {
+      "name": "SS2015",
+      "prob": 0.0199404489248991
+     },
+     {
+      "name": "SS2016",
+      "prob": 0.016927380114793777
+     },
+     {
+      "name": "FW2016",
+      "prob": 0.008302116766571999
+     }
+    ],
+    "year": [
+     {
+      "name": "2017",
+      "prob": 0.6101861149072647
+     },
+     {
+      "name": "2014",
+      "prob": 0.22521378099918365
+     },
+     {
+      "name": "2018",
+      "prob": 0.07153771072626114
+     },
+     {
+      "name": "2015",
+      "prob": 0.06783281080424786
+     },
+     {
+      "name": "2016",
+      "prob": 0.025229496881365776
+     }
+    ],
+    "price": {
+     "head": 247.5079371884599,
+     "knn": 224.83190280034722,
+     "estimate": 233.64173029710776,
+     "low": 113.70525978942139,
+     "high": 336.6314597476252
+    },
+    "comparables": [
+     {
+      "image_id": "1939243_2",
+      "path": "/Users/michaelslyanggmail.com/Thrift_findr/Thrift_findr/data/processed/fashiongen/images/1939243_2.jpg",
+      "brand": "Undercover",
+      "season": "SS2017",
+      "category": "TOPS",
+      "price": 255.0,
+      "name": "Black Logo T-Shirt",
+      "similarity": 0.3581703007221222
+     },
+     {
+      "image_id": "2517478_3",
+      "path": "/Users/michaelslyanggmail.com/Thrift_findr/Thrift_findr/data/processed/fashiongen/images/2517478_3.jpg",
+      "brand": "Helmut Lang",
+      "season": "SS2018",
+      "category": "TOPS",
+      "price": 150.0,
+      "name": "Black Ring Detail T-Shirt",
+      "similarity": 0.32595670223236084
+     },
+     {
+      "image_id": "2180717_1",
+      "path": "/Users/michaelslyanggmail.com/Thrift_findr/Thrift_findr/data/processed/fashiongen/images/2180717_1.jpg",
+      "brand": "Raf Simons",
+      "season": "FW2017",
+      "category": "TOPS",
+      "price": 275.0,
+      "name": "White 'Sumer Games' Easy Fit T-Shirt",
+      "similarity": 0.3207417130470276
+     },
+     {
+      "image_id": "2714338_1",
+      "path": "/Users/michaelslyanggmail.com/Thrift_findr/Thrift_findr/data/processed/fashiongen/images/2714338_1.jpg",
+      "brand": "Helmut Lang",
+      "season": "SS2018",
+      "category": "TOPS",
+      "price": 140.0,
+      "name": "Red Campaign T-Shirt",
+      "similarity": 0.3188963532447815
+     },
+     {
+      "image_id": "2689488_4",
+      "path": "/Users/michaelslyanggmail.com/Thrift_findr/Thrift_findr/data/processed/fashiongen/images/2689488_4.jpg",
+      "brand": "Raf Simons",
+      "season": "SS2018",
+      "category": "TOPS",
+      "price": 375.0,
+      "name": "White New Order Power, Corruption & Lies 'Movement' Regular T-Shirt",
+      "similarity": 0.30794188380241394
+     }
+    ],
+    "ocr": null,
+    "final": {
+     "brand": "Undercover",
+     "brand_source": "image",
+     "brand_note": null,
+     "season": "SS2017",
+     "season_source": "image",
+     "year": 2017,
+     "year_source": "image",
+     "era": null,
+     "date_note": null,
+     "price": 233.64173029710776
+    },
+    "warnings": [
+     "Garment photo 1 is darker than the catalog photos the model learned from (brightness 71/255; they are 181-245, and this model is flagged below 87): use daylight or a brighter room."
+    ],
+    "quality": {
+     "blur": 754.2085895584935,
+     "brightness": 71.13470123626374,
+     "min_side": 864,
+     "photos": [
+      {
+       "kind": "garment",
+       "index": 1,
+       "blur": 754.2085895584935,
+       "brightness": 71.13470123626374,
+       "width": 864,
+       "height": 1536,
+       "crop": [
+        0,
+        336,
+        864,
+        1200
+       ],
+       "kept": 0.5625,
+       "flags": [
+        "dark"
+       ]
+      }
+     ],
+     "unreadable": []
+    },
+    "model": {
+     "checkpoint": "/Users/michaelslyanggmail.com/Thrift_findr/Thrift_findr/outputs/checkpoints/fashiongen/clip_vitb16_strong_category.pt",
+     "run": "clip_vitb16_strong_category",
+     "selection": {
+      "how": "default",
+      "run": "clip_vitb16_strong_category",
+      "val_scores": {
+       "clip_vitb16_strong_category": 0.6278842573989813
+      },
+      "skipped": {
+       "heads_clip_vitb16": [
+        "its checkpoint heads_clip_vitb16.pt",
+        "exported scores (run scripts/export_predictions.py /Users/michaelslyanggmail.com/Thrift_findr/Thrift_findr/outputs/checkpoints/fashiongen/heads_clip_vitb16.pt)"
+       ],
+       "clip_vitb16_strong_seed1_category": [
+        "its checkpoint clip_vitb16_strong_seed1_category.pt",
+        "exported scores (run scripts/export_predictions.py /Users/michaelslyanggmail.com/Thrift_findr/Thrift_findr/outputs/checkpoints/fashiongen/clip_vitb16_strong_seed1_category.pt)"
+       ],
+       "clip_vitb16_strong_seed2_category": [
+        "its checkpoint clip_vitb16_strong_seed2_category.pt",
+        "exported scores (run scripts/export_predictions.py /Users/michaelslyanggmail.com/Thrift_findr/Thrift_findr/outputs/checkpoints/fashiongen/clip_vitb16_strong_seed2_category.pt)"
+       ]
+      },
+      "notes": [
+       "clip_vitb16_strong_seed1_category is not used: it lacks its checkpoint clip_vitb16_strong_seed1_category.pt; exported scores (run scripts/export_predictions.py /Users/michaelslyanggmail.com/Thrift_findr/Thrift_findr/outputs/checkpoints/fashiongen/clip_vitb16_strong_seed1_category.pt). Using clip_vitb16_strong_category.",
+       "clip_vitb16_strong_seed2_category is not used: it lacks its checkpoint clip_vitb16_strong_seed2_category.pt; exported scores (run scripts/export_predictions.py /Users/michaelslyanggmail.com/Thrift_findr/Thrift_findr/outputs/checkpoints/fashiongen/clip_vitb16_strong_seed2_category.pt). Using clip_vitb16_strong_category."
+      ]
+     },
+     "backbone": "clip_vitb16",
+     "frozen_backbone": false,
+     "aug": "strong",
+     "inputs": [
+      "category"
+     ],
+     "temperature": {
+      "brand": 0.7542262428983384,
+      "season": 0.7134638907838589
+     },
+     "temperature_source": "final_summary.json",
+     "retrieval": {
+      "embedding": "feat",
+      "k": 10,
+      "weight": 0.4,
+      "interval_k": 5,
+      "scale": 2.0096151061375407,
+      "coverage": 0.5,
+      "test_coverage": 0.5358197932053176,
+      "source": "price_retrieval.json"
+     },
+     "dark_threshold": 87.0,
+     "notes": [
+      "clip_vitb16_strong_seed1_category is not used: it lacks its checkpoint clip_vitb16_strong_seed1_category.pt; exported scores (run scripts/export_predictions.py /Users/michaelslyanggmail.com/Thrift_findr/Thrift_findr/outputs/checkpoints/fashiongen/clip_vitb16_strong_seed1_category.pt). Using clip_vitb16_strong_category.",
+      "clip_vitb16_strong_seed2_category is not used: it lacks its checkpoint clip_vitb16_strong_seed2_category.pt; exported scores (run scripts/export_predictions.py /Users/michaelslyanggmail.com/Thrift_findr/Thrift_findr/outputs/checkpoints/fashiongen/clip_vitb16_strong_seed2_category.pt). Using clip_vitb16_strong_category."
+     ]
+    },
+    "inputs": {
+     "garment_photos": [
+      "cdgshirt-002_front_upright.jpg"
+     ],
+     "label_photos": [],
+     "category": "TOPS"
+    }
+   },
+   "upright/plus_brand_label": {
+    "brand": [
+     {
+      "name": "Undercover",
+      "prob": 0.41404205560684204
+     },
+     {
+      "name": "Yohji Yamamoto",
+      "prob": 0.2618226408958435
+     },
+     {
+      "name": "Raf Simons",
+      "prob": 0.15837298333644867
+     },
+     {
+      "name": "Junya Watanabe",
+      "prob": 0.0572216734290123
+     },
+     {
+      "name": "Helmut Lang",
+      "prob": 0.055598147213459015
+     },
+     {
+      "name": "Issey Miyake",
+      "prob": 0.027464082464575768
+     },
+     {
+      "name": "Prada",
+      "prob": 0.011628375388681889
+     },
+     {
+      "name": "Maison Margiela",
+      "prob": 0.011560279875993729
+     },
+     {
+      "name": "Comme des Garcons",
+      "prob": 0.0022898328024894
+     }
+    ],
+    "season": [
+     {
+      "name": "SS2017",
+      "prob": 0.5075480937957764
+     },
+     {
+      "name": "SS2014",
+      "prob": 0.1221405640244484
+     },
+     {
+      "name": "FW2014",
+      "prob": 0.10307321697473526
+     },
+     {
+      "name": "FW2017",
+      "prob": 0.10263802111148834
+     },
+     {
+      "name": "SS2018",
+      "prob": 0.07153771072626114
+     },
+     {
+      "name": "FW2015",
+      "prob": 0.047892361879348755
+     },
+     {
+      "name": "SS2015",
+      "prob": 0.0199404489248991
+     },
+     {
+      "name": "SS2016",
+      "prob": 0.016927380114793777
+     },
+     {
+      "name": "FW2016",
+      "prob": 0.008302116766571999
+     }
+    ],
+    "year": [
+     {
+      "name": "2017",
+      "prob": 0.6101861149072647
+     },
+     {
+      "name": "2014",
+      "prob": 0.22521378099918365
+     },
+     {
+      "name": "2018",
+      "prob": 0.07153771072626114
+     },
+     {
+      "name": "2015",
+      "prob": 0.06783281080424786
+     },
+     {
+      "name": "2016",
+      "prob": 0.025229496881365776
+     }
+    ],
+    "price": {
+     "head": 247.5079371884599,
+     "knn": 224.83190280034722,
+     "estimate": 233.64173029710776,
+     "low": 113.70525978942139,
+     "high": 336.6314597476252
+    },
+    "comparables": [
+     {
+      "image_id": "1939243_2",
+      "path": "/Users/michaelslyanggmail.com/Thrift_findr/Thrift_findr/data/processed/fashiongen/images/1939243_2.jpg",
+      "brand": "Undercover",
+      "season": "SS2017",
+      "category": "TOPS",
+      "price": 255.0,
+      "name": "Black Logo T-Shirt",
+      "similarity": 0.3581703007221222
+     },
+     {
+      "image_id": "2517478_3",
+      "path": "/Users/michaelslyanggmail.com/Thrift_findr/Thrift_findr/data/processed/fashiongen/images/2517478_3.jpg",
+      "brand": "Helmut Lang",
+      "season": "SS2018",
+      "category": "TOPS",
+      "price": 150.0,
+      "name": "Black Ring Detail T-Shirt",
+      "similarity": 0.32595670223236084
+     },
+     {
+      "image_id": "2180717_1",
+      "path": "/Users/michaelslyanggmail.com/Thrift_findr/Thrift_findr/data/processed/fashiongen/images/2180717_1.jpg",
+      "brand": "Raf Simons",
+      "season": "FW2017",
+      "category": "TOPS",
+      "price": 275.0,
+      "name": "White 'Sumer Games' Easy Fit T-Shirt",
+      "similarity": 0.3207417130470276
+     },
+     {
+      "image_id": "2714338_1",
+      "path": "/Users/michaelslyanggmail.com/Thrift_findr/Thrift_findr/data/processed/fashiongen/images/2714338_1.jpg",
+      "brand": "Helmut Lang",
+      "season": "SS2018",
+      "category": "TOPS",
+      "price": 140.0,
+      "name": "Red Campaign T-Shirt",
+      "similarity": 0.3188963532447815
+     },
+     {
+      "image_id": "2689488_4",
+      "path": "/Users/michaelslyanggmail.com/Thrift_findr/Thrift_findr/data/processed/fashiongen/images/2689488_4.jpg",
+      "brand": "Raf Simons",
+      "season": "SS2018",
+      "category": "TOPS",
+      "price": 375.0,
+      "name": "White New Order Power, Corruption & Lies 'Movement' Regular T-Shirt",
+      "similarity": 0.30794188380241394
+     }
+    ],
+    "ocr": {
+     "text": [
+      "COMME des GARCONS  Shirt",
+      "M",
+      "NWI",
+      "QiNsEr",
+      "Idip",
+      "2",
+      "3"
+     ],
+     "brand": "Comme des Garcons",
+     "brand_score": 1.0,
+     "brand_candidates": {
+      "Comme des Garcons": 1.0,
+      "Undercover": 0.5217,
+      "Raf Simons": 0.5,
+      "Issey Miyake": 0.3529,
+      "Yohji Yamamoto": 0.3333,
+      "Maison Margiela": 0.3158,
+      "Helmut Lang": 0.3,
+      "Junya Watanabe": 0.2308,
+      "Prada": 0.0
+     },
+     "date": null,
+     "era": null,
+     "evidence": "brand: Comme des Garcons (score 1.00) from 'COMME des GARCONS  Shirt'"
+    },
+    "final": {
+     "brand": "Comme des Garcons",
+     "brand_source": "ocr",
+     "brand_note": "OCR read Comme des Garcons (1.00 >= 0.80), overriding the image model's Undercover (p = 0.41)",
+     "season": "SS2017",
+     "season_source": "image",
+     "year": 2017,
+     "year_source": "image",
+     "era": null,
+     "date_note": null,
+     "price": 233.64173029710776
+    },
+    "warnings": [
+     "Garment photo 1 is darker than the catalog photos the model learned from (brightness 71/255; they are 181-245, and this model is flagged below 87): use daylight or a brighter room."
+    ],
+    "quality": {
+     "blur": 754.2085895584935,
+     "brightness": 71.13470123626374,
+     "min_side": 864,
+     "photos": [
+      {
+       "kind": "garment",
+       "index": 1,
+       "blur": 754.2085895584935,
+       "brightness": 71.13470123626374,
+       "width": 864,
+       "height": 1536,
+       "crop": [
+        0,
+        336,
+        864,
+        1200
+       ],
+       "kept": 0.5625,
+       "flags": [
+        "dark"
+       ]
+      },
+      {
+       "kind": "label",
+       "index": 1,
+       "blur": 696.8036518910243,
+       "brightness": 87.40178571428571,
+       "width": 1536,
+       "height": 864,
+       "flags": []
+      }
+     ],
+     "unreadable": []
+    },
+    "model": {
+     "checkpoint": "/Users/michaelslyanggmail.com/Thrift_findr/Thrift_findr/outputs/checkpoints/fashiongen/clip_vitb16_strong_category.pt",
+     "run": "clip_vitb16_strong_category",
+     "selection": {
+      "how": "default",
+      "run": "clip_vitb16_strong_category",
+      "val_scores": {
+       "clip_vitb16_strong_category": 0.6278842573989813
+      },
+      "skipped": {
+       "heads_clip_vitb16": [
+        "its checkpoint heads_clip_vitb16.pt",
+        "exported scores (run scripts/export_predictions.py /Users/michaelslyanggmail.com/Thrift_findr/Thrift_findr/outputs/checkpoints/fashiongen/heads_clip_vitb16.pt)"
+       ],
+       "clip_vitb16_strong_seed1_category": [
+        "its checkpoint clip_vitb16_strong_seed1_category.pt",
+        "exported scores (run scripts/export_predictions.py /Users/michaelslyanggmail.com/Thrift_findr/Thrift_findr/outputs/checkpoints/fashiongen/clip_vitb16_strong_seed1_category.pt)"
+       ],
+       "clip_vitb16_strong_seed2_category": [
+        "its checkpoint clip_vitb16_strong_seed2_category.pt",
+        "exported scores (run scripts/export_predictions.py /Users/michaelslyanggmail.com/Thrift_findr/Thrift_findr/outputs/checkpoints/fashiongen/clip_vitb16_strong_seed2_category.pt)"
+       ]
+      },
+      "notes": [
+       "clip_vitb16_strong_seed1_category is not used: it lacks its checkpoint clip_vitb16_strong_seed1_category.pt; exported scores (run scripts/export_predictions.py /Users/michaelslyanggmail.com/Thrift_findr/Thrift_findr/outputs/checkpoints/fashiongen/clip_vitb16_strong_seed1_category.pt). Using clip_vitb16_strong_category.",
+       "clip_vitb16_strong_seed2_category is not used: it lacks its checkpoint clip_vitb16_strong_seed2_category.pt; exported scores (run scripts/export_predictions.py /Users/michaelslyanggmail.com/Thrift_findr/Thrift_findr/outputs/checkpoints/fashiongen/clip_vitb16_strong_seed2_category.pt). Using clip_vitb16_strong_category."
+      ]
+     },
+     "backbone": "clip_vitb16",
+     "frozen_backbone": false,
+     "aug": "strong",
+     "inputs": [
+      "category"
+     ],
+     "temperature": {
+      "brand": 0.7542262428983384,
+      "season": 0.7134638907838589
+     },
+     "temperature_source": "final_summary.json",
+     "retrieval": {
+      "embedding": "feat",
+      "k": 10,
+      "weight": 0.4,
+      "interval_k": 5,
+      "scale": 2.0096151061375407,
+      "coverage": 0.5,
+      "test_coverage": 0.5358197932053176,
+      "source": "price_retrieval.json"
+     },
+     "dark_threshold": 87.0,
+     "notes": [
+      "clip_vitb16_strong_seed1_category is not used: it lacks its checkpoint clip_vitb16_strong_seed1_category.pt; exported scores (run scripts/export_predictions.py /Users/michaelslyanggmail.com/Thrift_findr/Thrift_findr/outputs/checkpoints/fashiongen/clip_vitb16_strong_seed1_category.pt). Using clip_vitb16_strong_category.",
+      "clip_vitb16_strong_seed2_category is not used: it lacks its checkpoint clip_vitb16_strong_seed2_category.pt; exported scores (run scripts/export_predictions.py /Users/michaelslyanggmail.com/Thrift_findr/Thrift_findr/outputs/checkpoints/fashiongen/clip_vitb16_strong_seed2_category.pt). Using clip_vitb16_strong_category."
+     ]
+    },
+    "inputs": {
+     "garment_photos": [
+      "cdgshirt-002_front_upright.jpg"
+     ],
+     "label_photos": [
+      "cdgshirt-002_label.jpg"
+     ],
+     "category": "TOPS"
+    }
+   },
+   "upright/plus_brand_label_and_care_tag": {
+    "brand": [
+     {
+      "name": "Undercover",
+      "prob": 0.41404205560684204
+     },
+     {
+      "name": "Yohji Yamamoto",
+      "prob": 0.2618226408958435
+     },
+     {
+      "name": "Raf Simons",
+      "prob": 0.15837298333644867
+     },
+     {
+      "name": "Junya Watanabe",
+      "prob": 0.0572216734290123
+     },
+     {
+      "name": "Helmut Lang",
+      "prob": 0.055598147213459015
+     },
+     {
+      "name": "Issey Miyake",
+      "prob": 0.027464082464575768
+     },
+     {
+      "name": "Prada",
+      "prob": 0.011628375388681889
+     },
+     {
+      "name": "Maison Margiela",
+      "prob": 0.011560279875993729
+     },
+     {
+      "name": "Comme des Garcons",
+      "prob": 0.0022898328024894
+     }
+    ],
+    "season": [
+     {
+      "name": "SS2017",
+      "prob": 0.5075480937957764
+     },
+     {
+      "name": "SS2014",
+      "prob": 0.1221405640244484
+     },
+     {
+      "name": "FW2014",
+      "prob": 0.10307321697473526
+     },
+     {
+      "name": "FW2017",
+      "prob": 0.10263802111148834
+     },
+     {
+      "name": "SS2018",
+      "prob": 0.07153771072626114
+     },
+     {
+      "name": "FW2015",
+      "prob": 0.047892361879348755
+     },
+     {
+      "name": "SS2015",
+      "prob": 0.0199404489248991
+     },
+     {
+      "name": "SS2016",
+      "prob": 0.016927380114793777
+     },
+     {
+      "name": "FW2016",
+      "prob": 0.008302116766571999
+     }
+    ],
+    "year": [
+     {
+      "name": "2017",
+      "prob": 0.6101861149072647
+     },
+     {
+      "name": "2014",
+      "prob": 0.22521378099918365
+     },
+     {
+      "name": "2018",
+      "prob": 0.07153771072626114
+     },
+     {
+      "name": "2015",
+      "prob": 0.06783281080424786
+     },
+     {
+      "name": "2016",
+      "prob": 0.025229496881365776
+     }
+    ],
+    "price": {
+     "head": 247.5079371884599,
+     "knn": 224.83190280034722,
+     "estimate": 233.64173029710776,
+     "low": 113.70525978942139,
+     "high": 336.6314597476252
+    },
+    "comparables": [
+     {
+      "image_id": "1939243_2",
+      "path": "/Users/michaelslyanggmail.com/Thrift_findr/Thrift_findr/data/processed/fashiongen/images/1939243_2.jpg",
+      "brand": "Undercover",
+      "season": "SS2017",
+      "category": "TOPS",
+      "price": 255.0,
+      "name": "Black Logo T-Shirt",
+      "similarity": 0.3581703007221222
+     },
+     {
+      "image_id": "2517478_3",
+      "path": "/Users/michaelslyanggmail.com/Thrift_findr/Thrift_findr/data/processed/fashiongen/images/2517478_3.jpg",
+      "brand": "Helmut Lang",
+      "season": "SS2018",
+      "category": "TOPS",
+      "price": 150.0,
+      "name": "Black Ring Detail T-Shirt",
+      "similarity": 0.32595670223236084
+     },
+     {
+      "image_id": "2180717_1",
+      "path": "/Users/michaelslyanggmail.com/Thrift_findr/Thrift_findr/data/processed/fashiongen/images/2180717_1.jpg",
+      "brand": "Raf Simons",
+      "season": "FW2017",
+      "category": "TOPS",
+      "price": 275.0,
+      "name": "White 'Sumer Games' Easy Fit T-Shirt",
+      "similarity": 0.3207417130470276
+     },
+     {
+      "image_id": "2714338_1",
+      "path": "/Users/michaelslyanggmail.com/Thrift_findr/Thrift_findr/data/processed/fashiongen/images/2714338_1.jpg",
+      "brand": "Helmut Lang",
+      "season": "SS2018",
+      "category": "TOPS",
+      "price": 140.0,
+      "name": "Red Campaign T-Shirt",
+      "similarity": 0.3188963532447815
+     },
+     {
+      "image_id": "2689488_4",
+      "path": "/Users/michaelslyanggmail.com/Thrift_findr/Thrift_findr/data/processed/fashiongen/images/2689488_4.jpg",
+      "brand": "Raf Simons",
+      "season": "SS2018",
+      "category": "TOPS",
+      "price": 375.0,
+      "name": "White New Order Power, Corruption & Lies 'Movement' Regular T-Shirt",
+      "similarity": 0.30794188380241394
+     }
+    ],
+    "ocr": {
+     "text": [
+      "COMME des GARCONS  Shirt",
+      "M",
+      "NWI",
+      "QiNsEr",
+      "Idip",
+      "2",
+      "3",
+      "88 FZ-T002",
+      "7 10 05",
+      "30 XBHA1",
+      "WII Fi?",
+      "7549172 Ti ) >",
+      "3227118' {-5",
+      "74038103. ltatfe_ttale Zoemeelsts o@npunt{snrutt,",
+      "Rzv} NRizzf#7 O_eateuttaly",
+      "0 2001-Z3",
+      "0 ;",
+      "8 3",
+      ": 6",
+      "1 1",
+      "1",
+      "\"2417321547 60 5o72 1"
+     ],
+     "brand": "Comme des Garcons",
+     "brand_score": 1.0,
+     "brand_candidates": {
+      "Comme des Garcons": 1.0,
+      "Undercover": 0.5217,
+      "Raf Simons": 0.5,
+      "Issey Miyake": 0.4167,
+      "Helmut Lang": 0.4,
+      "Junya Watanabe": 0.3333,
+      "Yohji Yamamoto": 0.3333,
+      "Maison Margiela": 0.32,
+      "Prada": 0.0
+     },
+     "date": {
+      "brand_hint": "Comme des Garcons",
+      "season": null,
+      "year": null,
+      "year_range": null,
+      "candidates": [],
+      "era_class": null,
+      "evidence": [
+       "FZ-T002"
+      ],
+      "confidence": 0.9,
+      "line": "SHIRT",
+      "note": "FZ-T002: Z = staple item, no season"
+     },
+     "era": null,
+     "evidence": "brand: Comme des Garcons (score 1.00) from 'COMME des GARCONS  Shirt'; date: FZ-T002 -> undated (Comme des Garcons; FZ-T002: Z = staple item, no season)"
+    },
+    "final": {
+     "brand": "Comme des Garcons",
+     "brand_source": "ocr",
+     "brand_note": "OCR read Comme des Garcons (1.00 >= 0.80), overriding the image model's Undercover (p = 0.41)",
+     "season": "SS2017",
+     "season_source": "image",
+     "year": 2017,
+     "year_source": "image",
+     "era": null,
+     "date_note": "fits undated: no single year, so not used",
+     "price": 233.64173029710776
+    },
+    "warnings": [
+     "Garment photo 1 is darker than the catalog photos the model learned from (brightness 71/255; they are 181-245, and this model is flagged below 87): use daylight or a brighter room."
+    ],
+    "quality": {
+     "blur": 754.2085895584935,
+     "brightness": 71.13470123626374,
+     "min_side": 864,
+     "photos": [
+      {
+       "kind": "garment",
+       "index": 1,
+       "blur": 754.2085895584935,
+       "brightness": 71.13470123626374,
+       "width": 864,
+       "height": 1536,
+       "crop": [
+        0,
+        336,
+        864,
+        1200
+       ],
+       "kept": 0.5625,
+       "flags": [
+        "dark"
+       ]
+      },
+      {
+       "kind": "label",
+       "index": 1,
+       "blur": 696.8036518910243,
+       "brightness": 87.40178571428571,
+       "width": 1536,
+       "height": 864,
+       "flags": []
+      },
+      {
+       "kind": "label",
+       "index": 2,
+       "blur": 343.87759522892696,
+       "brightness": 124.96438873626374,
+       "width": 864,
+       "height": 1536,
+       "flags": []
+      }
+     ],
+     "unreadable": []
+    },
+    "model": {
+     "checkpoint": "/Users/michaelslyanggmail.com/Thrift_findr/Thrift_findr/outputs/checkpoints/fashiongen/clip_vitb16_strong_category.pt",
+     "run": "clip_vitb16_strong_category",
+     "selection": {
+      "how": "default",
+      "run": "clip_vitb16_strong_category",
+      "val_scores": {
+       "clip_vitb16_strong_category": 0.6278842573989813
+      },
+      "skipped": {
+       "heads_clip_vitb16": [
+        "its checkpoint heads_clip_vitb16.pt",
+        "exported scores (run scripts/export_predictions.py /Users/michaelslyanggmail.com/Thrift_findr/Thrift_findr/outputs/checkpoints/fashiongen/heads_clip_vitb16.pt)"
+       ],
+       "clip_vitb16_strong_seed1_category": [
+        "its checkpoint clip_vitb16_strong_seed1_category.pt",
+        "exported scores (run scripts/export_predictions.py /Users/michaelslyanggmail.com/Thrift_findr/Thrift_findr/outputs/checkpoints/fashiongen/clip_vitb16_strong_seed1_category.pt)"
+       ],
+       "clip_vitb16_strong_seed2_category": [
+        "its checkpoint clip_vitb16_strong_seed2_category.pt",
+        "exported scores (run scripts/export_predictions.py /Users/michaelslyanggmail.com/Thrift_findr/Thrift_findr/outputs/checkpoints/fashiongen/clip_vitb16_strong_seed2_category.pt)"
+       ]
+      },
+      "notes": [
+       "clip_vitb16_strong_seed1_category is not used: it lacks its checkpoint clip_vitb16_strong_seed1_category.pt; exported scores (run scripts/export_predictions.py /Users/michaelslyanggmail.com/Thrift_findr/Thrift_findr/outputs/checkpoints/fashiongen/clip_vitb16_strong_seed1_category.pt). Using clip_vitb16_strong_category.",
+       "clip_vitb16_strong_seed2_category is not used: it lacks its checkpoint clip_vitb16_strong_seed2_category.pt; exported scores (run scripts/export_predictions.py /Users/michaelslyanggmail.com/Thrift_findr/Thrift_findr/outputs/checkpoints/fashiongen/clip_vitb16_strong_seed2_category.pt). Using clip_vitb16_strong_category."
+      ]
+     },
+     "backbone": "clip_vitb16",
+     "frozen_backbone": false,
+     "aug": "strong",
+     "inputs": [
+      "category"
+     ],
+     "temperature": {
+      "brand": 0.7542262428983384,
+      "season": 0.7134638907838589
+     },
+     "temperature_source": "final_summary.json",
+     "retrieval": {
+      "embedding": "feat",
+      "k": 10,
+      "weight": 0.4,
+      "interval_k": 5,
+      "scale": 2.0096151061375407,
+      "coverage": 0.5,
+      "test_coverage": 0.5358197932053176,
+      "source": "price_retrieval.json"
+     },
+     "dark_threshold": 87.0,
+     "notes": [
+      "clip_vitb16_strong_seed1_category is not used: it lacks its checkpoint clip_vitb16_strong_seed1_category.pt; exported scores (run scripts/export_predictions.py /Users/michaelslyanggmail.com/Thrift_findr/Thrift_findr/outputs/checkpoints/fashiongen/clip_vitb16_strong_seed1_category.pt). Using clip_vitb16_strong_category.",
+      "clip_vitb16_strong_seed2_category is not used: it lacks its checkpoint clip_vitb16_strong_seed2_category.pt; exported scores (run scripts/export_predictions.py /Users/michaelslyanggmail.com/Thrift_findr/Thrift_findr/outputs/checkpoints/fashiongen/clip_vitb16_strong_seed2_category.pt). Using clip_vitb16_strong_category."
+     ]
+    },
+    "inputs": {
+     "garment_photos": [
+      "cdgshirt-002_front_upright.jpg"
+     ],
+     "label_photos": [
+      "cdgshirt-002_label.jpg",
+      "cdgshirt-002_care.jpg"
+     ],
+     "category": "TOPS"
+    }
+   }
+  },
+  "junya-003": {
+   "as_shot/photos_only": {
+    "brand": [
+     {
+      "name": "Yohji Yamamoto",
+      "prob": 0.8279996514320374
+     },
+     {
+      "name": "Undercover",
+      "prob": 0.09813422709703445
+     },
+     {
+      "name": "Helmut Lang",
+      "prob": 0.029389286413788795
+     },
+     {
+      "name": "Raf Simons",
+      "prob": 0.013557123951613903
+     },
+     {
+      "name": "Issey Miyake",
+      "prob": 0.013504224829375744
+     },
+     {
+      "name": "Prada",
+      "prob": 0.008173972368240356
+     },
+     {
+      "name": "Junya Watanabe",
+      "prob": 0.0042787110432982445
+     },
+     {
+      "name": "Maison Margiela",
+      "prob": 0.004241767339408398
+     },
+     {
+      "name": "Comme des Garcons",
+      "prob": 0.0007209408795461059
+     }
+    ],
+    "season": [
+     {
+      "name": "SS2017",
+      "prob": 0.34389689564704895
+     },
+     {
+      "name": "SS2018",
+      "prob": 0.3273804783821106
+     },
+     {
+      "name": "FW2017",
+      "prob": 0.23737460374832153
+     },
+     {
+      "name": "FW2015",
+      "prob": 0.02525082230567932
+     },
+     {
+      "name": "SS2016",
+      "prob": 0.020320555195212364
+     },
+     {
+      "name": "FW2014",
+      "prob": 0.018966197967529297
+     },
+     {
+      "name": "SS2015",
+      "prob": 0.010510150343179703
+     },
+     {
+      "name": "FW2016",
+      "prob": 0.008650463074445724
+     },
+     {
+      "name": "SS2014",
+      "prob": 0.007649817503988743
+     }
+    ],
+    "year": [
+     {
+      "name": "2017",
+      "prob": 0.5812714993953705
+     },
+     {
+      "name": "2018",
+      "prob": 0.3273804783821106
+     },
+     {
+      "name": "2015",
+      "prob": 0.035760972648859024
+     },
+     {
+      "name": "2016",
+      "prob": 0.02897101826965809
+     },
+     {
+      "name": "2014",
+      "prob": 0.02661601547151804
+     }
+    ],
+    "price": {
+     "head": 369.82929921592324,
+     "knn": 512.4789052280126,
+     "estimate": 449.78619519324684,
+     "low": 449.78619519324684,
+     "high": 536.2490990383989
+    },
+    "comparables": [
+     {
+      "image_id": "2575098_1",
+      "path": "/Users/michaelslyanggmail.com/Thrift_findr/Thrift_findr/data/processed/fashiongen/images/2575098_1.jpg",
+      "brand": "Yohji Yamamoto",
+      "season": "SS2018",
+      "category": "TOPS",
+      "price": 520.0,
+      "name": "Black 'Midnight Daily Lessons' T-Shirt",
+      "similarity": 0.4938068687915802
+     },
+     {
+      "image_id": "1890283_3",
+      "path": "/Users/michaelslyanggmail.com/Thrift_findr/Thrift_findr/data/processed/fashiongen/images/1890283_3.jpg",
+      "brand": "Yohji Yamamoto",
+      "season": "SS2017",
+      "category": "TOPS",
+      "price": 370.0,
+      "name": "Black Back Logo T-Shirt",
+      "similarity": 0.41139906644821167
+     },
+     {
+      "image_id": "2574528_5",
+      "path": "/Users/michaelslyanggmail.com/Thrift_findr/Thrift_findr/data/processed/fashiongen/images/2574528_5.jpg",
+      "brand": "Yohji Yamamoto",
+      "season": "SS2018",
+      "category": "TOPS",
+      "price": 1540.0,
+      "name": "Green Oversized Woman T-Shirt",
+      "similarity": 0.39747393131256104
+     },
+     {
+      "image_id": "2574118_3",
+      "path": "/Users/michaelslyanggmail.com/Thrift_findr/Thrift_findr/data/processed/fashiongen/images/2574118_3.jpg",
+      "brand": "Yohji Yamamoto",
+      "season": "SS2018",
+      "category": "TOPS",
+      "price": 410.0,
+      "name": "Black & White Long Sleeve Striped Staff T-Shirt",
+      "similarity": 0.3932200074195862
+     },
+     {
+      "image_id": "2254697_3",
+      "path": "/Users/michaelslyanggmail.com/Thrift_findr/Thrift_findr/data/processed/fashiongen/images/2254697_3.jpg",
+      "brand": "Yohji Yamamoto",
+      "season": "FW2017",
+      "category": "TOPS",
+      "price": 300.0,
+      "name": "Black Staff T-Shirt",
+      "similarity": 0.39147862792015076
+     }
+    ],
+    "ocr": null,
+    "final": {
+     "brand": "Yohji Yamamoto",
+     "brand_source": "image",
+     "brand_note": null,
+     "season": "SS2017",
+     "season_source": "image",
+     "year": 2017,
+     "year_source": "image",
+     "era": null,
+     "date_note": null,
+     "price": 449.78619519324684
+    },
+    "warnings": [
+     "Garment photo 1 is darker than the catalog photos the model learned from (brightness 75/255; they are 181-245, and this model is flagged below 87): use daylight or a brighter room.",
+     "Garment photo 2 is darker than the catalog photos the model learned from (brightness 68/255; they are 181-245, and this model is flagged below 87): use daylight or a brighter room."
+    ],
+    "quality": {
+     "blur": 884.5785549084341,
+     "brightness": 71.55173849587912,
+     "min_side": 864,
+     "photos": [
+      {
+       "kind": "garment",
+       "index": 1,
+       "blur": 1003.6564020893758,
+       "brightness": 75.16106627747253,
+       "width": 864,
+       "height": 1536,
+       "crop": [
+        0,
+        336,
+        864,
+        1200
+       ],
+       "kept": 0.5625,
+       "flags": [
+        "dark"
+       ]
+      },
+      {
+       "kind": "garment",
+       "index": 2,
+       "blur": 884.5785549084341,
+       "brightness": 67.94241071428571,
+       "width": 1536,
+       "height": 864,
+       "crop": [
+        336,
+        0,
+        1200,
+        864
+       ],
+       "kept": 0.5625,
+       "flags": [
+        "dark"
+       ]
+      }
+     ],
+     "unreadable": []
+    },
+    "model": {
+     "checkpoint": "/Users/michaelslyanggmail.com/Thrift_findr/Thrift_findr/outputs/checkpoints/fashiongen/clip_vitb16_strong_category.pt",
+     "run": "clip_vitb16_strong_category",
+     "selection": {
+      "how": "default",
+      "run": "clip_vitb16_strong_category",
+      "val_scores": {
+       "clip_vitb16_strong_category": 0.6278842573989813
+      },
+      "skipped": {
+       "heads_clip_vitb16": [
+        "its checkpoint heads_clip_vitb16.pt",
+        "exported scores (run scripts/export_predictions.py /Users/michaelslyanggmail.com/Thrift_findr/Thrift_findr/outputs/checkpoints/fashiongen/heads_clip_vitb16.pt)"
+       ],
+       "clip_vitb16_strong_seed1_category": [
+        "its checkpoint clip_vitb16_strong_seed1_category.pt",
+        "exported scores (run scripts/export_predictions.py /Users/michaelslyanggmail.com/Thrift_findr/Thrift_findr/outputs/checkpoints/fashiongen/clip_vitb16_strong_seed1_category.pt)"
+       ],
+       "clip_vitb16_strong_seed2_category": [
+        "its checkpoint clip_vitb16_strong_seed2_category.pt",
+        "exported scores (run scripts/export_predictions.py /Users/michaelslyanggmail.com/Thrift_findr/Thrift_findr/outputs/checkpoints/fashiongen/clip_vitb16_strong_seed2_category.pt)"
+       ]
+      },
+      "notes": [
+       "clip_vitb16_strong_seed1_category is not used: it lacks its checkpoint clip_vitb16_strong_seed1_category.pt; exported scores (run scripts/export_predictions.py /Users/michaelslyanggmail.com/Thrift_findr/Thrift_findr/outputs/checkpoints/fashiongen/clip_vitb16_strong_seed1_category.pt). Using clip_vitb16_strong_category.",
+       "clip_vitb16_strong_seed2_category is not used: it lacks its checkpoint clip_vitb16_strong_seed2_category.pt; exported scores (run scripts/export_predictions.py /Users/michaelslyanggmail.com/Thrift_findr/Thrift_findr/outputs/checkpoints/fashiongen/clip_vitb16_strong_seed2_category.pt). Using clip_vitb16_strong_category."
+      ]
+     },
+     "backbone": "clip_vitb16",
+     "frozen_backbone": false,
+     "aug": "strong",
+     "inputs": [
+      "category"
+     ],
+     "temperature": {
+      "brand": 0.7542262428983384,
+      "season": 0.7134638907838589
+     },
+     "temperature_source": "final_summary.json",
+     "retrieval": {
+      "embedding": "feat",
+      "k": 10,
+      "weight": 0.4,
+      "interval_k": 5,
+      "scale": 2.0096151061375407,
+      "coverage": 0.5,
+      "test_coverage": 0.5358197932053176,
+      "source": "price_retrieval.json"
+     },
+     "dark_threshold": 87.0,
+     "notes": [
+      "clip_vitb16_strong_seed1_category is not used: it lacks its checkpoint clip_vitb16_strong_seed1_category.pt; exported scores (run scripts/export_predictions.py /Users/michaelslyanggmail.com/Thrift_findr/Thrift_findr/outputs/checkpoints/fashiongen/clip_vitb16_strong_seed1_category.pt). Using clip_vitb16_strong_category.",
+      "clip_vitb16_strong_seed2_category is not used: it lacks its checkpoint clip_vitb16_strong_seed2_category.pt; exported scores (run scripts/export_predictions.py /Users/michaelslyanggmail.com/Thrift_findr/Thrift_findr/outputs/checkpoints/fashiongen/clip_vitb16_strong_seed2_category.pt). Using clip_vitb16_strong_category."
+     ]
+    },
+    "inputs": {
+     "garment_photos": [
+      "junya-003_front.jpg",
+      "junya-003_back.jpg"
+     ],
+     "label_photos": [],
+     "category": "TOPS"
+    }
+   },
+   "as_shot/plus_brand_label": {
+    "brand": [
+     {
+      "name": "Yohji Yamamoto",
+      "prob": 0.8279996514320374
+     },
+     {
+      "name": "Undercover",
+      "prob": 0.09813422709703445
+     },
+     {
+      "name": "Helmut Lang",
+      "prob": 0.029389286413788795
+     },
+     {
+      "name": "Raf Simons",
+      "prob": 0.013557123951613903
+     },
+     {
+      "name": "Issey Miyake",
+      "prob": 0.013504224829375744
+     },
+     {
+      "name": "Prada",
+      "prob": 0.008173972368240356
+     },
+     {
+      "name": "Junya Watanabe",
+      "prob": 0.0042787110432982445
+     },
+     {
+      "name": "Maison Margiela",
+      "prob": 0.004241767339408398
+     },
+     {
+      "name": "Comme des Garcons",
+      "prob": 0.0007209408795461059
+     }
+    ],
+    "season": [
+     {
+      "name": "SS2017",
+      "prob": 0.34389689564704895
+     },
+     {
+      "name": "SS2018",
+      "prob": 0.3273804783821106
+     },
+     {
+      "name": "FW2017",
+      "prob": 0.23737460374832153
+     },
+     {
+      "name": "FW2015",
+      "prob": 0.02525082230567932
+     },
+     {
+      "name": "SS2016",
+      "prob": 0.020320555195212364
+     },
+     {
+      "name": "FW2014",
+      "prob": 0.018966197967529297
+     },
+     {
+      "name": "SS2015",
+      "prob": 0.010510150343179703
+     },
+     {
+      "name": "FW2016",
+      "prob": 0.008650463074445724
+     },
+     {
+      "name": "SS2014",
+      "prob": 0.007649817503988743
+     }
+    ],
+    "year": [
+     {
+      "name": "2017",
+      "prob": 0.5812714993953705
+     },
+     {
+      "name": "2018",
+      "prob": 0.3273804783821106
+     },
+     {
+      "name": "2015",
+      "prob": 0.035760972648859024
+     },
+     {
+      "name": "2016",
+      "prob": 0.02897101826965809
+     },
+     {
+      "name": "2014",
+      "prob": 0.02661601547151804
+     }
+    ],
+    "price": {
+     "head": 369.82929921592324,
+     "knn": 512.4789052280126,
+     "estimate": 449.78619519324684,
+     "low": 449.78619519324684,
+     "high": 536.2490990383989
+    },
+    "comparables": [
+     {
+      "image_id": "2575098_1",
+      "path": "/Users/michaelslyanggmail.com/Thrift_findr/Thrift_findr/data/processed/fashiongen/images/2575098_1.jpg",
+      "brand": "Yohji Yamamoto",
+      "season": "SS2018",
+      "category": "TOPS",
+      "price": 520.0,
+      "name": "Black 'Midnight Daily Lessons' T-Shirt",
+      "similarity": 0.4938068687915802
+     },
+     {
+      "image_id": "1890283_3",
+      "path": "/Users/michaelslyanggmail.com/Thrift_findr/Thrift_findr/data/processed/fashiongen/images/1890283_3.jpg",
+      "brand": "Yohji Yamamoto",
+      "season": "SS2017",
+      "category": "TOPS",
+      "price": 370.0,
+      "name": "Black Back Logo T-Shirt",
+      "similarity": 0.41139906644821167
+     },
+     {
+      "image_id": "2574528_5",
+      "path": "/Users/michaelslyanggmail.com/Thrift_findr/Thrift_findr/data/processed/fashiongen/images/2574528_5.jpg",
+      "brand": "Yohji Yamamoto",
+      "season": "SS2018",
+      "category": "TOPS",
+      "price": 1540.0,
+      "name": "Green Oversized Woman T-Shirt",
+      "similarity": 0.39747393131256104
+     },
+     {
+      "image_id": "2574118_3",
+      "path": "/Users/michaelslyanggmail.com/Thrift_findr/Thrift_findr/data/processed/fashiongen/images/2574118_3.jpg",
+      "brand": "Yohji Yamamoto",
+      "season": "SS2018",
+      "category": "TOPS",
+      "price": 410.0,
+      "name": "Black & White Long Sleeve Striped Staff T-Shirt",
+      "similarity": 0.3932200074195862
+     },
+     {
+      "image_id": "2254697_3",
+      "path": "/Users/michaelslyanggmail.com/Thrift_findr/Thrift_findr/data/processed/fashiongen/images/2254697_3.jpg",
+      "brand": "Yohji Yamamoto",
+      "season": "FW2017",
+      "category": "TOPS",
+      "price": 300.0,
+      "name": "Black Staff T-Shirt",
+      "similarity": 0.39147862792015076
+     }
+    ],
+    "ocr": {
+     "text": [
+      "oIzee",
+      "Made IN #OHDUPAS",
+      "eye",
+      "JUNYA WATANABE",
+      "MAN",
+      "8",
+      "1"
+     ],
+     "brand": "Junya Watanabe",
+     "brand_score": 1.0,
+     "brand_candidates": {
+      "Junya Watanabe": 1.0,
+      "Maison Margiela": 0.4545,
+      "Helmut Lang": 0.4,
+      "Raf Simons": 0.4,
+      "Yohji Yamamoto": 0.3846,
+      "Comme des Garcons": 0.381,
+      "Issey Miyake": 0.375,
+      "Undercover": 0.3158,
+      "Prada": 0.0
+     },
+     "date": null,
+     "era": null,
+     "evidence": "brand: Junya Watanabe (score 1.00) from 'JUNYA WATANABE'"
+    },
+    "final": {
+     "brand": "Junya Watanabe",
+     "brand_source": "ocr",
+     "brand_note": "OCR read Junya Watanabe (1.00 >= 0.80), overriding the image model's Yohji Yamamoto (p = 0.83)",
+     "season": "SS2017",
+     "season_source": "image",
+     "year": 2017,
+     "year_source": "image",
+     "era": null,
+     "date_note": null,
+     "price": 449.78619519324684
+    },
+    "warnings": [
+     "Garment photo 1 is darker than the catalog photos the model learned from (brightness 75/255; they are 181-245, and this model is flagged below 87): use daylight or a brighter room.",
+     "Garment photo 2 is darker than the catalog photos the model learned from (brightness 68/255; they are 181-245, and this model is flagged below 87): use daylight or a brighter room."
+    ],
+    "quality": {
+     "blur": 884.5785549084341,
+     "brightness": 71.55173849587912,
+     "min_side": 864,
+     "photos": [
+      {
+       "kind": "garment",
+       "index": 1,
+       "blur": 1003.6564020893758,
+       "brightness": 75.16106627747253,
+       "width": 864,
+       "height": 1536,
+       "crop": [
+        0,
+        336,
+        864,
+        1200
+       ],
+       "kept": 0.5625,
+       "flags": [
+        "dark"
+       ]
+      },
+      {
+       "kind": "garment",
+       "index": 2,
+       "blur": 884.5785549084341,
+       "brightness": 67.94241071428571,
+       "width": 1536,
+       "height": 864,
+       "crop": [
+        336,
+        0,
+        1200,
+        864
+       ],
+       "kept": 0.5625,
+       "flags": [
+        "dark"
+       ]
+      },
+      {
+       "kind": "label",
+       "index": 1,
+       "blur": 814.0150048194779,
+       "brightness": 63.785731456043955,
+       "width": 864,
+       "height": 1536,
+       "flags": []
+      }
+     ],
+     "unreadable": []
+    },
+    "model": {
+     "checkpoint": "/Users/michaelslyanggmail.com/Thrift_findr/Thrift_findr/outputs/checkpoints/fashiongen/clip_vitb16_strong_category.pt",
+     "run": "clip_vitb16_strong_category",
+     "selection": {
+      "how": "default",
+      "run": "clip_vitb16_strong_category",
+      "val_scores": {
+       "clip_vitb16_strong_category": 0.6278842573989813
+      },
+      "skipped": {
+       "heads_clip_vitb16": [
+        "its checkpoint heads_clip_vitb16.pt",
+        "exported scores (run scripts/export_predictions.py /Users/michaelslyanggmail.com/Thrift_findr/Thrift_findr/outputs/checkpoints/fashiongen/heads_clip_vitb16.pt)"
+       ],
+       "clip_vitb16_strong_seed1_category": [
+        "its checkpoint clip_vitb16_strong_seed1_category.pt",
+        "exported scores (run scripts/export_predictions.py /Users/michaelslyanggmail.com/Thrift_findr/Thrift_findr/outputs/checkpoints/fashiongen/clip_vitb16_strong_seed1_category.pt)"
+       ],
+       "clip_vitb16_strong_seed2_category": [
+        "its checkpoint clip_vitb16_strong_seed2_category.pt",
+        "exported scores (run scripts/export_predictions.py /Users/michaelslyanggmail.com/Thrift_findr/Thrift_findr/outputs/checkpoints/fashiongen/clip_vitb16_strong_seed2_category.pt)"
+       ]
+      },
+      "notes": [
+       "clip_vitb16_strong_seed1_category is not used: it lacks its checkpoint clip_vitb16_strong_seed1_category.pt; exported scores (run scripts/export_predictions.py /Users/michaelslyanggmail.com/Thrift_findr/Thrift_findr/outputs/checkpoints/fashiongen/clip_vitb16_strong_seed1_category.pt). Using clip_vitb16_strong_category.",
+       "clip_vitb16_strong_seed2_category is not used: it lacks its checkpoint clip_vitb16_strong_seed2_category.pt; exported scores (run scripts/export_predictions.py /Users/michaelslyanggmail.com/Thrift_findr/Thrift_findr/outputs/checkpoints/fashiongen/clip_vitb16_strong_seed2_category.pt). Using clip_vitb16_strong_category."
+      ]
+     },
+     "backbone": "clip_vitb16",
+     "frozen_backbone": false,
+     "aug": "strong",
+     "inputs": [
+      "category"
+     ],
+     "temperature": {
+      "brand": 0.7542262428983384,
+      "season": 0.7134638907838589
+     },
+     "temperature_source": "final_summary.json",
+     "retrieval": {
+      "embedding": "feat",
+      "k": 10,
+      "weight": 0.4,
+      "interval_k": 5,
+      "scale": 2.0096151061375407,
+      "coverage": 0.5,
+      "test_coverage": 0.5358197932053176,
+      "source": "price_retrieval.json"
+     },
+     "dark_threshold": 87.0,
+     "notes": [
+      "clip_vitb16_strong_seed1_category is not used: it lacks its checkpoint clip_vitb16_strong_seed1_category.pt; exported scores (run scripts/export_predictions.py /Users/michaelslyanggmail.com/Thrift_findr/Thrift_findr/outputs/checkpoints/fashiongen/clip_vitb16_strong_seed1_category.pt). Using clip_vitb16_strong_category.",
+      "clip_vitb16_strong_seed2_category is not used: it lacks its checkpoint clip_vitb16_strong_seed2_category.pt; exported scores (run scripts/export_predictions.py /Users/michaelslyanggmail.com/Thrift_findr/Thrift_findr/outputs/checkpoints/fashiongen/clip_vitb16_strong_seed2_category.pt). Using clip_vitb16_strong_category."
+     ]
+    },
+    "inputs": {
+     "garment_photos": [
+      "junya-003_front.jpg",
+      "junya-003_back.jpg"
+     ],
+     "label_photos": [
+      "junya-003_label.jpg"
+     ],
+     "category": "TOPS"
+    }
+   },
+   "upright/photos_only": {
+    "brand": [
+     {
+      "name": "Yohji Yamamoto",
+      "prob": 0.5589562058448792
+     },
+     {
+      "name": "Undercover",
+      "prob": 0.22226543724536896
+     },
+     {
+      "name": "Helmut Lang",
+      "prob": 0.08047769218683243
+     },
+     {
+      "name": "Issey Miyake",
+      "prob": 0.047201912850141525
+     },
+     {
+      "name": "Prada",
+      "prob": 0.03558541089296341
+     },
+     {
+      "name": "Raf Simons",
+      "prob": 0.03461984544992447
+     },
+     {
+      "name": "Maison Margiela",
+      "prob": 0.010890363715589046
+     },
+     {
+      "name": "Junya Watanabe",
+      "prob": 0.008574958890676498
+     },
+     {
+      "name": "Comme des Garcons",
+      "prob": 0.0014281950425356627
+     }
+    ],
+    "season": [
+     {
+      "name": "SS2018",
+      "prob": 0.4448384642601013
+     },
+     {
+      "name": "FW2017",
+      "prob": 0.23271651566028595
+     },
+     {
+      "name": "SS2017",
+      "prob": 0.16579312086105347
+     },
+     {
+      "name": "FW2015",
+      "prob": 0.07627683877944946
+     },
+     {
+      "name": "FW2016",
+      "prob": 0.02381252311170101
+     },
+     {
+      "name": "FW2014",
+      "prob": 0.022275462746620178
+     },
+     {
+      "name": "SS2016",
+      "prob": 0.01724182814359665
+     },
+     {
+      "name": "SS2014",
+      "prob": 0.013539468869566917
+     },
+     {
+      "name": "SS2015",
+      "prob": 0.0035058464854955673
+     }
+    ],
+    "year": [
+     {
+      "name": "2018",
+      "prob": 0.4448384642601013
+     },
+     {
+      "name": "2017",
+      "prob": 0.3985096365213394
+     },
+     {
+      "name": "2015",
+      "prob": 0.07978268526494503
+     },
+     {
+      "name": "2016",
+      "prob": 0.04105435125529766
+     },
+     {
+      "name": "2014",
+      "prob": 0.035814931616187096
+     }
+    ],
+    "price": {
+     "head": 344.66883872684576,
+     "knn": 449.48281523178736,
+     "estimate": 404.1928844230862,
+     "low": 404.1928844230862,
+     "high": 542.0744054299823
+    },
+    "comparables": [
+     {
+      "image_id": "2575098_1",
+      "path": "/Users/michaelslyanggmail.com/Thrift_findr/Thrift_findr/data/processed/fashiongen/images/2575098_1.jpg",
+      "brand": "Yohji Yamamoto",
+      "season": "SS2018",
+      "category": "TOPS",
+      "price": 520.0,
+      "name": "Black 'Midnight Daily Lessons' T-Shirt",
+      "similarity": 0.48281872272491455
+     },
+     {
+      "image_id": "2574528_5",
+      "path": "/Users/michaelslyanggmail.com/Thrift_findr/Thrift_findr/data/processed/fashiongen/images/2574528_5.jpg",
+      "brand": "Yohji Yamamoto",
+      "season": "SS2018",
+      "category": "TOPS",
+      "price": 1540.0,
+      "name": "Green Oversized Woman T-Shirt",
+      "similarity": 0.441584974527359
+     },
+     {
+      "image_id": "2254697_3",
+      "path": "/Users/michaelslyanggmail.com/Thrift_findr/Thrift_findr/data/processed/fashiongen/images/2254697_3.jpg",
+      "brand": "Yohji Yamamoto",
+      "season": "FW2017",
+      "category": "TOPS",
+      "price": 300.0,
+      "name": "Black Staff T-Shirt",
+      "similarity": 0.4324225187301636
+     },
+     {
+      "image_id": "2689488_1",
+      "path": "/Users/michaelslyanggmail.com/Thrift_findr/Thrift_findr/data/processed/fashiongen/images/2689488_1.jpg",
+      "brand": "Raf Simons",
+      "season": "SS2018",
+      "category": "TOPS",
+      "price": 375.0,
+      "name": "White New Order Power, Corruption & Lies 'Movement' Regular T-Shirt",
+      "similarity": 0.43208572268486023
+     },
+     {
+      "image_id": "2574118_3",
+      "path": "/Users/michaelslyanggmail.com/Thrift_findr/Thrift_findr/data/processed/fashiongen/images/2574118_3.jpg",
+      "brand": "Yohji Yamamoto",
+      "season": "SS2018",
+      "category": "TOPS",
+      "price": 410.0,
+      "name": "Black & White Long Sleeve Striped Staff T-Shirt",
+      "similarity": 0.42518869042396545
+     }
+    ],
+    "ocr": null,
+    "final": {
+     "brand": "Yohji Yamamoto",
+     "brand_source": "image",
+     "brand_note": null,
+     "season": "SS2018",
+     "season_source": "image",
+     "year": 2018,
+     "year_source": "image",
+     "era": null,
+     "date_note": null,
+     "price": 404.1928844230862
+    },
+    "warnings": [
+     "Garment photo 1 is darker than the catalog photos the model learned from (brightness 75/255; they are 181-245, and this model is flagged below 87): use daylight or a brighter room.",
+     "Garment photo 2 is darker than the catalog photos the model learned from (brightness 68/255; they are 181-245, and this model is flagged below 87): use daylight or a brighter room."
+    ],
+    "quality": {
+     "blur": 890.4116541657615,
+     "brightness": 71.54651871565935,
+     "min_side": 864,
+     "photos": [
+      {
+       "kind": "garment",
+       "index": 1,
+       "blur": 1003.0803635064259,
+       "brightness": 75.16360748626374,
+       "width": 864,
+       "height": 1536,
+       "crop": [
+        0,
+        336,
+        864,
+        1200
+       ],
+       "kept": 0.5625,
+       "flags": [
+        "dark"
+       ]
+      },
+      {
+       "kind": "garment",
+       "index": 2,
+       "blur": 890.4116541657615,
+       "brightness": 67.92942994505495,
+       "width": 864,
+       "height": 1536,
+       "crop": [
+        0,
+        336,
+        864,
+        1200
+       ],
+       "kept": 0.5625,
+       "flags": [
+        "dark"
+       ]
+      }
+     ],
+     "unreadable": []
+    },
+    "model": {
+     "checkpoint": "/Users/michaelslyanggmail.com/Thrift_findr/Thrift_findr/outputs/checkpoints/fashiongen/clip_vitb16_strong_category.pt",
+     "run": "clip_vitb16_strong_category",
+     "selection": {
+      "how": "default",
+      "run": "clip_vitb16_strong_category",
+      "val_scores": {
+       "clip_vitb16_strong_category": 0.6278842573989813
+      },
+      "skipped": {
+       "heads_clip_vitb16": [
+        "its checkpoint heads_clip_vitb16.pt",
+        "exported scores (run scripts/export_predictions.py /Users/michaelslyanggmail.com/Thrift_findr/Thrift_findr/outputs/checkpoints/fashiongen/heads_clip_vitb16.pt)"
+       ],
+       "clip_vitb16_strong_seed1_category": [
+        "its checkpoint clip_vitb16_strong_seed1_category.pt",
+        "exported scores (run scripts/export_predictions.py /Users/michaelslyanggmail.com/Thrift_findr/Thrift_findr/outputs/checkpoints/fashiongen/clip_vitb16_strong_seed1_category.pt)"
+       ],
+       "clip_vitb16_strong_seed2_category": [
+        "its checkpoint clip_vitb16_strong_seed2_category.pt",
+        "exported scores (run scripts/export_predictions.py /Users/michaelslyanggmail.com/Thrift_findr/Thrift_findr/outputs/checkpoints/fashiongen/clip_vitb16_strong_seed2_category.pt)"
+       ]
+      },
+      "notes": [
+       "clip_vitb16_strong_seed1_category is not used: it lacks its checkpoint clip_vitb16_strong_seed1_category.pt; exported scores (run scripts/export_predictions.py /Users/michaelslyanggmail.com/Thrift_findr/Thrift_findr/outputs/checkpoints/fashiongen/clip_vitb16_strong_seed1_category.pt). Using clip_vitb16_strong_category.",
+       "clip_vitb16_strong_seed2_category is not used: it lacks its checkpoint clip_vitb16_strong_seed2_category.pt; exported scores (run scripts/export_predictions.py /Users/michaelslyanggmail.com/Thrift_findr/Thrift_findr/outputs/checkpoints/fashiongen/clip_vitb16_strong_seed2_category.pt). Using clip_vitb16_strong_category."
+      ]
+     },
+     "backbone": "clip_vitb16",
+     "frozen_backbone": false,
+     "aug": "strong",
+     "inputs": [
+      "category"
+     ],
+     "temperature": {
+      "brand": 0.7542262428983384,
+      "season": 0.7134638907838589
+     },
+     "temperature_source": "final_summary.json",
+     "retrieval": {
+      "embedding": "feat",
+      "k": 10,
+      "weight": 0.4,
+      "interval_k": 5,
+      "scale": 2.0096151061375407,
+      "coverage": 0.5,
+      "test_coverage": 0.5358197932053176,
+      "source": "price_retrieval.json"
+     },
+     "dark_threshold": 87.0,
+     "notes": [
+      "clip_vitb16_strong_seed1_category is not used: it lacks its checkpoint clip_vitb16_strong_seed1_category.pt; exported scores (run scripts/export_predictions.py /Users/michaelslyanggmail.com/Thrift_findr/Thrift_findr/outputs/checkpoints/fashiongen/clip_vitb16_strong_seed1_category.pt). Using clip_vitb16_strong_category.",
+      "clip_vitb16_strong_seed2_category is not used: it lacks its checkpoint clip_vitb16_strong_seed2_category.pt; exported scores (run scripts/export_predictions.py /Users/michaelslyanggmail.com/Thrift_findr/Thrift_findr/outputs/checkpoints/fashiongen/clip_vitb16_strong_seed2_category.pt). Using clip_vitb16_strong_category."
+     ]
+    },
+    "inputs": {
+     "garment_photos": [
+      "junya-003_front_upright.jpg",
+      "junya-003_back_upright.jpg"
+     ],
+     "label_photos": [],
+     "category": "TOPS"
+    }
+   },
+   "upright/plus_brand_label": {
+    "brand": [
+     {
+      "name": "Yohji Yamamoto",
+      "prob": 0.5589562058448792
+     },
+     {
+      "name": "Undercover",
+      "prob": 0.22226543724536896
+     },
+     {
+      "name": "Helmut Lang",
+      "prob": 0.08047769218683243
+     },
+     {
+      "name": "Issey Miyake",
+      "prob": 0.047201912850141525
+     },
+     {
+      "name": "Prada",
+      "prob": 0.03558541089296341
+     },
+     {
+      "name": "Raf Simons",
+      "prob": 0.03461984544992447
+     },
+     {
+      "name": "Maison Margiela",
+      "prob": 0.010890363715589046
+     },
+     {
+      "name": "Junya Watanabe",
+      "prob": 0.008574958890676498
+     },
+     {
+      "name": "Comme des Garcons",
+      "prob": 0.0014281950425356627
+     }
+    ],
+    "season": [
+     {
+      "name": "SS2018",
+      "prob": 0.4448384642601013
+     },
+     {
+      "name": "FW2017",
+      "prob": 0.23271651566028595
+     },
+     {
+      "name": "SS2017",
+      "prob": 0.16579312086105347
+     },
+     {
+      "name": "FW2015",
+      "prob": 0.07627683877944946
+     },
+     {
+      "name": "FW2016",
+      "prob": 0.02381252311170101
+     },
+     {
+      "name": "FW2014",
+      "prob": 0.022275462746620178
+     },
+     {
+      "name": "SS2016",
+      "prob": 0.01724182814359665
+     },
+     {
+      "name": "SS2014",
+      "prob": 0.013539468869566917
+     },
+     {
+      "name": "SS2015",
+      "prob": 0.0035058464854955673
+     }
+    ],
+    "year": [
+     {
+      "name": "2018",
+      "prob": 0.4448384642601013
+     },
+     {
+      "name": "2017",
+      "prob": 0.3985096365213394
+     },
+     {
+      "name": "2015",
+      "prob": 0.07978268526494503
+     },
+     {
+      "name": "2016",
+      "prob": 0.04105435125529766
+     },
+     {
+      "name": "2014",
+      "prob": 0.035814931616187096
+     }
+    ],
+    "price": {
+     "head": 344.66883872684576,
+     "knn": 449.48281523178736,
+     "estimate": 404.1928844230862,
+     "low": 404.1928844230862,
+     "high": 542.0744054299823
+    },
+    "comparables": [
+     {
+      "image_id": "2575098_1",
+      "path": "/Users/michaelslyanggmail.com/Thrift_findr/Thrift_findr/data/processed/fashiongen/images/2575098_1.jpg",
+      "brand": "Yohji Yamamoto",
+      "season": "SS2018",
+      "category": "TOPS",
+      "price": 520.0,
+      "name": "Black 'Midnight Daily Lessons' T-Shirt",
+      "similarity": 0.48281872272491455
+     },
+     {
+      "image_id": "2574528_5",
+      "path": "/Users/michaelslyanggmail.com/Thrift_findr/Thrift_findr/data/processed/fashiongen/images/2574528_5.jpg",
+      "brand": "Yohji Yamamoto",
+      "season": "SS2018",
+      "category": "TOPS",
+      "price": 1540.0,
+      "name": "Green Oversized Woman T-Shirt",
+      "similarity": 0.441584974527359
+     },
+     {
+      "image_id": "2254697_3",
+      "path": "/Users/michaelslyanggmail.com/Thrift_findr/Thrift_findr/data/processed/fashiongen/images/2254697_3.jpg",
+      "brand": "Yohji Yamamoto",
+      "season": "FW2017",
+      "category": "TOPS",
+      "price": 300.0,
+      "name": "Black Staff T-Shirt",
+      "similarity": 0.4324225187301636
+     },
+     {
+      "image_id": "2689488_1",
+      "path": "/Users/michaelslyanggmail.com/Thrift_findr/Thrift_findr/data/processed/fashiongen/images/2689488_1.jpg",
+      "brand": "Raf Simons",
+      "season": "SS2018",
+      "category": "TOPS",
+      "price": 375.0,
+      "name": "White New Order Power, Corruption & Lies 'Movement' Regular T-Shirt",
+      "similarity": 0.43208572268486023
+     },
+     {
+      "image_id": "2574118_3",
+      "path": "/Users/michaelslyanggmail.com/Thrift_findr/Thrift_findr/data/processed/fashiongen/images/2574118_3.jpg",
+      "brand": "Yohji Yamamoto",
+      "season": "SS2018",
+      "category": "TOPS",
+      "price": 410.0,
+      "name": "Black & White Long Sleeve Striped Staff T-Shirt",
+      "similarity": 0.42518869042396545
+     }
+    ],
+    "ocr": {
+     "text": [
+      "oIzee",
+      "Made IN #OHDUPAS",
+      "eye",
+      "JUNYA WATANABE",
+      "MAN",
+      "8",
+      "1"
+     ],
+     "brand": "Junya Watanabe",
+     "brand_score": 1.0,
+     "brand_candidates": {
+      "Junya Watanabe": 1.0,
+      "Maison Margiela": 0.4545,
+      "Helmut Lang": 0.4,
+      "Raf Simons": 0.4,
+      "Yohji Yamamoto": 0.3846,
+      "Comme des Garcons": 0.381,
+      "Issey Miyake": 0.375,
+      "Undercover": 0.3158,
+      "Prada": 0.0
+     },
+     "date": null,
+     "era": null,
+     "evidence": "brand: Junya Watanabe (score 1.00) from 'JUNYA WATANABE'"
+    },
+    "final": {
+     "brand": "Junya Watanabe",
+     "brand_source": "ocr",
+     "brand_note": "OCR read Junya Watanabe (1.00 >= 0.80), overriding the image model's Yohji Yamamoto (p = 0.56)",
+     "season": "SS2018",
+     "season_source": "image",
+     "year": 2018,
+     "year_source": "image",
+     "era": null,
+     "date_note": null,
+     "price": 404.1928844230862
+    },
+    "warnings": [
+     "Garment photo 1 is darker than the catalog photos the model learned from (brightness 75/255; they are 181-245, and this model is flagged below 87): use daylight or a brighter room.",
+     "Garment photo 2 is darker than the catalog photos the model learned from (brightness 68/255; they are 181-245, and this model is flagged below 87): use daylight or a brighter room."
+    ],
+    "quality": {
+     "blur": 890.4116541657615,
+     "brightness": 71.54651871565935,
+     "min_side": 864,
+     "photos": [
+      {
+       "kind": "garment",
+       "index": 1,
+       "blur": 1003.0803635064259,
+       "brightness": 75.16360748626374,
+       "width": 864,
+       "height": 1536,
+       "crop": [
+        0,
+        336,
+        864,
+        1200
+       ],
+       "kept": 0.5625,
+       "flags": [
+        "dark"
+       ]
+      },
+      {
+       "kind": "garment",
+       "index": 2,
+       "blur": 890.4116541657615,
+       "brightness": 67.92942994505495,
+       "width": 864,
+       "height": 1536,
+       "crop": [
+        0,
+        336,
+        864,
+        1200
+       ],
+       "kept": 0.5625,
+       "flags": [
+        "dark"
+       ]
+      },
+      {
+       "kind": "label",
+       "index": 1,
+       "blur": 814.0150048194779,
+       "brightness": 63.785731456043955,
+       "width": 864,
+       "height": 1536,
+       "flags": []
+      }
+     ],
+     "unreadable": []
+    },
+    "model": {
+     "checkpoint": "/Users/michaelslyanggmail.com/Thrift_findr/Thrift_findr/outputs/checkpoints/fashiongen/clip_vitb16_strong_category.pt",
+     "run": "clip_vitb16_strong_category",
+     "selection": {
+      "how": "default",
+      "run": "clip_vitb16_strong_category",
+      "val_scores": {
+       "clip_vitb16_strong_category": 0.6278842573989813
+      },
+      "skipped": {
+       "heads_clip_vitb16": [
+        "its checkpoint heads_clip_vitb16.pt",
+        "exported scores (run scripts/export_predictions.py /Users/michaelslyanggmail.com/Thrift_findr/Thrift_findr/outputs/checkpoints/fashiongen/heads_clip_vitb16.pt)"
+       ],
+       "clip_vitb16_strong_seed1_category": [
+        "its checkpoint clip_vitb16_strong_seed1_category.pt",
+        "exported scores (run scripts/export_predictions.py /Users/michaelslyanggmail.com/Thrift_findr/Thrift_findr/outputs/checkpoints/fashiongen/clip_vitb16_strong_seed1_category.pt)"
+       ],
+       "clip_vitb16_strong_seed2_category": [
+        "its checkpoint clip_vitb16_strong_seed2_category.pt",
+        "exported scores (run scripts/export_predictions.py /Users/michaelslyanggmail.com/Thrift_findr/Thrift_findr/outputs/checkpoints/fashiongen/clip_vitb16_strong_seed2_category.pt)"
+       ]
+      },
+      "notes": [
+       "clip_vitb16_strong_seed1_category is not used: it lacks its checkpoint clip_vitb16_strong_seed1_category.pt; exported scores (run scripts/export_predictions.py /Users/michaelslyanggmail.com/Thrift_findr/Thrift_findr/outputs/checkpoints/fashiongen/clip_vitb16_strong_seed1_category.pt). Using clip_vitb16_strong_category.",
+       "clip_vitb16_strong_seed2_category is not used: it lacks its checkpoint clip_vitb16_strong_seed2_category.pt; exported scores (run scripts/export_predictions.py /Users/michaelslyanggmail.com/Thrift_findr/Thrift_findr/outputs/checkpoints/fashiongen/clip_vitb16_strong_seed2_category.pt). Using clip_vitb16_strong_category."
+      ]
+     },
+     "backbone": "clip_vitb16",
+     "frozen_backbone": false,
+     "aug": "strong",
+     "inputs": [
+      "category"
+     ],
+     "temperature": {
+      "brand": 0.7542262428983384,
+      "season": 0.7134638907838589
+     },
+     "temperature_source": "final_summary.json",
+     "retrieval": {
+      "embedding": "feat",
+      "k": 10,
+      "weight": 0.4,
+      "interval_k": 5,
+      "scale": 2.0096151061375407,
+      "coverage": 0.5,
+      "test_coverage": 0.5358197932053176,
+      "source": "price_retrieval.json"
+     },
+     "dark_threshold": 87.0,
+     "notes": [
+      "clip_vitb16_strong_seed1_category is not used: it lacks its checkpoint clip_vitb16_strong_seed1_category.pt; exported scores (run scripts/export_predictions.py /Users/michaelslyanggmail.com/Thrift_findr/Thrift_findr/outputs/checkpoints/fashiongen/clip_vitb16_strong_seed1_category.pt). Using clip_vitb16_strong_category.",
+      "clip_vitb16_strong_seed2_category is not used: it lacks its checkpoint clip_vitb16_strong_seed2_category.pt; exported scores (run scripts/export_predictions.py /Users/michaelslyanggmail.com/Thrift_findr/Thrift_findr/outputs/checkpoints/fashiongen/clip_vitb16_strong_seed2_category.pt). Using clip_vitb16_strong_category."
+     ]
+    },
+    "inputs": {
+     "garment_photos": [
+      "junya-003_front_upright.jpg",
+      "junya-003_back_upright.jpg"
+     ],
+     "label_photos": [
+      "junya-003_label.jpg"
+     ],
+     "category": "TOPS"
+    }
+   }
+  }
+ },
+ "label_only": {
+  "margiela-004": {
+   "label_photos": [
+    "margiela-004_care.jpg"
+   ],
+   "ocr": {
+    "text": [
+     "VanufactlRedand EFL",
+     "8 VARG EusA$ n]",
+     "Utalan Baaych",
+     "a Savoxa",
+     "~vMo () ` Ma",
+     "Pxv",
+     "9ipr7072 4J140 7 0",
+     "04: Ssogcajdr S787",
+     "v0 1v",
+     "nonv FCko;' MponyAT eytsonKA",
+     "Vade Maly",
+     "Faba CuEx Maue",
+     "907r",
+     "Caenako @ Tan",
+     "PRoduzdo NAitAvA",
+     "0c - 07 d",
+     "028m",
+     "0 ! 2 3 4 5 6 7 8 9",
+     "10 11 12 13 14 15 10",
+     "17 18 19 20 21 22 23",
+     "Maison Margiela Paa&",
+     "7 EFL",
+     "6 1 J",
+     "J",
+     "1",
+     "1 2 :",
+     "7 3 :",
+     "1 1",
+     "v 1",
+     "1 7",
+     "3 1",
+     "1 6",
+     "2",
+     "j 1",
+     "7",
+     ": 1",
+     "1 Maison Margiela"
+    ],
+    "brand": "Maison Margiela",
+    "brand_score": 1.0,
+    "brand_candidates": {
+     "Maison Margiela": 1.0,
+     "Helmut Lang": 0.6,
+     "Raf Simons": 0.5333,
+     "Junya Watanabe": 0.5,
+     "Comme des Garcons": 0.4667,
+     "Issey Miyake": 0.4211,
+     "Undercover": 0.4,
+     "Yohji Yamamoto": 0.4,
+     "Prada": 0.0
+    },
+    "date": {
+     "brand_hint": "Maison Margiela",
+     "season": null,
+     "year": null,
+     "year_range": [
+      2015,
+      2027
+     ],
+     "candidates": [],
+     "era_class": "2015-",
+     "evidence": [
+      "numbered 0-23 label",
+      "MAISON MARGIELA"
+     ],
+     "confidence": 0.3,
+     "line": null,
+     "note": "numbered 0-23 line label (from 1997); 'Maison Margiela' without 'Martin' (from 2015; the switch season is unresolved)"
+    },
+    "era": "2015-",
+    "evidence": "brand: Maison Margiela (score 1.00) from 'Maison Margiela Paa&'; date: numbered 0-23 label + MAISON MARGIELA -> 2015-2027, era 2015- (Maison Margiela; numbered 0-23 line label (from 1997); 'Maison Margiela' without 'Martin' (from 2015; the switch season is unresolved))"
+   }
+  }
+ }
+}

@@ -1,0 +1,10 @@
+item_id,file,photo_type,category,brand,season,year,price_paid,resale_price,source,notes
+cdg-001,cdg-001_front.jpg,garment,TOPS,Comme des Garcons,,2025,,,own photos IMG_0228-0230,"CDG line; care tag SZ-T028 AD2025 -> 2025 (FW2025 or SS2026)"
+cdg-001,cdg-001_label.jpg,label,,,,,,,,
+cdg-001,cdg-001_care.jpg,care_tag,,,,,,,,
+cdgshirt-002,cdgshirt-002_front_upright.jpg,garment,TOPS,Comme des Garcons,,,,,own photos IMG_0232-0234,"CDG SHIRT x NAST; care tag FZ-T002 (F = SHIRT line, no year printed); year unknown"
+cdgshirt-002,cdgshirt-002_label.jpg,label,,,,,,,,
+cdgshirt-002,cdgshirt-002_care.jpg,care_tag,,,,,,,,
+junya-003,junya-003_front_upright.jpg,garment,TOPS,Junya Watanabe,,,,,own photos IMG_0236-0238,"eYe Junya Watanabe MAN x Stussy; no care tag; back print says TOKYO 2020 (print, not a label: year left blank)"
+junya-003,junya-003_back_upright.jpg,garment,,,,,,,,
+junya-003,junya-003_label.jpg,label,,,,,,,,

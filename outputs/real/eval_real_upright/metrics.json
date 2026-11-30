@@ -1,0 +1,115 @@
+{
+  "model": {
+    "checkpoint": "/Users/michaelslyanggmail.com/Thrift_findr/Thrift_findr/outputs/checkpoints/fashiongen/clip_vitb16_strong_category.pt",
+    "run": "clip_vitb16_strong_category",
+    "selection": {
+      "how": "default",
+      "run": "clip_vitb16_strong_category",
+      "val_scores": {
+        "clip_vitb16_strong_category": 0.6278842573989813
+      },
+      "skipped": {
+        "heads_clip_vitb16": [
+          "its checkpoint heads_clip_vitb16.pt",
+          "exported scores (run scripts/export_predictions.py /Users/michaelslyanggmail.com/Thrift_findr/Thrift_findr/outputs/checkpoints/fashiongen/heads_clip_vitb16.pt)"
+        ],
+        "clip_vitb16_strong_seed1_category": [
+          "its checkpoint clip_vitb16_strong_seed1_category.pt",
+          "exported scores (run scripts/export_predictions.py /Users/michaelslyanggmail.com/Thrift_findr/Thrift_findr/outputs/checkpoints/fashiongen/clip_vitb16_strong_seed1_category.pt)"
+        ],
+        "clip_vitb16_strong_seed2_category": [
+          "its checkpoint clip_vitb16_strong_seed2_category.pt",
+          "exported scores (run scripts/export_predictions.py /Users/michaelslyanggmail.com/Thrift_findr/Thrift_findr/outputs/checkpoints/fashiongen/clip_vitb16_strong_seed2_category.pt)"
+        ]
+      },
+      "notes": [
+        "clip_vitb16_strong_seed1_category is not used: it lacks its checkpoint clip_vitb16_strong_seed1_category.pt; exported scores (run scripts/export_predictions.py /Users/michaelslyanggmail.com/Thrift_findr/Thrift_findr/outputs/checkpoints/fashiongen/clip_vitb16_strong_seed1_category.pt). Using clip_vitb16_strong_category.",
+        "clip_vitb16_strong_seed2_category is not used: it lacks its checkpoint clip_vitb16_strong_seed2_category.pt; exported scores (run scripts/export_predictions.py /Users/michaelslyanggmail.com/Thrift_findr/Thrift_findr/outputs/checkpoints/fashiongen/clip_vitb16_strong_seed2_category.pt). Using clip_vitb16_strong_category."
+      ]
+    },
+    "backbone": "clip_vitb16",
+    "frozen_backbone": false,
+    "aug": "strong",
+    "inputs": [
+      "category"
+    ],
+    "temperature": {
+      "brand": 0.7542262428983384,
+      "season": 0.7134638907838589
+    },
+    "temperature_source": "final_summary.json",
+    "retrieval": {
+      "embedding": "feat",
+      "k": 10,
+      "weight": 0.4,
+      "interval_k": 5,
+      "scale": 2.0096151061375407,
+      "coverage": 0.5,
+      "test_coverage": 0.5358197932053176,
+      "source": "price_retrieval.json"
+    },
+    "dark_threshold": 87.0,
+    "notes": [
+      "clip_vitb16_strong_seed1_category is not used: it lacks its checkpoint clip_vitb16_strong_seed1_category.pt; exported scores (run scripts/export_predictions.py /Users/michaelslyanggmail.com/Thrift_findr/Thrift_findr/outputs/checkpoints/fashiongen/clip_vitb16_strong_seed1_category.pt). Using clip_vitb16_strong_category.",
+      "clip_vitb16_strong_seed2_category is not used: it lacks its checkpoint clip_vitb16_strong_seed2_category.pt; exported scores (run scripts/export_predictions.py /Users/michaelslyanggmail.com/Thrift_findr/Thrift_findr/outputs/checkpoints/fashiongen/clip_vitb16_strong_seed2_category.pt). Using clip_vitb16_strong_category."
+    ],
+    "ocr": true
+  },
+  "n_items": 3,
+  "brand": {
+    "n": 3,
+    "n_other_brand": 0,
+    "accuracy_image": 0.0,
+    "top3_image": 0.0,
+    "accuracy_with_ocr": 1.0,
+    "ocr_used": 1.0,
+    "accuracy_image_ci95": [
+      0.0,
+      0.0
+    ],
+    "by_brand": {
+      "Comme des Garcons": {
+        "n": 2,
+        "accuracy_image": 0.0,
+        "accuracy_with_ocr": 1.0
+      },
+      "Junya Watanabe": {
+        "n": 1,
+        "accuracy_image": 0.0,
+        "accuracy_with_ocr": 1.0
+      }
+    }
+  },
+  "season": {
+    "n": 0,
+    "n_in_training_seasons": 0,
+    "accuracy_image": null,
+    "accuracy_final": null,
+    "accuracy_image_in_training_seasons": null,
+    "label_season_used": null
+  },
+  "year": {
+    "n": 1,
+    "n_in_training_years": 0,
+    "accuracy_image": 0.0,
+    "within_one_image": 0.0,
+    "accuracy_final": 0.0,
+    "within_one_final": 0.0,
+    "label_year_used": 0.0
+  },
+  "price": {
+    "n_resale": 0,
+    "mdape_vs_resale_pct": null,
+    "median_resale_to_estimate": null,
+    "mdape_vs_resale_rescaled_pct": null,
+    "resale_within_rescaled_range": null,
+    "spearman_vs_resale": null,
+    "n_paid": 0,
+    "median_paid_to_estimate": null
+  },
+  "photo_flags": {
+    "dark": 2
+  },
+  "problems": [],
+  "notes": []
+}
