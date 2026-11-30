@@ -1,0 +1,425 @@
+{
+  "finetuned_category": {
+    "runs": [
+      "clip_vitb16_strong_category",
+      "clip_vitb16_strong_seed1_category",
+      "clip_vitb16_strong_seed2_category"
+    ],
+    "brand": {
+      "single_mean": 0.6706056129985228,
+      "single_runs": [
+        0.6646971935007385,
+        0.6624815361890695,
+        0.6846381093057607
+      ],
+      "ensemble": 0.6953471196454948,
+      "ensemble_ci95": [
+        0.6653405641557522,
+        0.7239445918918463
+      ],
+      "ensemble_minus_single": 0.024741506646971945,
+      "ensemble_minus_single_ci95": [
+        0.01680831029575346,
+        0.032396158841290566
+      ],
+      "ensemble_all_photos_per_product": 0.7511520737327189,
+      "n_products": 651
+    },
+    "season": {
+      "single_mean": 0.7964057114721812,
+      "single_runs": [
+        0.7980059084194978,
+        0.7954209748892171,
+        0.7957902511078286
+      ],
+      "ensemble": 0.8131462333825702,
+      "ensemble_ci95": [
+        0.7885975438721857,
+        0.8389425784836684
+      ],
+      "ensemble_minus_single": 0.016740521910388977,
+      "ensemble_minus_single_ci95": [
+        0.009947153726780122,
+        0.02376621940955566
+      ],
+      "ensemble_all_photos_per_product": 0.8817204301075269,
+      "n_products": 651
+    },
+    "price": {
+      "single_mean_mdape": 27.23701743210709,
+      "ensemble_mdape": 26.28220427043506
+    },
+    "brand_offsets": {
+      "accuracy": {
+        "offsets": {
+          "Comme des Garcons": 0.633,
+          "Helmut Lang": 0.033,
+          "Issey Miyake": -0.367,
+          "Junya Watanabe": -0.167,
+          "Maison Margiela": 0.733,
+          "Prada": 0.333,
+          "Raf Simons": -0.367,
+          "Undercover": -0.167,
+          "Yohji Yamamoto": -0.667
+        },
+        "val_score": 0.7386489479512736,
+        "test_accuracy_before": 0.6953471196454948,
+        "test_accuracy_after": 0.7108567208271788,
+        "test_macro_f1_before": 0.6591868102960712,
+        "test_macro_f1_after": 0.6642499172291925,
+        "test_accuracy_change_ci95": [
+          -0.002206463335906194,
+          0.034044085041884005
+        ],
+        "recall_before": {
+          "Comme des Garcons": 0.7355584082156611,
+          "Helmut Lang": 0.6641975308641975,
+          "Issey Miyake": 0.673469387755102,
+          "Junya Watanabe": 0.6,
+          "Maison Margiela": 0.6421404682274248,
+          "Prada": 0.6946564885496184,
+          "Raf Simons": 0.8078817733990148,
+          "Undercover": 0.6597938144329897,
+          "Yohji Yamamoto": 0.7797619047619048
+        },
+        "recall_after": {
+          "Comme des Garcons": 0.82798459563543,
+          "Helmut Lang": 0.6049382716049383,
+          "Issey Miyake": 0.5918367346938775,
+          "Junya Watanabe": 0.5111111111111111,
+          "Maison Margiela": 0.802675585284281,
+          "Prada": 0.7251908396946565,
+          "Raf Simons": 0.7142857142857143,
+          "Undercover": 0.5257731958762887,
+          "Yohji Yamamoto": 0.5059523809523809
+        }
+      },
+      "macro_f1": {
+        "offsets": {
+          "Comme des Garcons": 0.467,
+          "Helmut Lang": 0.467,
+          "Issey Miyake": -0.533,
+          "Junya Watanabe": -0.133,
+          "Maison Margiela": 0.467,
+          "Prada": -0.233,
+          "Raf Simons": 0.167,
+          "Undercover": -0.233,
+          "Yohji Yamamoto": -0.433
+        },
+        "val_score": 0.6952099481856744,
+        "test_accuracy_before": 0.6953471196454948,
+        "test_accuracy_after": 0.7193500738552437,
+        "test_macro_f1_before": 0.6591868102960712,
+        "test_macro_f1_after": 0.6727788161307199,
+        "test_accuracy_change_ci95": [
+          0.008823417753640225,
+          0.0396943950559102
+        ],
+        "recall_before": {
+          "Comme des Garcons": 0.7355584082156611,
+          "Helmut Lang": 0.6641975308641975,
+          "Issey Miyake": 0.673469387755102,
+          "Junya Watanabe": 0.6,
+          "Maison Margiela": 0.6421404682274248,
+          "Prada": 0.6946564885496184,
+          "Raf Simons": 0.8078817733990148,
+          "Undercover": 0.6597938144329897,
+          "Yohji Yamamoto": 0.7797619047619048
+        },
+        "recall_after": {
+          "Comme des Garcons": 0.803594351732991,
+          "Helmut Lang": 0.7234567901234568,
+          "Issey Miyake": 0.5782312925170068,
+          "Junya Watanabe": 0.5333333333333333,
+          "Maison Margiela": 0.7491638795986622,
+          "Prada": 0.6793893129770993,
+          "Raf Simons": 0.8177339901477833,
+          "Undercover": 0.4948453608247423,
+          "Yohji Yamamoto": 0.5773809523809523
+        }
+      }
+    }
+  },
+  "finetuned_image": {
+    "runs": [
+      "clip_vitb16_strong_noinputs_category",
+      "clip_vitb16_strong_seed1_noinputs_category",
+      "clip_vitb16_strong_seed2_noinputs_category"
+    ],
+    "brand": {
+      "single_mean": 0.6829148202855736,
+      "single_runs": [
+        0.6724519940915805,
+        0.6787296898079763,
+        0.697562776957164
+      ],
+      "ensemble": 0.7093796159527327,
+      "ensemble_ci95": [
+        0.679235502969006,
+        0.7373113379771902
+      ],
+      "ensemble_minus_single": 0.026464795667159043,
+      "ensemble_minus_single_ci95": [
+        0.01853837985957884,
+        0.03464215930897484
+      ],
+      "ensemble_all_photos_per_product": 0.7649769585253456,
+      "n_products": 651
+    },
+    "season": {
+      "single_mean": 0.7943131462333826,
+      "single_runs": [
+        0.7983751846381093,
+        0.7906203840472673,
+        0.7939438700147711
+      ],
+      "ensemble": 0.810192023633678,
+      "ensemble_ci95": [
+        0.7860614579256523,
+        0.8357510153638433
+      ],
+      "ensemble_minus_single": 0.015878877400295425,
+      "ensemble_minus_single_ci95": [
+        0.008535944720372226,
+        0.02363496388346332
+      ],
+      "ensemble_all_photos_per_product": 0.8617511520737328,
+      "n_products": 651
+    },
+    "price": {
+      "single_mean_mdape": 30.03081734366137,
+      "ensemble_mdape": 29.15073828191287
+    },
+    "brand_offsets": {
+      "accuracy": {
+        "offsets": {
+          "Comme des Garcons": 0.844,
+          "Helmut Lang": 0.344,
+          "Issey Miyake": -0.456,
+          "Junya Watanabe": -0.556,
+          "Maison Margiela": 0.644,
+          "Prada": 0.244,
+          "Raf Simons": 0.044,
+          "Undercover": -0.356,
+          "Yohji Yamamoto": -0.756
+        },
+        "val_score": 0.7356958287190846,
+        "test_accuracy_before": 0.7093796159527327,
+        "test_accuracy_after": 0.7274741506646972,
+        "test_macro_f1_before": 0.675312253937288,
+        "test_macro_f1_after": 0.6783908884192785,
+        "test_accuracy_change_ci95": [
+          -0.0003818950906813612,
+          0.03740626290627576
+        ],
+        "recall_before": {
+          "Comme des Garcons": 0.7522464698331194,
+          "Helmut Lang": 0.6641975308641975,
+          "Issey Miyake": 0.7210884353741497,
+          "Junya Watanabe": 0.6388888888888888,
+          "Maison Margiela": 0.6555183946488294,
+          "Prada": 0.7099236641221374,
+          "Raf Simons": 0.8423645320197044,
+          "Undercover": 0.6701030927835051,
+          "Yohji Yamamoto": 0.7380952380952381
+        },
+        "recall_after": {
+          "Comme des Garcons": 0.8754813863928113,
+          "Helmut Lang": 0.6691358024691358,
+          "Issey Miyake": 0.6394557823129252,
+          "Junya Watanabe": 0.4222222222222222,
+          "Maison Margiela": 0.7658862876254181,
+          "Prada": 0.7251908396946565,
+          "Raf Simons": 0.8226600985221675,
+          "Undercover": 0.5154639175257731,
+          "Yohji Yamamoto": 0.4583333333333333
+        }
+      },
+      "macro_f1": {
+        "offsets": {
+          "Comme des Garcons": 0.856,
+          "Helmut Lang": 0.756,
+          "Issey Miyake": -0.344,
+          "Junya Watanabe": -0.444,
+          "Maison Margiela": 0.456,
+          "Prada": -0.344,
+          "Raf Simons": -0.244,
+          "Undercover": -0.044,
+          "Yohji Yamamoto": -0.644
+        },
+        "val_score": 0.6879518839668181,
+        "test_accuracy_before": 0.7093796159527327,
+        "test_accuracy_after": 0.723781388478582,
+        "test_macro_f1_before": 0.675312253937288,
+        "test_macro_f1_after": 0.675835785963347,
+        "test_accuracy_change_ci95": [
+          -0.003999796908595622,
+          0.03354561800885773
+        ],
+        "recall_before": {
+          "Comme des Garcons": 0.7522464698331194,
+          "Helmut Lang": 0.6641975308641975,
+          "Issey Miyake": 0.7210884353741497,
+          "Junya Watanabe": 0.6388888888888888,
+          "Maison Margiela": 0.6555183946488294,
+          "Prada": 0.7099236641221374,
+          "Raf Simons": 0.8423645320197044,
+          "Undercover": 0.6701030927835051,
+          "Yohji Yamamoto": 0.7380952380952381
+        },
+        "recall_after": {
+          "Comme des Garcons": 0.8754813863928113,
+          "Helmut Lang": 0.7851851851851852,
+          "Issey Miyake": 0.6258503401360545,
+          "Junya Watanabe": 0.4666666666666667,
+          "Maison Margiela": 0.6889632107023411,
+          "Prada": 0.648854961832061,
+          "Raf Simons": 0.7586206896551724,
+          "Undercover": 0.5567010309278351,
+          "Yohji Yamamoto": 0.47023809523809523
+        }
+      }
+    }
+  },
+  "frozen_category": {
+    "runs": [
+      "heads_clip_vitb16",
+      "heads_clip_vitb16_seed1",
+      "heads_clip_vitb16_seed2"
+    ],
+    "brand": {
+      "single_mean": 0.5500984736582963,
+      "single_runs": [
+        0.5476366322008862,
+        0.5542836041358936,
+        0.5483751846381093
+      ],
+      "ensemble": 0.5535450516986706,
+      "ensemble_ci95": [
+        0.5235416417324928,
+        0.585259151176628
+      ],
+      "ensemble_minus_single": 0.0034465780403742014,
+      "ensemble_minus_single_ci95": [
+        -0.00012354830738818686,
+        0.0069641107823915265
+      ],
+      "ensemble_all_photos_per_product": 0.663594470046083,
+      "n_products": 651
+    },
+    "season": {
+      "single_mean": 0.5889955686853767,
+      "single_runs": [
+        0.5915805022156573,
+        0.5901033973412112,
+        0.5853028064992615
+      ],
+      "ensemble": 0.5923190546528804,
+      "ensemble_ci95": [
+        0.5629701040777649,
+        0.6231568796924585
+      ],
+      "ensemble_minus_single": 0.003323485967503695,
+      "ensemble_minus_single_ci95": [
+        -0.0007441170783100379,
+        0.00731271841852108
+      ],
+      "ensemble_all_photos_per_product": 0.6866359447004609,
+      "n_products": 651
+    },
+    "price": {
+      "single_mean_mdape": 30.79781458607235,
+      "ensemble_mdape": 30.712057279139128
+    },
+    "brand_offsets": {
+      "accuracy": {
+        "offsets": {
+          "Comme des Garcons": 1.0,
+          "Helmut Lang": -0.2,
+          "Issey Miyake": -0.1,
+          "Junya Watanabe": -0.9,
+          "Maison Margiela": 0.9,
+          "Prada": 0.0,
+          "Raf Simons": -0.1,
+          "Undercover": -0.5,
+          "Yohji Yamamoto": -0.1
+        },
+        "val_score": 0.6345514950166113,
+        "test_accuracy_before": 0.5535450516986706,
+        "test_accuracy_after": 0.593426883308715,
+        "test_macro_f1_before": 0.5273637063150383,
+        "test_macro_f1_after": 0.5298976474380531,
+        "test_accuracy_change_ci95": [
+          0.011140483132305564,
+          0.06754831407336029
+        ],
+        "recall_before": {
+          "Comme des Garcons": 0.5725288831835686,
+          "Helmut Lang": 0.582716049382716,
+          "Issey Miyake": 0.6598639455782312,
+          "Junya Watanabe": 0.5388888888888889,
+          "Maison Margiela": 0.38294314381270905,
+          "Prada": 0.5877862595419847,
+          "Raf Simons": 0.6995073891625616,
+          "Undercover": 0.6185567010309279,
+          "Yohji Yamamoto": 0.6845238095238095
+        },
+        "recall_after": {
+          "Comme des Garcons": 0.803594351732991,
+          "Helmut Lang": 0.3358024691358025,
+          "Issey Miyake": 0.5510204081632653,
+          "Junya Watanabe": 0.21666666666666667,
+          "Maison Margiela": 0.6806020066889632,
+          "Prada": 0.5038167938931297,
+          "Raf Simons": 0.645320197044335,
+          "Undercover": 0.38144329896907214,
+          "Yohji Yamamoto": 0.5
+        }
+      },
+      "macro_f1": {
+        "offsets": {
+          "Comme des Garcons": 0.822,
+          "Helmut Lang": 0.122,
+          "Issey Miyake": -0.278,
+          "Junya Watanabe": -0.178,
+          "Maison Margiela": 0.722,
+          "Prada": -0.178,
+          "Raf Simons": -0.178,
+          "Undercover": -0.578,
+          "Yohji Yamamoto": -0.278
+        },
+        "val_score": 0.577378344132566,
+        "test_accuracy_before": 0.5535450516986706,
+        "test_accuracy_after": 0.6004431314623339,
+        "test_macro_f1_before": 0.5273637063150383,
+        "test_macro_f1_after": 0.5479032611871136,
+        "test_accuracy_change_ci95": [
+          0.024777191512328146,
+          0.0696183827222501
+        ],
+        "recall_before": {
+          "Comme des Garcons": 0.5725288831835686,
+          "Helmut Lang": 0.582716049382716,
+          "Issey Miyake": 0.6598639455782312,
+          "Junya Watanabe": 0.5388888888888889,
+          "Maison Margiela": 0.38294314381270905,
+          "Prada": 0.5877862595419847,
+          "Raf Simons": 0.6995073891625616,
+          "Undercover": 0.6185567010309279,
+          "Yohji Yamamoto": 0.6845238095238095
+        },
+        "recall_after": {
+          "Comme des Garcons": 0.7804878048780488,
+          "Helmut Lang": 0.5037037037037037,
+          "Issey Miyake": 0.5374149659863946,
+          "Junya Watanabe": 0.38333333333333336,
+          "Maison Margiela": 0.596989966555184,
+          "Prada": 0.4961832061068702,
+          "Raf Simons": 0.6403940886699507,
+          "Undercover": 0.35051546391752575,
+          "Yohji Yamamoto": 0.47619047619047616
+        }
+      }
+    }
+  }
+}

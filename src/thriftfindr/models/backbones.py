@@ -2,6 +2,7 @@
 
 Every encoder maps a normalized batch (B, 3, 224, 224) to one feature vector per image:
   clip_vitb16    CLIP ViT-B/16 (Radford et al. 2021), post-layernorm [CLS] token, 768-d
+  clip_vitl14    CLIP ViT-L/14, the same, 1024-d
   dinov2_vits14  DINOv2 ViT-S/14 (Oquab et al. 2024), [CLS] + mean patch token, 768-d
                  (the linear-evaluation feature used in the DINOv2 paper)
   resnet50       ImageNet ResNet-50 (He et al. 2016), global average pool, 2048-d
@@ -41,6 +42,9 @@ class BackboneSpec:
 
 BACKBONES = {
     "clip_vitb16": BackboneSpec("clip_vitb16", "openai/clip-vit-base-patch16", 768, 224, 224,
+                                CLIP_MEAN, CLIP_STD, "bicubic"),
+    # CLIP ViT-L/14 (304M parameters, 4.4x the compute of B/16): post-layernorm [CLS] token, 1024-d
+    "clip_vitl14": BackboneSpec("clip_vitl14", "openai/clip-vit-large-patch14", 1024, 224, 224,
                                 CLIP_MEAN, CLIP_STD, "bicubic"),
     "dinov2_vits14": BackboneSpec("dinov2_vits14", "facebook/dinov2-small", 768, 256, 224,
                                   IMAGENET_MEAN, IMAGENET_STD, "bicubic"),

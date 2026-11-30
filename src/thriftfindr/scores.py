@@ -54,7 +54,7 @@ def _collect(model, batches, stats: dict, device) -> dict[str, np.ndarray]:
             inputs = {c: v.to(device) for c, v in inputs.items()}
             f = x if is_feature else model.encoder(x)
             g = model.condition(f, inputs)
-            for t, o in model.heads_forward(g).items():
+            for t, o in model.heads_forward(g, f).items():
                 if t in model.regress:
                     s = stats[t]
                     out.setdefault(f"{t}_pred", []).append(np.exp(s["mean"] + s["std"] * o.float().cpu().numpy()))

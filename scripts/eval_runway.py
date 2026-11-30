@@ -108,11 +108,11 @@ def brand_season_probs(ckpt_path: Path, df, batch_size: int, num_workers: int, p
             probs = {t: 0 for t in out}
             for i in range(len(vocab)):
                 c = torch.full((len(f),), i, device=device, dtype=torch.long)
-                o = model.heads_forward(model.condition(f, {"category": c}))
+                o = model.heads_forward(model.condition(f, {"category": c}), f)
                 for t in out:
                     probs[t] = probs[t] + prior[i] * o[t].float().softmax(-1)
         else:
-            o = model.heads_forward(model.condition(f, {}))
+            o = model.heads_forward(model.condition(f, {}), f)
             probs = {t: o[t].float().softmax(-1) for t in out}
         for t in out:
             out[t].append(probs[t].cpu().numpy())

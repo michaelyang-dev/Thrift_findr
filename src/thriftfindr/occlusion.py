@@ -397,6 +397,34 @@ class ConditionFn:
                                self.dilate_px)[0]
 
 
+class RandomConditionFn:
+    """Per-image training augmentation for ManifestDataset(image_fn=...): with the given probabilities the photo
+    is shown under one occlusion condition (e.g. {"garment_only": 0.3, "no_head": 0.2}), else as it is. Draws
+    from Python's random module, which data.transforms.seed_worker seeds per DataLoader worker."""
+
+    def __init__(self, probs: dict[str, float], parsing: Path, categories: dict[str, str], dilate_px: int = DILATE_PX):
+        self.probs = {c: float(p) for c, p in probs.items() if p}
+        for c in self.probs:
+            if c not in CONDITIONS or c == "clean":
+                raise ValueError(f"unknown condition {c!r}; choose from {CONDITIONS[1:]}")
+        if not 0 <= sum(self.probs.values()) <= 1:
+            raise ValueError(f"probabilities {self.probs} must sum to at most 1")
+        if not Path(parsing).exists():
+            raise FileNotFoundError(f"{parsing}: run scripts/parse_garments.py for this split first")
+        self.store, self.dilate_px, self.categories = ParsingStore(parsing), dilate_px, dict(categories)
+
+    def __call__(self, image_id: str, image: Image.Image) -> Image.Image:
+        import random
+
+        u, acc = random.random(), 0.0
+        for condition, p in self.probs.items():
+            acc += p
+            if u < acc:
+                return apply_condition(image, self.store[image_id], condition, self.categories[image_id],
+                                       self.dilate_px)[0]
+        return image
+
+
 class ConditionDataset:
     """Photos under one condition, as the model sees them: yields (eval-transformed image, {column: class index}),
     like data.dataset.ManifestDataset (DataLoader only needs __len__ and __getitem__)."""

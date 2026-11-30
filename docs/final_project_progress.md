@@ -89,3 +89,53 @@ Final claim check done on 2026-11-05 (with 3 + 2 fine-tuned seeds; wording now f
 
 - Real thrift-store photos (guide: `docs/real_photos.md`; template: `configs/real_photos_template.csv`).
 - Course requirements for the report / presentation / webpage.
+
+## Improvement experiments (started 2026-11-05, after the final report)
+
+The user approved trying the improvement ideas 2, 4, 5, 6, 7 and, if possible, 1 (time is not a constraint):
+
+| # | Idea | How | State |
+|---|---|---|---|
+| 7 | Seed ensemble | `scripts/ensemble_eval.py` (CPU, exported scores) | done: fine-tuned + category house 67.1 -> 69.5 (+2.5 [+1.7, +3.2]), season 79.6 -> 81.3, MdAPE 27.2 -> 26.3; with all photos of a product 75.1 / 88.2 |
+| 6a | Post-hoc house offsets | same script: per-house logit offsets fitted on val | done: ensemble house 69.5 -> 71.1 (accuracy objective) / 71.9 (macro-F1 objective) |
+| 6b | Balanced sampling by house | `--sampler brand` | to run |
+| 5 | Category only for the price head | `--film-tasks price` | to run |
+| 2 | Less reliance on the photo shoot | `--shoot-aug 0.3 --head-aug 0.2` (train-time garment-only / no-head photos), then occlusion + runway evals | to run |
+| 4 | Bigger backbone | `clip_vitl14` (CLIP ViT-L/14); memory/speed benchmark first, then frozen-feature probe as a gate | benchmark done (gradient checkpointing, fp32, chunks of 8: 3.2 s per chunk, 5.5 GB, ~1.5 h/epoch, ~12 h/run; bf16 slower); gate jobs in the job file, not run |
+| 1 | Longer training | `--epochs 16` | to run |
+
+New code (uncommitted; the user commits): FinetuneConfig fields `film_tasks`, `shoot_aug`, `head_aug`, `sampler`, `grad_ckpt`;
+`occlusion.RandomConditionFn`; backbone `clip_vitl14`; `tests/test_improvements.py`. Each variant is first run with seed 0 and
+compared with the seed-0 baseline (paired over test photos); promising ones get seeds 1-2. Jobs will run from
+`configs/improvement_experiments.yaml` with `scripts/run_queue.py --jobs configs/improvement_experiments.yaml` (detached, resumable).
+
+### Checkpoint 2026-11-05: paused by the user until next week
+
+Nothing is running: no GPU jobs, and the code-review workflow was stopped before any reviewer reported, so the new
+code is **not reviewed yet**. Nothing below is committed (the user commits): modified `src/thriftfindr/finetune.py`,
+`occlusion.py`, `scores.py`, `models/backbones.py`, `scripts/eval_runway.py`, this file; new `scripts/ensemble_eval.py`,
+`scripts/compare_variants.py`, `configs/improvement_experiments.yaml`, `tests/test_improvements.py`,
+`outputs/results/fashiongen/ensemble.json`. Last full test run: 554 passed, 1 xfailed (before compare_variants.py).
+
+- `scripts/compare_variants.py` (new, compiles, never run, no test yet): each variant run against the baseline with the
+  same seed (configuration from `finetune_<run>.json` with the experiment settings reset), paired differences over
+  product groups for house / season accuracy and price MdAPE, house macro-F1, per-house recall; pooled over seeds when a
+  variant has several. Writes `outputs/results/fashiongen/variants.json`.
+- `configs/improvement_experiments.yaml` (new, `--dry-run` lists all 10 jobs as pending): ViT-L/14 features + linear probe
+  (gate), then seed-0 runs of `--film-tasks price`, `--sampler brand`, `--shoot-aug 0.3 --head-aug 0.2` (+ its occlusion
+  comparison and runway transfer to `fashiongen_transfer_shootaug.json`, leaving the report's runway table alone),
+  `--epochs 16` (validation accuracy was still rising at epoch 8 of 8), then `compare_variants.py`. The ViT-L/14
+  fine-tune job is commented out until the gate passes. About 1 h (gate) + 3 x 3 h + 6 h of GPU time.
+
+Next, in order:
+1. Redo the code review of the uncommitted changes (the stopped review's brief is in this session's workflow scripts,
+   `review-improvement-code`). Also check: `--sampler` and `--film-tasks` have no CLI choices, so a typo only fails (or
+   silently does nothing) at training time; `RandomConditionFn` randomness differs across persistent workers and epochs;
+   every checkpoint consumer (demo `inference.py`, `explain.py`, `robustness.py`, `occlusion.predict_condition`) routes
+   heads with `heads_forward(g, f)` and none assumes 768-d features.
+2. Add a small test for `compare_variants.py`; rerun the full suite.
+3. `pgrep -fl run_queue` (nothing else on the GPU), then launch detached:
+   `nohup caffeinate -i -s .venv/bin/python scripts/run_queue.py --jobs configs/improvement_experiments.yaml >> outputs/logs/queue/runner.log 2>&1 < /dev/null &`
+4. Gate: if the ViT-L/14 probe clearly beats ViT-B/16's (58.2% house, 66.0% season), uncomment `ft_vitl14_s0`.
+5. Variants that beat their baseline get seeds 1-2 (seed-paired comparison), then possibly one combined recipe and a
+   report/slides update (ensemble + offsets results are ready for that already).

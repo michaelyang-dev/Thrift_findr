@@ -1,0 +1,61 @@
+# Improvement experiments after the final report (docs/final_project_progress.md, "Improvement experiments"),
+# run in order by: python scripts/run_queue.py --jobs configs/improvement_experiments.yaml
+# NOT LAUNCHED YET: first redo the code review of the new training options (interrupted on 2026-11-05).
+# Each variant is the baseline recipe (scripts/finetune.py flags as in configs/final_experiments.yaml) with one
+# change, seed 0, compared with the seed-0 baseline run by scripts/compare_variants.py. About 3 h per 8-epoch run.
+
+jobs:
+# Gate for the bigger backbone (idea 4): frozen CLIP ViT-L/14 features and the same linear probe as for ViT-B/16
+# (58.2% house, 66.0% season). Fine-tune ViT-L/14 (~12 h) only if its probe is clearly better.
+- name: features_vitl14
+  cmd: [scripts/extract_features.py, --dataset, fashiongen, --backbones, clip_vitl14, --batch-size, '32']
+  outputs: [outputs/features/fashiongen/clip_vitl14.npz]
+- name: baselines_vitl14
+  requires: [features_vitl14]
+  cmd: [scripts/run_baselines.py, --dataset, fashiongen, --backbones, clip_vitl14]
+  outputs: [outputs/results/fashiongen/predictions/clip_vitl14_linear_probe.csv]
+# Idea 5: the category conditions the price head only; house and season heads see the image feature.
+- name: ft_filmprice_s0
+  cmd: [scripts/finetune.py, --dataset, fashiongen, --backbone, clip_vitb16, --tag, category, --film-tasks, price,
+    --grad-accum, '2', --num-workers, '3']
+  outputs: [outputs/results/fashiongen/finetune_clip_vitb16_strong_filmprice_category.json]
+# Idea 6b: house-balanced sampling (the brand loss's class weights are dropped).
+- name: ft_sampbrand_s0
+  cmd: [scripts/finetune.py, --dataset, fashiongen, --backbone, clip_vitb16, --tag, category, --sampler, brand,
+    --grad-accum, '2', --num-workers, '3']
+  outputs: [outputs/results/fashiongen/finetune_clip_vitb16_strong_sampbrand_category.json]
+# Idea 2: less reliance on the photo shoot: 30% garment-only training photos, else 20% with the head painted out.
+- name: ft_shootaug_s0
+  cmd: [scripts/finetune.py, --dataset, fashiongen, --backbone, clip_vitb16, --tag, category, --shoot-aug, '0.3',
+    --head-aug, '0.2', --grad-accum, '2', --num-workers, '3']
+  outputs: [outputs/results/fashiongen/finetune_clip_vitb16_strong_shootaug0.3_headaug0.2_category.json]
+- name: occlusion_shootaug
+  requires: [ft_shootaug_s0]
+  cmd: [scripts/eval_occlusion_run.py, outputs/checkpoints/fashiongen/clip_vitb16_strong_shootaug0.3_headaug0.2_category.pt,
+    --num-workers, '3']
+  outputs: [outputs/results/fashiongen/occlusion_clip_vitb16_strong_shootaug0.3_headaug0.2_category.done]
+- name: compare_occlusion_shootaug
+  requires: [occlusion_shootaug]
+  cmd: [scripts/compare_occlusion_runs.py, clip_vitb16_strong_shootaug0.3_headaug0.2_category, clip_vitb16_strong_category]
+  outputs: [outputs/results/fashiongen/occlusion_compare_clip_vitb16_strong_shootaug0.3_headaug0.2_category__clip_vitb16_strong_category.json]
+- name: runway_shootaug
+  requires: [ft_shootaug_s0]
+  cmd: [scripts/eval_runway.py, --checkpoints, outputs/checkpoints/fashiongen/clip_vitb16_strong_shootaug0.3_headaug0.2_category.pt,
+    outputs/checkpoints/fashiongen/clip_vitb16_strong_category.pt, --out,
+    outputs/results/europeana_runway/fashiongen_transfer_shootaug.json, --num-workers, '3']
+  outputs: [outputs/results/europeana_runway/fashiongen_transfer_shootaug.json]
+# Idea 1: train twice as long (validation accuracy was still rising at epoch 8 of 8). About 6 h.
+- name: ft_epochs16_s0
+  cmd: [scripts/finetune.py, --dataset, fashiongen, --backbone, clip_vitb16, --tag, category, --epochs, '16',
+    --grad-accum, '2', --num-workers, '3']
+  outputs: [outputs/results/fashiongen/finetune_clip_vitb16_strong_epochs16_category.json]
+- name: compare_variants_s0
+  requires: [ft_filmprice_s0, ft_sampbrand_s0, ft_shootaug_s0, ft_epochs16_s0]
+  cmd: [scripts/compare_variants.py]
+  outputs: [outputs/results/fashiongen/variants.json]
+# Idea 4, only if the gate passes: uncomment. Gradient checkpointing, chunks of 8 (benchmark: 3.2 s per chunk,
+# 5.5 GB on MPS), about 1.5 h per epoch.
+# - name: ft_vitl14_s0
+#   cmd: [scripts/finetune.py, --dataset, fashiongen, --backbone, clip_vitl14, --tag, category, --grad-ckpt,
+#     --grad-accum, '8', --num-workers, '3']
+#   outputs: [outputs/results/fashiongen/finetune_clip_vitl14_strong_category.json]

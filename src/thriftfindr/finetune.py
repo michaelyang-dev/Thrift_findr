@@ -49,6 +49,17 @@ class FinetuneConfig:
     # garment_only: everything but the item's garment replaced by the studio background (needs the label maps
     # of every split from scripts/parse_garments.py). Empty: the photos as they are.
     input_condition: str = ""
+    # Which heads see the category-conditioned feature g (comma-separated tasks, e.g. "price"); the other heads
+    # get the encoder feature f. Empty: every head (the original model).
+    film_tasks: str = ""
+    # Training-only occlusion augmentation (needs the train label maps): each training photo is replaced by its
+    # garment-only version with probability shoot_aug, else its head is painted out with probability head_aug,
+    # so the model cannot rely on the photo shoot alone. Validation and test photos are unchanged.
+    shoot_aug: float = 0.0
+    head_aug: float = 0.0
+    # "brand": draw training photos with probability inversely proportional to their house's count (balanced
+    # batches) and drop the brand loss's class weights, which would otherwise correct twice. "": shuffle.
+    sampler: str = ""
     num_workers: int = 6
     seed: int = 0
     tag: str = ""
@@ -58,6 +69,7 @@ class FinetuneConfig:
     # the class-weighted loss being normalized per chunk instead of per batch (a few % per sample).
     grad_accum: int = 1
     resume: bool = True  # continue from the run's last finished epoch if a resume file exists
+    grad_ckpt: bool = False  # gradient checkpointing in the encoder: less memory, slower (large backbones)
 
     @property
     def run_name(self) -> str:
@@ -74,6 +86,14 @@ class FinetuneConfig:
             parts.append("noinputs")
         if self.input_condition:
             parts.append(self.input_condition.replace("_", ""))
+        if self.film_tasks:
+            parts.append("film" + self.film_tasks.replace(",", ""))
+        if self.shoot_aug:
+            parts.append(f"shootaug{self.shoot_aug:g}")
+        if self.head_aug:
+            parts.append(f"headaug{self.head_aug:g}")
+        if self.sampler:
+            parts.append(f"samp{self.sampler}")
         if self.tag:
             parts.append(self.tag)
         return "_".join(parts)
@@ -85,8 +105,9 @@ class MultiTaskModel(nn.Module):
     reweight which visual features the heads use; gamma and beta start at zero, i.e. image only."""
 
     def __init__(self, backbone: str, n_classes: dict[str, int], regress=(), inputs: dict[str, int] | None = None,
-                 dropout: float = 0.1, encoder: nn.Module | None = None):
+                 dropout: float = 0.1, encoder: nn.Module | None = None, film_tasks=()):
         super().__init__()
+        self.film_tasks = tuple(film_tasks)  # heads that see g; empty: all
         self.encoder = encoder if encoder is not None else load_encoder(backbone)  # nn.Identity() on cached features
         self.regress = tuple(regress)
         self.inputs = tuple(inputs or {})
@@ -105,15 +126,23 @@ class MultiTaskModel(nn.Module):
             f = f * (1 + gamma) + beta
         return f
 
-    def heads_forward(self, g: torch.Tensor) -> dict[str, torch.Tensor]:
-        return {t: head(g).squeeze(-1) if t in self.regress else head(g) for t, head in self.heads.items()}
+    def heads_forward(self, g: torch.Tensor, f: torch.Tensor | None = None) -> dict[str, torch.Tensor]:
+        """Head outputs from the conditioned feature g; heads outside film_tasks use the encoder feature f
+        (which must then be given)."""
+        out = {}
+        for t, head in self.heads.items():
+            x = g if not self.film_tasks or t in self.film_tasks else f
+            if x is None:
+                raise ValueError(f"head {t} uses the encoder feature: pass f to heads_forward")
+            out[t] = head(x).squeeze(-1) if t in self.regress else head(x)
+        return out
 
     def forward(self, x: torch.Tensor, inputs: dict[str, torch.Tensor] | None = None,
                 return_features: bool = False):
         """Task outputs; with return_features also the encoder feature f and the conditioned feature g."""
         f = self.encoder(x)
         g = self.condition(f, inputs)
-        out = self.heads_forward(g)
+        out = self.heads_forward(g, f)
         return (out, f, g) if return_features else out
 
 
@@ -128,11 +157,15 @@ def load_checkpoint(path, device=None, encoder: nn.Module | None = None) -> tupl
         raise ValueError("a fine-tuned checkpoint carries its own encoder weights; don't pass `encoder`")
     model = MultiTaskModel(ckpt["config"]["backbone"], {t: len(c) for t, c in ckpt["classes"].items()},
                            ckpt.get("regress", {}), {c: len(v) for c, v in ckpt.get("inputs", {}).items()},
-                           encoder=encoder)
+                           encoder=encoder, film_tasks=_film_tasks(ckpt["config"]))
     missing, unexpected = model.load_state_dict(ckpt["state_dict"], strict=not frozen)
     if unexpected or any(not k.startswith("encoder.") for k in missing):
         raise RuntimeError(f"checkpoint does not match the model: missing {missing}, unexpected {unexpected}")
     return model.to(device or default_device()).eval(), ckpt
+
+
+def _film_tasks(config: dict) -> tuple[str, ...]:
+    return tuple(t for t in (config.get("film_tasks") or "").split(",") if t)
 
 
 def balanced_weights(y: np.ndarray, n_classes: int) -> torch.Tensor:
@@ -203,7 +236,7 @@ def _set_backbone_trainable(model: MultiTaskModel, trainable: bool) -> None:
 
 
 # Settings that may differ between an interrupted run and its resumption.
-_RUNTIME_FIELDS = ("num_workers", "resume")
+_RUNTIME_FIELDS = ("num_workers", "resume", "grad_ckpt")
 
 
 def resume_paths(cfg: FinetuneConfig):
@@ -258,11 +291,28 @@ def train(cfg: FinetuneConfig) -> dict:
         categories = dict(zip(df.image_id, df.category))
         image_fn = {s: occlusion.ConditionFn(cfg.input_condition, occlusion.parsing_path(cfg.dataset, s), categories)
                     for s in manifest.SPLITS}
+    if cfg.shoot_aug or cfg.head_aug:
+        if cfg.input_condition:
+            raise ValueError("occlusion augmentation and input_condition are exclusive")
+        from thriftfindr import occlusion
+
+        categories = dict(zip(df.image_id, df.category))
+        image_fn["train"] = occlusion.RandomConditionFn({"garment_only": cfg.shoot_aug, "no_head": cfg.head_aug},
+                                                        occlusion.parsing_path(cfg.dataset, "train"), categories)
     train_ds = ManifestDataset(parts["train"], root, train_transform(bspec, cfg.aug, spec.hflip), columns,
                                regress=regress, image_fn=image_fn["train"])
-    loaders = {"train": DataLoader(train_ds, batch_size=cfg.batch_size, shuffle=True, drop_last=True,
-                                   num_workers=cfg.num_workers, persistent_workers=cfg.num_workers > 0,
-                                   worker_init_fn=seed_worker,
+    sampler = None
+    if cfg.sampler:
+        if cfg.sampler not in classes:
+            raise ValueError(f"sampler {cfg.sampler!r}: not a class task ({list(classes)})")
+        y = train_ds.targets[cfg.sampler].numpy()
+        w = 1.0 / np.bincount(y, minlength=len(classes[cfg.sampler])).clip(min=1)
+        sampler = torch.utils.data.WeightedRandomSampler(torch.as_tensor(w[y], dtype=torch.double), len(y),
+                                                         replacement=True,
+                                                         generator=torch.Generator().manual_seed(cfg.seed))
+    loaders = {"train": DataLoader(train_ds, batch_size=cfg.batch_size, shuffle=sampler is None, sampler=sampler,
+                                   drop_last=True, num_workers=cfg.num_workers,
+                                   persistent_workers=cfg.num_workers > 0, worker_init_fn=seed_worker,
                                    generator=torch.Generator().manual_seed(cfg.seed))}
     for s in ("val", "test"):
         loaders[s] = DataLoader(ManifestDataset(parts[s], root, eval_transform(bspec), columns, regress=regress,
@@ -277,11 +327,17 @@ def train(cfg: FinetuneConfig) -> dict:
 
     device = default_device()
     model = MultiTaskModel(cfg.backbone, {t: len(c) for t, c in classes.items()}, regress,
-                           {c: len(v) for c, v in inputs.items()})
+                           {c: len(v) for c, v in inputs.items()}, film_tasks=_film_tasks(asdict(cfg)))
+    if cfg.grad_ckpt:
+        inner = getattr(model.encoder, "model", None)
+        if inner is None or not hasattr(inner, "gradient_checkpointing_enable"):
+            raise ValueError(f"{cfg.backbone}: the encoder does not support gradient checkpointing")
+        inner.gradient_checkpointing_enable()
     if cfg.probe_init:
         init_heads_from_probe(model, cfg, parts["train"], classes)
     model.to(device)
-    criteria = {t: nn.CrossEntropyLoss(weight=balanced_weights(train_ds.targets[t].numpy(), len(c)).to(device),
+    criteria = {t: nn.CrossEntropyLoss(weight=None if t == cfg.sampler else
+                                       balanced_weights(train_ds.targets[t].numpy(), len(c)).to(device),
                                        label_smoothing=cfg.label_smoothing) for t, c in classes.items()}
 
     def regression_loss(out, ys) -> torch.Tensor:
@@ -330,6 +386,8 @@ def train(cfg: FinetuneConfig) -> dict:
         # Reseed per epoch: the same shuffle whether resumed or not (exactly so with num_workers=0; persistent
         # workers keep their own RNG streams, so a resumed run is equivalent rather than identical).
         loaders["train"].generator.manual_seed(cfg.seed * 1000 + epoch)
+        if sampler is not None:
+            sampler.generator.manual_seed(cfg.seed * 1000 + epoch)
         t0, losses = time.time(), []
         for x, ys in loaders["train"]:
             scale = min(1.0, (step + 1) / warm) * 0.5 * (1 + math.cos(math.pi * min(1.0, step / total)))
