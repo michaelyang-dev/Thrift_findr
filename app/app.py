@@ -18,7 +18,7 @@ import gradio as gr
 import pandas as pd
 
 from thriftfindr import paths
-from thriftfindr.inference import DATE_MIN_CONFIDENCE, ThriftFindr, friendly, season_key
+from thriftfindr.inference import AUTO_CATEGORY, DATE_MIN_CONFIDENCE, ThriftFindr, friendly, season_key
 
 SAMPLES = paths.REPO_ROOT / "samples" / "raw"
 BACKBONE_NAMES = {"clip_vitb16": "CLIP ViT-B/16 (Radford et al. 2021)",
@@ -106,6 +106,16 @@ def summary_md(res: dict) -> str:
     """Headline: final brand, season and price, and where each comes from. Without a label date the top
     season and the top year (its two seasons added) can differ, so both are given with their probabilities."""
     f, p, e = res["final"], res["price"], html.escape
+    if not res["season"]:  # a label photo alone: everything comes from the label and the catalog
+        c = res.get("category") or {}
+        kind = f"{e(friendly(c['name']))} read on the label" if c.get("source") == "label" else (
+            e(friendly(c["name"])) if c.get("name") else "garment type unknown")
+        when = f"era {e(str(f['era']))} on the label" if f.get("era") else "no date read"
+        price = (f"${f['price']:,.0f}" if f.get("price") is not None else "no price")
+        rng = (f", likely ${p['low']:,.0f}-${p['high']:,.0f}" if p.get("low") is not None else "")
+        return (f"## {e(str(f['brand'] or 'Brand not read'))} &middot; {price}\n"
+                f"From one label photo: {kind} &middot; {when} &middot; median retail price of that brand's items of "
+                f"this type in the catalog{rng}")
     top = res["brand"][0]["prob"]
     brand = "read on the label" if f["brand_source"] == "ocr" else f"{100 * top:.0f}% from the photo"
     if f.get("season_source") == "ocr":
@@ -122,13 +132,25 @@ def summary_md(res: dict) -> str:
         when += (f", era {era} on the label" if confidence >= DATE_MIN_CONFIDENCE else
                  f", the label hints at era {era} (uncertain)")
     head = f.get("season") or (str(f["year"]) if f.get("year") is not None else "season unknown")
+    c = res.get("category") or {}
+    kind = ""
+    if c.get("source") == "image" and c.get("top"):
+        kind = f"{e(friendly(c['name']))} ({100 * c['top'][0]['prob']:.0f}% from the photo) &middot; "
     return (f"## {e(str(f['brand']))} &middot; {e(head)} &middot; ${f['price']:,.0f}\n"
-            f"Brand {brand} &middot; {e(when)} &middot; estimated original retail price, likely "
+            f"{kind}Brand {brand} &middot; {e(when)} &middot; estimated original retail price, likely "
             f"${p['low']:,.0f}-${p['high']:,.0f}")
 
 
 def price_md(res: dict) -> str:
     p, r = res["price"], res["model"]["retrieval"]
+    if p.get("head") is None:  # a label photo alone
+        if p.get("estimate") is None:
+            return "**No price**: the brand or the garment type could not be read on the label; choose the type."
+        b = html.escape(str(p.get("comparables_brand") or "every brand"))
+        return (f"**Retail price (MSRP) estimate: ${p['estimate']:,.0f}**, likely ${p['low']:,.0f}-${p['high']:,.0f}  \n"
+                f"The median retail price of {p['n_products']} {b} products of this type in the catalog, their middle "
+                "half as the range (no garment photo, so no visual comparables).  \n"
+                "*This is what the garment cost new at retail (SSENSE, 2014-2018), not its resale value.*")
     if r.get("coverage"):
         test = (f" ({100 * r['test_coverage']:.0f}% on test, before the range is widened to include the estimate)"
                 if r.get("test_coverage") is not None else "")
@@ -136,6 +158,15 @@ def price_md(res: dict) -> str:
                    f"{100 * r['coverage']:.0f}% of items{test}")
     else:
         meaning = "the range is the comparables' interquartile price range (not calibrated for this run)"
+    if p.get("comparables_brand"):
+        b = html.escape(p["comparables_brand"])
+        io = p.get("image_only") or {}
+        return (f"**Retail price (MSRP) estimate: ${p['estimate']:,.0f}**, likely ${p['low']:,.0f}-${p['high']:,.0f}  \n"
+                f"The label says {b}, so the comparables are the most similar {b} items of this type "
+                f"(${p['knn']:,.0f}), blended with the price head (${p['head']:,.0f}); settings and range chosen on the "
+                f"validation split. From the photo alone: ${io.get('estimate', p['estimate']):,.0f}.  \n"
+                "*This is what the garment cost new at retail (SSENSE, 2014-2018), not its resale value; second-hand "
+                "prices are usually a fraction of it.*")
     return (f"**Retail price (MSRP) estimate: ${p['estimate']:,.0f}**, likely ${p['low']:,.0f}-${p['high']:,.0f}  \n"
             f"price head ${p['head']:,.0f} &middot; {r['k']} most similar catalog photos ${p['knn']:,.0f} &middot; "
             f"blended with head weight {r['weight']:.1f}; {meaning}  \n"
@@ -201,10 +232,9 @@ def views(res: dict) -> list[tuple]:
 
 def make_handler(finder: ThriftFindr):
     def identify(garments, category, labels):
-        if not garments:
-            raise gr.Error("Add at least one photo of the garment.")
-        if not category:
-            raise gr.Error("Choose the garment's category.")
+        if not garments and not labels:
+            raise gr.Error("Add a photo of the garment, or of its label.")
+        category = category or AUTO_CATEGORY  # nothing chosen: the app detects the garment type
         label_paths = _paths(labels)
         try:
             res = finder.predict(_paths(garments), category, label_paths, top_k=3, n_comparables=5,
@@ -237,8 +267,9 @@ def build(finder: ThriftFindr) -> gr.Blocks:
                 garments = gr.Gallery(label="Garment photos (front first; more views help)", type="filepath",
                                       file_types=["image"], interactive=True, columns=3, height=260,
                                       object_fit="contain")
-                category = gr.Dropdown(choices=[(friendly(c), c) for c in finder.categories], value=None,
-                                       label="Category")
+                category = gr.Dropdown(choices=[("Detect from the photo", AUTO_CATEGORY)]
+                                       + [(friendly(c), c) for c in finder.categories], value=AUTO_CATEGORY,
+                                       label="Garment type")
                 labels = gr.Gallery(label="Label / care-tag close-ups (optional)", type="filepath",
                                     file_types=["image"], interactive=True, columns=3, height=180,
                                     object_fit="contain")

@@ -98,14 +98,17 @@ def test_predict_schema(world):
     finder = inference.ThriftFindr(device="cpu")
     assert finder.run == "heads_clip_vitb16" and finder.categories == CATEGORIES
     res = finder.predict([pattern(0)], "pants", top_k=2, n_comparables=2)
-    assert set(res) == {"brand", "season", "year", "price", "comparables", "ocr", "final", "warnings", "quality",
-                        "model"}
+    assert set(res) == {"category", "brand", "season", "year", "price", "comparables", "ocr", "final", "warnings",
+                        "quality", "model"}
+    assert res["category"] == {"name": "PANTS", "source": "given", "top": []}
     for task in ("brand", "season", "year"):
         probs = [d["prob"] for d in res[task]]
         assert len(probs) == 2 and probs == sorted(probs, reverse=True) and all(0 <= p <= 1 for p in probs)
     assert {d["name"] for d in res["year"]} <= {"2016", "2017"}
     p = res["price"]
-    assert set(p) == {"head", "knn", "estimate", "low", "high"}
+    assert set(p) == {"head", "knn", "estimate", "low", "high", "comparables_brand", "image_only"}
+    assert p["comparables_brand"] is None  # no label read: comparables of the whole category
+    assert p["image_only"] == {k: p[k] for k in ("knn", "estimate", "low", "high")}
     assert p["low"] <= p["estimate"] <= p["high"] and p["low"] < p["high"]
     assert min(p["head"], p["knn"]) <= p["estimate"] <= max(p["head"], p["knn"])
     assert p["estimate"] == pytest.approx(np.sqrt(p["head"] * p["knn"]))  # default weight 0.5 in log space
@@ -252,6 +255,80 @@ def fake_reader(monkeypatch):
     monkeypatch.setitem(sys.modules, "thriftfindr.label_reader", fake)
     monkeypatch.setattr(thriftfindr, "label_reader", fake, raising=False)
     return state
+
+
+def test_label_brand_narrows_price_comparables(world, fake_reader):
+    # Train PANTS products: 0 Helmut Lang $100, 2 Raf Simons $300, 4 Prada $500 (photos 8, 9).
+    (world["out"] / "results" / "fashiongen" / "label_aware.json").write_text(json.dumps(
+        {"runs": {"heads_clip_vitb16": {"brand_known": {"k": 2, "weight": 0.0, "interval_k": 2, "scale": 1.0}}}}))
+    finder = inference.ThriftFindr(device="cpu")
+    res = finder.predict([pattern(0)], "PANTS", label_images=[pattern(6)], n_comparables=3)
+    p = res["price"]
+    assert res["final"]["brand"] == "Prada" and p["comparables_brand"] == "Prada"
+    assert p["knn"] == pytest.approx(500.0) and p["estimate"] == pytest.approx(500.0)  # weight 0: comparables only
+    assert {(c["brand"], c["category"]) for c in res["comparables"]} == {("Prada", "PANTS")}
+    assert p["image_only"]["knn"] != pytest.approx(500.0)  # before the label: the nearest pants of any house
+    # A brand with no train item in the category: back to the whole category, with the usual settings.
+    fake_reader["brand"] = "Raf Simons"
+    res = finder.predict([pattern(0)], "TOPS", label_images=[pattern(6)])
+    assert res["price"]["comparables_brand"] is None
+    assert res["price"]["estimate"] == pytest.approx(res["price"]["image_only"]["estimate"])
+    # Without label_aware.json a read brand leaves the price alone.
+    (world["out"] / "results" / "fashiongen" / "label_aware.json").unlink()
+    fake_reader["brand"] = "Prada"
+    res = inference.ThriftFindr(device="cpu").predict([pattern(0)], "PANTS", label_images=[pattern(6)])
+    assert res["price"]["comparables_brand"] is None
+
+
+def test_label_photo_alone(world, fake_reader):
+    # Train products: PANTS 0 Helmut Lang $100, 2 Raf Simons $300, 4 Prada $500; TOPS 1 Prada $200, 3 Helmut Lang $400.
+    sys.modules["thriftfindr.label_reader"].read_garment_type = lambda images, categories=None, gpu=False: (
+        {"category": "PANTS", "word": "брюки", "matched": "брюки", "score": 1.0, "text": ["БРЮКИ"]})
+    finder = inference.ThriftFindr(device="cpu")
+    res = finder.predict([], None, label_images=[pattern(6)], n_comparables=3)
+    assert res["category"]["name"] == "PANTS" and res["category"]["source"] == "label"
+    f, p = res["final"], res["price"]
+    assert (f["brand"], f["brand_source"]) == ("Prada", "ocr") and res["season"] == [] and res["year"] == []
+    assert p["head"] is None and p["comparables_brand"] == "Prada" and p["n_products"] == 1
+    assert p["estimate"] == pytest.approx(500.0) and f["price"] == p["estimate"]
+    assert [(c["brand"], c["category"]) for c in res["comparables"]] == [("Prada", "PANTS")]
+    # A type the user gives wins over the label's; Prada TOPS: product 1 at $200.
+    res = finder.predict([], "TOPS", label_images=[pattern(6)])
+    assert (res["category"]["source"], res["price"]["estimate"]) == ("given", pytest.approx(200.0))
+    # No type on the label and none given: no price, and a note saying so.
+    sys.modules["thriftfindr.label_reader"].read_garment_type = lambda images, categories=None, gpu=False: None
+    res = finder.predict([], "auto", label_images=[pattern(6)])
+    assert res["category"]["name"] is None and res["price"]["estimate"] is None
+    assert any("garment type" in w for w in res["warnings"])
+    with pytest.raises(ValueError):
+        finder.predict([], "PANTS")  # no photo at all
+
+
+def test_garment_type_from_the_photo(world, monkeypatch):
+    from thriftfindr.models import backbones
+
+    monkeypatch.setattr(paths, "FEATURES_DIR", world["out"] / "features")
+    monkeypatch.setattr(backbones, "load_encoder", lambda name: PoolEncoder())
+    # Zero-shot part without downloading CLIP: identity projection, one random text embedding per category.
+    monkeypatch.setattr(inference, "_zero_shot_parts", lambda classes: (
+        np.random.default_rng(1).normal(size=(8, 768)),
+        inference._normalize(np.random.default_rng(0).normal(size=(len(classes), 8)))))
+    df = world["df"]
+    root = paths.dataset_dir("fashiongen")
+    tf = eval_transform(BACKBONES["clip_vitb16"])
+    with torch.no_grad():
+        feats = PoolEncoder()(torch.stack([tf(Image.open(root / p).convert("RGB")) for p in df.path])).numpy()
+    (world["out"] / "features" / "fashiongen").mkdir(parents=True)
+    np.savez(world["out"] / "features" / "fashiongen" / "clip_vitb16.npz", features=feats,
+             image_id=df.image_id.to_numpy())
+    finder = inference.ThriftFindr(device="cpu")
+    res = finder.predict([pattern(0)], None, top_k=2)
+    assert res["category"]["source"] == "image" and res["category"]["name"] in CATEGORIES
+    assert [d["name"] for d in res["category"]["top"]][0] == res["category"]["name"]
+    assert sum(d["prob"] for d in res["category"]["top"]) == pytest.approx(1.0)
+    assert all(c["category"] == res["category"]["name"] for c in res["comparables"])
+    assert finder.predict([pattern(0)], "auto")["category"]["source"] == "image"
+    assert (world["out"] / "results" / "fashiongen" / "garment_type_probe.npz").exists()  # cached for next time
 
 
 def test_ocr_fusion_and_label_date(world, fake_reader):
@@ -563,7 +640,8 @@ class FakeFinder:
         self.settings_notes = ["fake has no entry in price_retrieval.json"]
 
     def predict(self, garment_images, category, label_images=(), top_k=3, n_comparables=5, return_views=False):
-        category = self.canonical_category(category)
+        self.asked_category = category
+        category = "PANTS" if category == inference.AUTO_CATEGORY else self.canonical_category(category)
         by_ocr = bool(label_images) and self.ocr
         photos = [{"kind": "garment", "index": i, "flags": ["blurry"], "width": 256, "height": 256,
                    "crop": [0, 0, 256, 256], "kept": 1.0} for i in range(1, len(garment_images) + 1)]
@@ -789,7 +867,8 @@ def test_app_builds_and_formats(tmp_path):
     garment, label = tmp_path / "g.png", tmp_path / "l.png"
     pattern(1).save(garment)
     pattern(2).save(label)
-    identify = app.make_handler(FakeFinder())
+    handled = FakeFinder()
+    identify = app.make_handler(handled)
     summary, brand, season, year, price_md, comps, ocr, notes, seen = identify([(str(garment), None)], "PANTS", None)
     assert brand == {"Prada": 0.5, "Raf Simons": 0.3, "Helmut Lang": 0.2} and year == {"2016": 0.7}
     assert "Prada" in summary and "$1,000" in summary and "50% from the photo" in summary
@@ -801,8 +880,8 @@ def test_app_builds_and_formats(tmp_path):
     assert "read on the label" in summary and "HELMUT LANG" in ocr
     with pytest.raises(gr.Error):
         identify(None, "PANTS", None)
-    with pytest.raises(gr.Error):
-        identify([(str(garment), None)], None, None)
+    identify([(str(garment), None)], None, None)  # no garment type chosen: the app asks the model to detect it
+    assert handled.asked_category == inference.AUTO_CATEGORY
 
 
 def test_app_label_panel_with_real_reader_output():

@@ -218,6 +218,90 @@ def get_reader(gpu: bool = False):
     return _easyocr_reader(bool(gpu))
 
 
+# Garment-type words printed on labels (care tags list the product for import rules, often in several languages),
+# mapped to Fashion-Gen categories. Lower case; matched as whole words after OCR, with a fuzzy fallback.
+GARMENT_WORDS = {
+    "TOPS": ("t-shirt", "tshirt", "tee", "tank top", "top", "футболка", "майка", "maglietta", "maglia", "camiseta"),
+    "SHIRTS": ("shirt", "blouse", "рубашка", "chemise", "camicia", "camisa", "hemd"),
+    "SWEATERS": ("sweater", "jumper", "pullover", "cardigan", "hoodie", "sweatshirt", "knit", "свитер", "джемпер",
+                 "толстовка", "кардиган", "pull", "maglione", "felpa"),
+    "JACKETS & COATS": ("jacket", "coat", "parka", "blouson", "куртка", "пальто", "жакет", "veste", "manteau",
+                        "giacca", "cappotto", "giubbotto", "jacke", "mantel"),
+    "SUITS & BLAZERS": ("blazer", "suit", "пиджак", "костюм", "giacca da abito"),
+    "PANTS": ("pants", "trousers", "брюки", "pantalon", "pantaloni", "hose"),
+    "JEANS": ("jeans", "denim pants", "джинсы"),
+    "SHORTS": ("shorts", "шорты"),
+    "SKIRTS": ("skirt", "юбка", "jupe", "gonna", "rock"),
+    "DRESSES": ("dress", "платье", "robe", "abito", "vestito", "kleid"),
+    "JUMPSUITS": ("jumpsuit", "overall", "комбинезон", "combinaison", "tuta"),
+}
+# Sub-line names that contain a garment word but name a line, not the garment (CDG SHIRT makes T-shirts too).
+LINE_NAMES = re.compile(r"garc[o0]ns\s*[-=:]*\s*shirt|\bcdg\s*shirt|\bplay\s*shirt")
+TYPE_MATCH = 0.8  # fuzzy match of an OCR word to a garment word (difflib ratio), for words of 5+ letters
+# OCR often reads Cyrillic letters as look-alike Latin ones (A for А, P for Р) or symbols.
+_LOOKALIKE = str.maketrans("ABCEHKMOPTXYaceopxy", "АВСЕНКМОРТХУасеорху")
+
+
+def garment_type_from_text(lines: list[str], categories=None) -> dict | None:
+    """The garment type a label's text names: {"category", "word" (as read), "matched" (the dictionary word),
+    "score"} for the best match at or above TYPE_MATCH, or None. Exact whole-word matches win; long words (5+
+    letters) also match fuzzily, which tolerates OCR noise such as "@УТБОЛ*А" for "футболка" (T-shirt).
+    Short words (tee, top, robe, rock, pull, hose) need an exact match."""
+    import difflib
+
+    allowed = set(categories) if categories is not None else set(GARMENT_WORDS)
+    text = LINE_NAMES.sub(" ", " ".join(lines).lower())
+    best = None
+    for cat, words in GARMENT_WORDS.items():
+        if cat not in allowed:
+            continue
+        for w in words:
+            if re.search(rf"(?<![\w-]){re.escape(w)}(?![\w-])", text):
+                cand = {"category": cat, "word": w, "matched": w, "score": 1.0}
+                if best is None or (cand["score"], len(w)) > (best["score"], len(best["matched"])):
+                    best = cand
+    if best is not None:
+        return best
+    tokens = re.findall(r"[^\s\d:;,./]+", text)
+    for tok in tokens:
+        clean = re.sub(r"[^\w-]", "", tok)
+        variants = {v for v in (clean, clean.translate(_LOOKALIKE)) if len(v) >= 4}
+        if not variants:
+            continue
+        for cat, words in GARMENT_WORDS.items():
+            if cat not in allowed:
+                continue
+            for w in words:
+                if len(w) < 5 or " " in w:
+                    continue
+                score = max(difflib.SequenceMatcher(None, v, w).ratio() for v in variants if v)
+                if score >= TYPE_MATCH and (best is None or score > best["score"]):
+                    best = {"category": cat, "word": tok, "matched": w, "score": round(score, 3)}
+    return best
+
+
+@cache
+def _multilingual_reader(gpu: bool):
+    import certifi
+    import easyocr
+
+    os.environ.setdefault("SSL_CERT_FILE", certifi.where())
+    return easyocr.Reader(["ru", "en"], gpu=gpu, verbose=False)
+
+
+def read_garment_type(images, categories=None, gpu: bool = False, reader=None,
+                      max_side: int = MAX_SIDE) -> dict | None:
+    """garment_type_from_text on the labels read with a Russian + English EasyOCR reader (care tags of imported
+    clothes often name the product in Russian; the model, ~15 MB, downloads once). Adds "text": the lines read."""
+    imgs = _as_list(images)
+    if not imgs:
+        return None
+    reader = reader or _multilingual_reader(bool(gpu))
+    lines = [line for img in imgs for line in ocr_lines(img, reader, max_side)]
+    found = garment_type_from_text(lines, categories)
+    return {**found, "text": lines} if found else None
+
+
 def _rgb(im: Image.Image) -> Image.Image:
     """RGB copy; transparency is laid on white (a label cut out on a transparent background keeps its text)."""
     if im.mode in ("RGBA", "LA", "PA") or (im.mode == "P" and "transparency" in im.info):

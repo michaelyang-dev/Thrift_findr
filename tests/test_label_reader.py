@@ -548,3 +548,18 @@ def test_date_brand_hint_names_the_house_whose_code_was_read():
     assert lr.read_text(["Maison Margiela", "2016 01"])["date"]["brand_hint"] == "Maison Margiela"
     shirt = lr.read_text(["COMME des GARCONS SHIRT", "S25102", "MADE IN FRANCE"])
     assert shirt["date"]["season"] == "SS2017" and shirt["date"]["brand_hint"] == "Comme des Garcons"
+
+
+def test_garment_type_from_label_text():
+    gt = lr.garment_type_from_text
+    assert gt(["PRODUCT: T-SHIRT"])["category"] == "TOPS"
+    found = gt(["ПРОДУхТ @УТБОЛ*А"])  # EasyOCR's Russian reading of a Margiela care tag's "ПРОДУКТ: ФУТБОЛКА"
+    assert found["category"] == "TOPS" and found["matched"] == "футболка" and found["score"] >= lr.TYPE_MATCH
+    assert gt(["Maison Margiela", "Veste"])["category"] == "JACKETS & COATS"
+    assert gt(["SHIRT"])["category"] == "SHIRTS"
+    # Sub-line names are not garment types: COMME des GARCONS SHIRT also makes T-shirts.
+    assert gt(["COMME des GARCONS SHIRT"]) is None and gt(["COMME dcs GARCONS = ShirT", "M"]) is None
+    for text in (["100% COTTON", "MADE IN ITALY"], ["STOP"], ["Topshop"], ["COATED"], ["FZ-T002"],
+                 ["THE FABRIC MAY SHRINK, EXPAND OR TWIST"]):
+        assert gt(text) is None, text
+    assert gt(["T-SHIRT"], categories=["PANTS"]) is None  # only the model's categories

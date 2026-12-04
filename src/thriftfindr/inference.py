@@ -251,6 +251,97 @@ def load_catalog(index: price.PriceIndex, dataset: str = DATASET) -> pd.DataFram
         "product_id": df.product_id if "product_id" in df else df.image_id})
 
 
+AUTO_CATEGORY = "auto"  # predict(category=AUTO_CATEGORY) predicts the garment type from the photos
+TYPE_PROBE_C = 10.0  # chosen on val (frozen-CLIP probe: val 75.6%)
+# Zero-shot CLIP prompts per Fashion-Gen category, averaged over the templates (Radford et al. 2021, Sec. 3.1.4).
+TYPE_NAMES = {"DRESSES": ["a dress"], "JACKETS & COATS": ["a jacket", "a coat"], "JEANS": ["jeans"],
+              "JUMPSUITS": ["a jumpsuit"], "PANTS": ["pants", "trousers"],
+              "SHIRTS": ["a button-up shirt", "a collared shirt"], "SHORTS": ["shorts"], "SKIRTS": ["a skirt"],
+              "SUITS & BLAZERS": ["a blazer", "a suit jacket"], "SWEATERS": ["a sweater", "a hoodie", "a sweatshirt"],
+              "TOPS": ["a t-shirt", "a tank top", "a top"]}
+TYPE_TEMPLATES = ("a photo of {}.", "a photo of {} laid flat.", "a product photo of {}.",
+                  "a photo of a person wearing {}.")
+# Log-linear weight of the probe against zero-shot CLIP. The probe alone is best on catalog photos (test 75.5%,
+# front views 85.7%) but learned the catalog's look; zero-shot CLIP (52.1% / 62.1%) knows garments in any
+# setting. An equal weight keeps 71.0% / 82.3% on catalog test photos and names our own three flat-lay T-shirts
+# as tops, which the probe alone does not for one of them (chosen after seeing that, so not an unbiased test).
+TYPE_PROBE_WEIGHT = 0.5
+
+
+def _zero_shot_parts(classes: list[str]) -> tuple[np.ndarray, np.ndarray]:
+    """(visual projection (d_embed, d_pooler), class text embeddings (n_classes, d_embed)) of CLIP ViT-B/16."""
+    from transformers import CLIPModel, CLIPTokenizer
+
+    src = BACKBONES["clip_vitb16"].source
+    model, tok = CLIPModel.from_pretrained(src).eval(), CLIPTokenizer.from_pretrained(src)
+    rows = []
+    with torch.inference_mode():
+        for c in classes:
+            texts = [t.format(n) for n in TYPE_NAMES[c] for t in TYPE_TEMPLATES]
+            out = model.get_text_features(**tok(texts, padding=True, return_tensors="pt"))
+            e = _normalize((out if isinstance(out, torch.Tensor) else out.pooler_output).numpy()).mean(0)
+            rows.append(e / np.linalg.norm(e))
+        return model.visual_projection.weight.detach().numpy(), np.stack(rows)
+
+
+def label_aware_settings(run: str, dataset: str = DATASET) -> dict | None:
+    """Price settings for when the label names the brand (outputs/results/fashiongen/label_aware.json, written by
+    scripts/label_aware_eval.py): comparables k, fusion weight, range k and scale, chosen on val."""
+    f = paths.OUTPUTS_DIR / "results" / dataset / "label_aware.json"
+    if not f.exists():
+        return None
+    return json.loads(f.read_text()).get("runs", {}).get(run, {}).get("brand_known")
+
+
+class GarmentTyper:
+    """The garment type (Fashion-Gen category) from photos, with the pretrained (frozen) CLIP ViT-B/16 image
+    encoder: a logistic regression trained on the TRAIN split's cached features
+    (outputs/features/<dataset>/clip_vitb16.npz), combined log-linearly with zero-shot CLIP (TYPE_PROBE_WEIGHT).
+    The frozen encoder is used because the fine-tuned one was given the category during training and encodes it
+    less well (a probe on it: 70.8%). The probe and the text embeddings are cached in
+    outputs/results/<dataset>/garment_type_probe.npz."""
+
+    def __init__(self, device: torch.device, dataset: str = DATASET):
+        from sklearn.linear_model import LogisticRegression
+
+        from thriftfindr.models import backbones
+
+        cache = paths.OUTPUTS_DIR / "results" / dataset / "garment_type_probe.npz"
+        keys = {"classes", "coef", "intercept", "projection", "text"}
+        z = dict(np.load(cache, allow_pickle=False)) if cache.exists() else {}
+        if set(z) != keys:
+            with np.load(paths.FEATURES_DIR / dataset / "clip_vitb16.npz", allow_pickle=True) as f:
+                X, ids = _normalize(f["features"]), f["image_id"]
+            df = manifest.load(dataset).set_index("image_id").loc[ids]
+            train = (df.split == "train").to_numpy()
+            clf = LogisticRegression(C=TYPE_PROBE_C, max_iter=3000).fit(X[train], df.category.to_numpy()[train])
+            projection, text = _zero_shot_parts(list(clf.classes_))
+            z = {"classes": np.array(clf.classes_, dtype=str), "coef": clf.coef_, "intercept": clf.intercept_,
+                 "projection": projection, "text": text}
+            cache.parent.mkdir(parents=True, exist_ok=True)
+            np.savez(cache, **z)
+        self.classes = [str(c) for c in z["classes"]]
+        self.coef, self.intercept, self.projection, self.text = z["coef"], z["intercept"], z["projection"], z["text"]
+        self.device = device
+        self.encoder = backbones.load_encoder("clip_vitb16").to(device).eval()
+        self.transform = eval_transform(BACKBONES["clip_vitb16"])
+
+    @staticmethod
+    def _log_softmax(logits: np.ndarray) -> np.ndarray:
+        z = logits - logits.max(1, keepdims=True)
+        return z - np.log(np.exp(z).sum(1, keepdims=True))
+
+    @torch.inference_mode()
+    def probs(self, images: list[Image.Image]) -> dict[str, float]:
+        """Category probabilities, averaged over the photos."""
+        x = torch.stack([self.transform(im) for im in images]).to(self.device)
+        pooled = self.encoder(x).float().cpu().numpy()
+        probe = self._log_softmax(_normalize(pooled) @ self.coef.T + self.intercept)
+        zero_shot = self._log_softmax(100.0 * _normalize(pooled @ self.projection.T) @ self.text.T)
+        p = np.exp(self._log_softmax(TYPE_PROBE_WEIGHT * probe + (1 - TYPE_PROBE_WEIGHT) * zero_shot)).mean(0)
+        return dict(zip(self.classes, map(float, p)))
+
+
 def open_image(img: Image.Image | str | Path) -> Image.Image:
     """RGB image upright: phone photos store their rotation in EXIF, which PIL ignores. Transparent pixels (a
     background-removed cut-out) become white, like Fashion-Gen's studio background, instead of black."""
@@ -446,6 +537,8 @@ class ThriftFindr:
         # The vocabulary of the model's category input; image-only models still use the category to pick
         # same-category comparables.
         self.categories = list(ckpt.get("inputs", {}).get("category", sorted(set(self.index.category))))
+        self.label_price = label_aware_settings(self.run, self.dataset)
+        self._typer = None  # GarmentTyper, loaded on the first predict() without a category
         self.ocr = ocr
         self._reader = None  # None = label_reader's cached EasyOCR reader (loaded on the first label photo)
 
@@ -483,20 +576,41 @@ class ThriftFindr:
         q = _normalize((f if self.retrieval["embedding"] == "feat" else g).float().cpu().numpy()).mean(0)
         return probs, head, (q / np.linalg.norm(q).clip(min=1e-12)).astype(np.float32)
 
-    def _price(self, q: np.ndarray, category: str, head: float, n: int) -> tuple[dict, list[dict]]:
+    def _price(self, q: np.ndarray, category: str, head: float, n: int,
+               brand: str | None = None) -> tuple[dict, list[dict]]:
         """Fused price; its range, the calibrated interval of the same-category comparables (widened to
         contain the estimate when the price head pulls it outside); and the n most similar distinct
-        products of the category."""
-        r = self.retrieval
-        knn = price.comparables(q, category, self.index, k=r["k"]).price
-        low, high = price.comparables(q, category, self.index, k=r["interval_k"], scale=r["scale"]).interval
-        estimate = float(price.fuse(head, knn, r["weight"]))
-        p = {"head": head, "knn": knn, "estimate": estimate, "low": min(low, estimate), "high": max(high, estimate)}
+        products of the category. With `brand` (the label's, read by OCR) the comparables are the category's
+        items of that brand, with the settings of label_aware.json (all of the category if the brand has
+        none there)."""
+        groups, key = self.index.category, np.array([category])
+        if brand is not None and self.label_price:
+            gb = np.char.add(np.char.add(self.index.category.astype(str), "|"), self.catalog.brand.to_numpy(str))
+            if (gb == f"{category}|{brand}").any():
+                groups, key = gb, np.array([f"{category}|{brand}"])
+            else:
+                brand = None
+        else:
+            brand = None
+        if brand is None:
+            r = self.retrieval
+            k, ik, scale, weight = r["k"], r["interval_k"], r["scale"], r["weight"]
+        else:
+            r = self.label_price
+            k, ik, scale, weight = r["k"], r["interval_k"], r["scale"], r["weight"]
+        m = max(k, ik)
+        idx, sims = price.neighbours(self.index.feats, q[None], m, groups, key)
+        knn = float(price.knn_estimate(self.index.price, idx[:, :k], sims[:, :k])[0])
+        lo, hi = price.log_interval(self.index.price, idx[:, :ik], sims[:, :ik], scale)
+        low, high = float(np.exp(lo[0])), float(np.exp(hi[0]))
+        estimate = float(price.fuse(head, knn, weight))
+        p = {"head": head, "knn": knn, "estimate": estimate, "low": min(low, estimate), "high": max(high, estimate),
+             "comparables_brand": brand}
         # Training products have ~4 photos each: look a few photos deep to show n distinct products.
         comparables, seen = [], set()
         if n <= 0:
             return p, comparables
-        idx, sims = price.neighbours(self.index.feats, q[None], 8 * n, self.index.category, np.array([category]))
+        idx, sims = price.neighbours(self.index.feats, q[None], 8 * n, groups, key)
         for i, sim in zip(idx[0], sims[0]):
             if i < 0:  # the category has fewer photos than asked for
                 break
@@ -582,6 +696,80 @@ class ThriftFindr:
                          f"{known[0]}-{known[-1]}), so the season is unknown; ignore its season and year probabilities.")
         return out
 
+    def _predict_label_only(self, label_images: list, category: str | None, top_k: int, n: int) -> dict:
+        """Everything from label photos alone (no garment photo): brand and date read on the label, garment type
+        given or read on the label (care tags often name the product, e.g. in Russian), and the price from the
+        catalog: the median retail price of that brand's TRAIN products of that type, their 25th-75th percentile
+        as the range ("true brand + category median" in the report: 27.9% MdAPE on test), and the n products
+        closest to that median as comparables. The image model is not used: a photo of a label shows no
+        garment."""
+        notes, unreadable = [], []
+        labels = [im for im in self._open_all(label_images, "label", notes, unreadable) if im is not None]
+        if not labels:
+            raise OSError(f"no label photo could be opened ({unreadable[0]['error']}); use JPEG or PNG")
+        quality, photo_notes = check_photos([], labels)
+        quality["unreadable"] = unreadable
+        notes += photo_notes
+        ocr, brand, note = None, None, None
+        if not self.ocr:
+            notes.append("Label reading (OCR) is turned off, so a label photo alone tells nothing.")
+        else:
+            from thriftfindr import label_reader
+
+            ocr = label_reader.read_label(labels, brands=list(self.classes["brand"]), reader=self._reader, gpu=False)
+            if ocr.get("brand"):
+                brand, note = ocr["brand"], f"OCR read {ocr['brand']} ({ocr['brand_score']:.2f})"
+            else:
+                notes.append("No brand could be read on the label photos.")
+        if category is not None:
+            category = self.canonical_category(category)
+            garment_type = {"name": category, "source": "given", "top": []}
+        else:
+            found = None
+            if self.ocr:
+                from thriftfindr import label_reader
+
+                found = label_reader.read_garment_type(labels, categories=self.categories)
+            if found:
+                category = found["category"]
+                garment_type = {"name": category, "source": "label", "top": [],
+                                "evidence": f"read '{found['word']}' ({found['matched']}, {found['score']:.2f})"}
+            else:
+                garment_type = {"name": None, "source": None, "top": []}
+                notes.append("The label does not name the garment type: choose it to get a price.")
+        label_season, label_year = label_date(ocr)
+        date = (ocr or {}).get("date") or {}
+        fits = date_fits_brand(date, brand) if date else False
+        dating = {"season": label_season if fits else None, "season_source": "ocr" if fits and label_season else None,
+                  "year": label_year if fits else None, "year_source": "ocr" if fits and label_year else None,
+                  "era": ocr_era(ocr) if fits else None,
+                  "date_note": (f"read {date_text(date)} (confidence {float(date.get('confidence') or 0):.2f})"
+                                if date else None)}
+        cat = self.catalog
+        rows = cat[cat.category == category] if category else cat.iloc[:0]
+        if brand is not None and len(rows[rows.brand == brand]):
+            rows = rows[rows.brand == brand]
+        elif category and brand is not None:
+            notes.append(f"The catalog has no {brand} {friendly(category).lower()}; the price is over every brand.")
+        products = rows.drop_duplicates("product_id")
+        p = {"head": None, "knn": None, "estimate": None, "low": None, "high": None, "image_only": None,
+             "comparables_brand": brand if brand is not None and (rows.brand == brand).any() else None,
+             "source": "catalog median of the label's brand and type", "n_products": int(len(products))}
+        comparables = []
+        if len(products):
+            lo, med, hi = np.percentile(products.price.to_numpy(float), [25, 50, 75])
+            p.update(estimate=float(med), knn=float(med), low=float(lo), high=float(hi))
+            near = products.assign(d=(np.log(products.price) - np.log(med)).abs()).sort_values("d").head(n)
+            comparables = [{"image_id": r.image_id, "path": r.path, "brand": r.brand, "season": r.season,
+                            "category": r.category, "price": float(r.price), "name": r["name"], "similarity": None}
+                           for _, r in near.iterrows()]
+        brand_top = top((ocr or {}).get("brand_candidates") or {}, top_k) if ocr else []
+        return {"category": garment_type, "brand": brand_top, "season": [], "year": [], "price": p,
+                "comparables": comparables, "ocr": ocr,
+                "final": {"brand": brand, "brand_source": "ocr" if brand else None, "brand_note": note, **dating,
+                          "price": p["estimate"]},
+                "warnings": notes, "quality": quality, "model": self.settings()}
+
     def predict(self, garment_images: list, category: str, label_images: list = (), top_k: int = 3,
                 n_comparables: int = 5, return_views: bool = False) -> dict:
         """One garment from its photos (PIL images or paths, front first), its category (any letter case) and
@@ -590,9 +778,13 @@ class ThriftFindr:
         comes from; photo warnings and quality; and the model and settings used. A photo that can't be
         opened is left out with a warning (OSError if no garment photo opens). return_views adds "views":
         what the model sees of each garment photo that opened (PIL images, model_view())."""
+        auto = category is None or str(category).strip().casefold() == AUTO_CATEGORY
         if not garment_images:
-            raise ValueError("predict() needs at least one garment photo")
-        category = self.canonical_category(category)
+            if label_images:
+                return self._predict_label_only(label_images, None if auto else category, top_k, n_comparables)
+            raise ValueError("predict() needs at least one garment photo (or, alone, a label photo)")
+        if not auto:
+            category = self.canonical_category(category)
         notes, unreadable = [], []
         garments = self._open_all(garment_images, "garment", notes, unreadable)
         labels = self._open_all(label_images, "label", notes, unreadable)
@@ -602,14 +794,19 @@ class ThriftFindr:
         quality["unreadable"] = unreadable
         notes += photo_notes
         garments, labels = [g for g in garments if g is not None], [im for im in labels if im is not None]
+        if auto:
+            if self._typer is None:
+                self._typer = GarmentTyper(self.device, self.dataset)
+            type_p = {c: v for c, v in self._typer.probs(garments).items() if c in self.categories}
+            category = max(type_p, key=type_p.get)
+            garment_type = {"name": category, "source": "image", "top": top(type_p, top_k)}
+        else:
+            garment_type = {"name": category, "source": "given", "top": []}
         probs, head, q = self._forward(garments, category)
         brand_p = dict(zip(self.classes["brand"], map(float, probs["brand"])))
         season_p = dict(zip(self.classes["season"], map(float, probs["season"])))
         years = year_probs(probs["season"], self.classes["season"])
-        p, comparables = self._price(q, category, head, n_comparables)
-        if max(head, p["knn"]) > PRICE_DISAGREEMENT * min(head, p["knn"]):
-            notes.append(f"The price head (${head:,.0f}) and the comparable items (${p['knn']:,.0f}) disagree, so "
-                         "the price is uncertain.")
+        p_image, _ = self._price(q, category, head, 0)
 
         brand, source, note, ocr = max(brand_p, key=brand_p.get), "image", None, None
         if labels:
@@ -624,7 +821,14 @@ class ThriftFindr:
             notes.append(f"Low confidence: the top brand has only {100 * brand_p[brand]:.0f}% probability, so "
                          "treat it as a guess; a clear photo of the brand label helps.")
         dating = self._dating(ocr, brand, season_p, years, notes)
+        # A brand read on the label narrows the comparables to that brand's items of the category.
+        p, comparables = self._price(q, category, head, n_comparables, brand if source == "ocr" else None)
+        p["image_only"] = {k: p_image[k] for k in ("knn", "estimate", "low", "high")}
+        if max(head, p["knn"]) > PRICE_DISAGREEMENT * min(head, p["knn"]):
+            notes.append(f"The price head (${head:,.0f}) and the comparable items (${p['knn']:,.0f}) disagree, so "
+                         "the price is uncertain.")
         res = {
+            "category": garment_type,
             "brand": top(brand_p, top_k), "season": top(season_p, top_k), "year": top(years, top_k),
             "price": p, "comparables": comparables, "ocr": ocr,
             "final": {"brand": brand, "brand_source": source, "brand_note": note, **dating, "price": p["estimate"]},

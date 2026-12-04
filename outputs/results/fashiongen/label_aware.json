@@ -1,0 +1,115 @@
+{
+ "runs": {
+  "clip_vitb16_strong_category": {
+   "run": "clip_vitb16_strong_category",
+   "category": {
+    "C": 10.0,
+    "val_acc": 0.7080103359173127,
+    "test_acc": 0.707533234859675,
+    "majority_test_acc": 0.327178729689808,
+    "n_test": 2708
+   },
+   "current": {
+    "k": 10,
+    "weight": 0.4,
+    "test_mdape": 24.148729543794705,
+    "test_within25": 0.5121861152141802
+   },
+   "brand_known": {
+    "k": 10,
+    "weight": 0.1,
+    "interval_k": 10,
+    "scale": 1.5593700686466392,
+    "val_mdape": 20.279607094247908,
+    "test_mdape": 19.733647010642635,
+    "test_within25": 0.5967503692762186,
+    "test_coverage": 0.5125553914327917
+   },
+   "brand_category_median": {
+    "test_mdape": 27.86885245901639,
+    "n": 2704
+   },
+   "brand_minus_current": {
+    "mdape_points": -4.41508253315207,
+    "ci95": [
+     -6.053599177310098,
+     -2.9617942284028658
+    ]
+   }
+  },
+  "clip_vitb16_strong_seed1_category": {
+   "run": "clip_vitb16_strong_seed1_category",
+   "category": {
+    "C": 1.0,
+    "val_acc": 0.710594315245478,
+    "test_acc": 0.7186115214180206,
+    "majority_test_acc": 0.327178729689808,
+    "n_test": 2708
+   },
+   "current": {
+    "k": 5,
+    "weight": 0.1,
+    "test_mdape": 23.630475392159696,
+    "test_within25": 0.517725258493353
+   },
+   "brand_known": {
+    "k": 5,
+    "weight": 0.1,
+    "interval_k": 5,
+    "scale": 2.0526092957567363,
+    "val_mdape": 20.52655925411022,
+    "test_mdape": 19.312144579776145,
+    "test_within25": 0.5952732644017725,
+    "test_coverage": 0.5103397341211225
+   },
+   "brand_category_median": {
+    "test_mdape": 27.86885245901639,
+    "n": 2704
+   },
+   "brand_minus_current": {
+    "mdape_points": -4.31833081238355,
+    "ci95": [
+     -5.914834421844213,
+     -2.650430061672991
+    ]
+   }
+  },
+  "clip_vitb16_strong_seed2_category": {
+   "run": "clip_vitb16_strong_seed2_category",
+   "category": {
+    "C": 10.0,
+    "val_acc": 0.7142857142857143,
+    "test_acc": 0.7119645494830132,
+    "majority_test_acc": 0.327178729689808,
+    "n_test": 2708
+   },
+   "current": {
+    "k": 3,
+    "weight": 0.4,
+    "test_mdape": 23.16659935109922,
+    "test_within25": 0.5299113737075333
+   },
+   "brand_known": {
+    "k": 3,
+    "weight": 0.1,
+    "interval_k": 5,
+    "scale": 2.0014296294926175,
+    "val_mdape": 20.11089232078501,
+    "test_mdape": 19.085098576686427,
+    "test_within25": 0.6019202363367799,
+    "test_coverage": 0.4977843426883309
+   },
+   "brand_category_median": {
+    "test_mdape": 27.86885245901639,
+    "n": 2704
+   },
+   "brand_minus_current": {
+    "mdape_points": -4.081500774412792,
+    "ci95": [
+     -5.470272004910129,
+     -2.3062668898685037
+    ]
+   }
+  }
+ }
+}
