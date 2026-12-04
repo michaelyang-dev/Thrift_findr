@@ -84,6 +84,11 @@ PRICE_DISAGREEMENT = 1.5
 # halved when readings disagree), and only if its code belongs to the final brand's house (date_fits_brand);
 # weaker decodes are shown as evidence.
 DATE_MIN_CONFIDENCE = 0.6
+# Turn sideways garment photos upright by default (orientation.py); off until the classifier is validated on real
+# photos (docs/improvement_log.md).
+ORIENT_DEFAULT = False
+# Brand-conditioned pricing needs at least this many TRAIN photos of the brand in the category (a few products).
+MIN_BRAND_COMPARABLES = 12
 # Houses whose labels share one date-code system (as datecodes.CLASS_HOUSE): Junya Watanabe is made by
 # Comme des Garcons and its care tags are dated the same way.
 SHARED_DATE_SYSTEM = {"Junya Watanabe": "Comme des Garcons"}
@@ -152,6 +157,36 @@ def retrieval_settings(run: str, dataset: str = DATASET) -> dict:
             "interval_k": int(iv.get("k", k)), "scale": float(iv.get("scale") or 1.0),
             "coverage": iv.get("target_coverage"), "test_coverage": iv.get("test_coverage"),
             "source": "price_retrieval.json"}
+
+
+def serving_settings(dataset: str = DATASET) -> dict:
+    """outputs/results/<dataset>/serving.json, the inference options chosen on val by scripts/compare_inference.py
+    ({} if absent: the plain single-model pipeline): "run" (the primary checkpoint's run, else choose_checkpoint()),
+    "ensemble" (further runs whose probabilities and price head are averaged in), "mirror" (average each photo
+    with its mirror image), "brand_offsets" ({"clean": {brand: offset}, "garment_only": {...}}, added to the brand
+    log-probabilities: garment_only when the photos were cut out), "cutout" and "orient" (preprocessing defaults)."""
+    return _read_json(paths.RESULTS_DIR / dataset / "serving.json")
+
+
+def brand_price_settings(run: str, dataset: str = DATASET) -> dict | None:
+    """How `run` prices a garment whose brand is known (read from its label): k of the same-category, same-brand
+    comparables and the price head's fusion weight, chosen on val by scripts/label_conditioning.py
+    (label_conditioning_<run>.json, "same_category_and_brand"); None if that file has no entry."""
+    e = (_read_json(paths.RESULTS_DIR / dataset / f"label_conditioning_{run}.json").get("price") or {}).get(
+        "same_category_and_brand")
+    if not isinstance(e, dict):
+        return None
+    out = {"k": int(e["k"]), "weight": float(e["head_weight"]), "test_mdape": e.get("test_mdape"),
+           "source": f"label_conditioning_{run}.json"}
+    if e.get("scale"):  # the brand comparables' own range, scaled on val
+        out.update(interval_k=int(e["interval_k"]), scale=float(e["scale"]))
+    sub = (_read_json(paths.RESULTS_DIR / dataset / f"label_conditioning_{run}.json").get("price") or {}).get(
+        "same_category_and_subline")
+    if isinstance(sub, dict):  # the label also names a sub-line (CDG PLAY, MM6, ...): that sub-line's comparables
+        out["subline"] = {"k": int(sub["k"]), "weight": float(sub["head_weight"]), "test_mdape": sub.get("test_mdape")}
+        if sub.get("scale"):
+            out["subline"].update(interval_k=int(sub["interval_k"]), scale=float(sub["scale"]))
+    return out
 
 
 def _npz_keys(path: Path) -> set[str] | None:
@@ -248,7 +283,8 @@ def load_catalog(index: price.PriceIndex, dataset: str = DATASET) -> pd.DataFram
     return pd.DataFrame({
         "image_id": df.image_id.astype(str), "path": [str(root / p) for p in df.path], "brand": df.brand,
         "season": df.season, "category": df.category, "price": df.price.astype(float), "name": df.name,
-        "product_id": df.product_id if "product_id" in df else df.image_id})
+        "product_id": df.product_id if "product_id" in df else df.image_id,
+        "subline": df.subline if "subline" in df else df.brand})
 
 
 AUTO_CATEGORY = "auto"  # predict(category=AUTO_CATEGORY) predicts the garment type from the photos
@@ -312,7 +348,9 @@ class GarmentTyper:
         if set(z) != keys:
             with np.load(paths.FEATURES_DIR / dataset / "clip_vitb16.npz", allow_pickle=True) as f:
                 X, ids = _normalize(f["features"]), f["image_id"]
-            df = manifest.load(dataset).set_index("image_id").loc[ids]
+            df = manifest.load(dataset).set_index("image_id")
+            known = np.isin(ids, df.index)  # a feature cache older than the manifest may hold dropped photos
+            X, df = X[known], df.loc[ids[known]]
             train = (df.split == "train").to_numpy()
             clf = LogisticRegression(C=TYPE_PROBE_C, max_iter=3000).fit(X[train], df.category.to_numpy()[train])
             projection, text = _zero_shot_parts(list(clf.classes_))
@@ -490,11 +528,21 @@ def ocr_era(ocr: dict | None) -> str | None:
 class ThriftFindr:
     """Model + retrieval index, loaded once; predict() answers for one garment."""
 
-    def __init__(self, checkpoint: str | None = None, device: str | None = None, ocr: bool = True):
+    def __init__(self, checkpoint: str | None = None, device: str | None = None, ocr: bool = True,
+                 cutout: bool | None = None, orient: bool | None = None):
+        serving = {} if checkpoint else serving_settings()
         if checkpoint:
             self.checkpoint, self.selection = Path(checkpoint), {"how": "explicit", "notes": []}
+        elif serving.get("run") and (paths.CHECKPOINTS_DIR / DATASET / f"{serving['run']}.pt").exists():
+            self.checkpoint = paths.CHECKPOINTS_DIR / DATASET / f"{serving['run']}.pt"
+            self.selection = {"how": "serving.json", "run": serving["run"], "notes": []}
         else:
+            missing = serving.get("run")
+            serving = {}  # its options (offsets, ensemble, preprocessing) were chosen for its run, not this one
             self.checkpoint, self.selection = choose_checkpoint()
+            if missing:
+                self.selection.setdefault("notes", []).append(
+                    f"serving.json's run {missing} has no checkpoint here; serving.json is ignored")
         self.run = self.checkpoint.stem
         self.device = torch.device(device) if device else default_device()
         self.model, ckpt = load_checkpoint(self.checkpoint, self.device)
@@ -515,6 +563,7 @@ class ThriftFindr:
         self.temperature = temperatures(self.run, self.classes, self.dataset)
         self.temperature_source = "final_summary.json" if calibration_entry(self.run, self.dataset) else "default"
         self.retrieval = retrieval_settings(self.run, self.dataset)
+        self.brand_pricing = brand_price_settings(self.run, self.dataset)
         self.settings_notes = list(self.selection.get("notes", []))
         if self.temperature_source == "default":
             self._note(f"{self.run} has no calibration temperatures in final_summary.json, so its probabilities are "
@@ -540,7 +589,51 @@ class ThriftFindr:
         self.label_price = label_aware_settings(self.run, self.dataset)
         self._typer = None  # GarmentTyper, loaded on the first predict() without a category
         self.ocr = ocr
+        # Real-photo preprocessing (preprocess()): turning a sideways photo upright (orientation.py) and cutting the
+        # garment out onto white (cutout.py). None = on when the run was trained to read garment-only photos
+        # (--shoot-aug or input_condition garment_only) / when the orientation classifier exists.
+        trained_cutouts = bool(cfg.get("shoot_aug")) or cfg.get("input_condition") == "garment_only"
+        self.cutout = bool(serving.get("cutout", trained_cutouts)) if cutout is None else bool(cutout)
+        self.orient = bool(serving.get("orient", ORIENT_DEFAULT)) if orient is None else bool(orient)
+        self.mirror = bool(serving.get("mirror", False))
+        self.brand_offsets = serving.get("brand_offsets") or {}
+        # Ensemble members: same classes and inputs; each with its own calibration temperatures.
+        self.members = []
+        for run in serving.get("ensemble") or []:
+            path = paths.CHECKPOINTS_DIR / self.dataset / f"{run}.pt"
+            if not path.exists():
+                self._note(f"ensemble member {run} has no checkpoint here; serving without it")
+                continue
+            m, c = load_checkpoint(path, self.device)
+            if c["classes"] != self.classes:
+                self._note(f"ensemble member {run} has other classes; serving without it")
+                continue
+            self.members.append((run, m, temperatures(run, self.classes, self.dataset), c.get("regress", {})))
+        self._cutter = self._orienter = None
         self._reader = None  # None = label_reader's cached EasyOCR reader (loaded on the first label photo)
+
+    def preprocess(self, img: Image.Image, category: str | None = None) -> tuple[Image.Image, dict]:
+        """A garment photo as the model is shown it before its transform: cut out onto white (if self.cutout), then
+        turned upright (if self.orient; orientation.Orienter.upright, with the cut-out's mask for laid-flat upper
+        garments). Returns (photo, {"cutout": info or None, "orientation": info or None})."""
+        info = {"cutout": None, "orientation": None}
+        mask = None
+        if getattr(self, "cutout", False):
+            if self._cutter is None:
+                from thriftfindr.cutout import Cutter
+
+                self._cutter = Cutter(self.device)
+            img, c = self._cutter(img)
+            mask = c.pop("mask", None)
+            info["cutout"] = c
+        if getattr(self, "orient", False):
+            if self._orienter is None:
+                from thriftfindr.orientation import Orienter
+
+                self._orienter = Orienter(device=self.device)
+            img, o = self._orienter.upright(img, mask=mask, category=category)
+            info["orientation"] = {k: v for k, v in o.items() if k not in ("probs", "shape")}
+        return img, info
 
     def _note(self, text: str) -> None:
         warnings.warn(text, stacklevel=3)
@@ -551,7 +644,11 @@ class ThriftFindr:
         return {"checkpoint": str(self.checkpoint), "run": self.run, "selection": self.selection,
                 "backbone": self.backbone, "frozen_backbone": self.frozen, "aug": self.aug, "inputs": list(self.inputs),
                 "temperature": self.temperature, "temperature_source": self.temperature_source,
-                "retrieval": self.retrieval, "dark_threshold": self.dark_threshold, "notes": self.settings_notes}
+                "retrieval": self.retrieval, "brand_pricing": getattr(self, "brand_pricing", None),
+                "cutout": getattr(self, "cutout", False), "orient": getattr(self, "orient", False),
+                "mirror": getattr(self, "mirror", False), "ensemble": [r for r, *_ in getattr(self, "members", [])],
+                "brand_offsets": getattr(self, "brand_offsets", {}), "dark_threshold": self.dark_threshold,
+                "notes": self.settings_notes}
 
     def canonical_category(self, category: str) -> str:
         for c in self.categories:
@@ -567,45 +664,59 @@ class ThriftFindr:
     def _forward(self, images: list[Image.Image], category: str) -> tuple[dict, float, np.ndarray]:
         """Calibrated class probabilities averaged over the views, the price head (geometric mean over the
         views) and the query embedding (mean of the L2-normalized per-view embeddings, renormalized)."""
-        x = torch.stack([self.transform(im) for im in images]).to(self.device)
-        cat = torch.full((len(images),), self.categories.index(category), dtype=torch.long, device=self.device)
+        n = len(images)
+        views = list(images) + ([ImageOps.mirror(im) for im in images] if getattr(self, "mirror", False) else [])
+        x = torch.stack([self.transform(im) for im in views]).to(self.device)
+        cat = torch.full((len(views),), self.categories.index(category), dtype=torch.long, device=self.device)
         out, f, g = self.model(x, {c: cat for c in self.model.inputs}, return_features=True)
         probs = {t: (out[t].float() / self.temperature[t]).softmax(-1).mean(0).cpu().numpy() for t in self.classes}
         s = self.stats["price"]
-        head = float(np.exp(s["mean"] + s["std"] * out["price"].float().mean().item()))
-        q = _normalize((f if self.retrieval["embedding"] == "feat" else g).float().cpu().numpy()).mean(0)
+        log_head = [s["mean"] + s["std"] * out["price"].float().mean().item()]
+        for _, m, temp, stats in getattr(self, "members", []):  # ensemble: average probabilities and log price
+            o = m(x, {c: cat for c in m.inputs})
+            for t in self.classes:
+                probs[t] = probs[t] + (o[t].float() / temp[t]).softmax(-1).mean(0).cpu().numpy()
+            log_head.append(stats["price"]["mean"] + stats["price"]["std"] * o["price"].float().mean().item())
+        k = 1 + len(getattr(self, "members", []))
+        probs = {t: p / k for t, p in probs.items()}
+        head = float(np.exp(np.mean(log_head)))
+        q = _normalize((f if self.retrieval["embedding"] == "feat" else g)[:n].float().cpu().numpy()).mean(0)
         return probs, head, (q / np.linalg.norm(q).clip(min=1e-12)).astype(np.float32)
 
     def _price(self, q: np.ndarray, category: str, head: float, n: int,
-               brand: str | None = None) -> tuple[dict, list[dict]]:
-        """Fused price; its range, the calibrated interval of the same-category comparables (widened to
-        contain the estimate when the price head pulls it outside); and the n most similar distinct
-        products of the category. With `brand` (the label's, read by OCR) the comparables are the category's
-        items of that brand, with the settings of label_aware.json (all of the category if the brand has
-        none there)."""
+               brand: str | None = None, subline: str | None = None) -> tuple[dict, list[dict]]:
+        """Fused price; its range, the calibrated interval of the comparables (widened to contain the estimate when
+        the price head pulls it outside); and the n most similar distinct products among them. Without a brand the
+        comparables are the category's items. With `brand` (the label's, read by OCR) they are the category's items
+        of that brand (all of the category if the brand has none there), with the settings chosen on val for a known
+        brand: brand_pricing (label_conditioning_<run>.json) or else label_aware.json. A `subline` the label names
+        (CDG PLAY, MM6, ...) narrows them to that sub-line when it has at least MIN_BRAND_COMPARABLES of the category,
+        with its own settings (brand_pricing["subline"])."""
+        r = self.retrieval
+        cat = self.index.category.astype(str)
         groups, key = self.index.category, np.array([category])
-        if brand is not None and self.label_price:
-            gb = np.char.add(np.char.add(self.index.category.astype(str), "|"), self.catalog.brand.to_numpy(str))
+        k, ik, scale, weight = r["k"], r["interval_k"], r["scale"], r["weight"]
+        bp = getattr(self, "brand_pricing", None) or getattr(self, "label_price", None)
+        used_brand, used_sub = None, None
+        if brand is not None and bp:
+            gb = np.char.add(np.char.add(cat, "|"), self.catalog.brand.to_numpy(str))
             if (gb == f"{category}|{brand}").any():
-                groups, key = gb, np.array([f"{category}|{brand}"])
-            else:
-                brand = None
-        else:
-            brand = None
-        if brand is None:
-            r = self.retrieval
-            k, ik, scale, weight = r["k"], r["interval_k"], r["scale"], r["weight"]
-        else:
-            r = self.label_price
-            k, ik, scale, weight = r["k"], r["interval_k"], r["scale"], r["weight"]
-        m = max(k, ik)
-        idx, sims = price.neighbours(self.index.feats, q[None], m, groups, key)
+                groups, key, used_brand = gb, np.array([f"{category}|{brand}"]), brand
+                k, weight = bp["k"], bp["weight"]
+                ik, scale = bp.get("interval_k", ik), bp.get("scale", scale)
+                if subline is not None and bp.get("subline") and "subline" in self.catalog:
+                    gs = np.char.add(np.char.add(gb, "|"), self.catalog.subline.to_numpy(str))
+                    if (gs == f"{category}|{brand}|{subline}").sum() >= MIN_BRAND_COMPARABLES:
+                        groups, key, used_sub = gs, np.array([f"{category}|{brand}|{subline}"]), subline
+                        k, weight = bp["subline"]["k"], bp["subline"]["weight"]
+                        ik, scale = bp["subline"].get("interval_k", ik), bp["subline"].get("scale", scale)
+        idx, sims = price.neighbours(self.index.feats, q[None], max(k, ik), groups, key)
         knn = float(price.knn_estimate(self.index.price, idx[:, :k], sims[:, :k])[0])
         lo, hi = price.log_interval(self.index.price, idx[:, :ik], sims[:, :ik], scale)
         low, high = float(np.exp(lo[0])), float(np.exp(hi[0]))
         estimate = float(price.fuse(head, knn, weight))
         p = {"head": head, "knn": knn, "estimate": estimate, "low": min(low, estimate), "high": max(high, estimate),
-             "comparables_brand": brand}
+             "comparables_brand": used_brand, "subline": used_sub}
         # Training products have ~4 photos each: look a few photos deep to show n distinct products.
         comparables, seen = [], set()
         if n <= 0:
@@ -654,11 +765,18 @@ class ThriftFindr:
     def _dating(self, ocr: dict | None, brand: str, season_p: dict[str, float], years: dict[str, float],
                 notes: list[str]) -> dict:
         """Final season and year: the image model's top season and top year, unless the label's date is
-        confident and belongs to the brand's house; then the label's season (whether or not the image model
-        knows it) and its year, or, when the label gives only a year, the image model's likeliest season of
-        that year (None if it knows no season of that year)."""
+        confident (DATE_MIN_CONFIDENCE) and belongs to the brand's house. Then, in order:
+          - the label names one season: that season and its year (whether or not the image model knows it);
+          - the label names one year: that year, and the image model's likeliest season of that year if it knows
+            one (else no season);
+          - the label names a few seasons within two consecutive years (a CDG AD year: AW of that year or SS of
+            the next): the one whose half (SS or FW) the image model finds likelier, its year, and the range;
+          - the label bounds the years (a line's documented dates): the range; the image model's season and year
+            are kept if they fall inside it, else none is given (the image model knows only its training years).
+        "year_range" is the label's (low, high) whenever its date is used."""
         out = {"season": max(season_p, key=season_p.get), "season_source": "image",
-               "year": int(max(years, key=years.get)), "year_source": "image", "era": None, "date_note": None}
+               "year": int(max(years, key=years.get)), "year_source": "image", "year_range": None, "era": None,
+               "date_note": None}
         date = (ocr or {}).get("date")
         if not isinstance(date, dict):
             return out
@@ -667,33 +785,59 @@ class ThriftFindr:
         if not date_fits_brand(date, brand):
             hint = date.get("brand_hint") or "another house"
             out["date_note"] = f"a {hint} date code ({when}) but the brand is {brand}: not used"
-            if label_year is not None:
+            if label_year is not None or date.get("year_range"):
                 notes.append(f"The label has a {hint} date code ({when}), but the brand is {brand}, so the season and "
                              f"year are the image model's. If the garment is {hint}, the label dates it to {when}.")
             return out
         out["era"] = ocr_era(ocr)
-        if label_year is None:
-            out["date_note"] = (f"too uncertain to use (confidence {conf:.2f} < {DATE_MIN_CONFIDENCE:.2f})"
-                                if conf < DATE_MIN_CONFIDENCE else f"fits {when}: no single year, so not used")
+        if conf < DATE_MIN_CONFIDENCE:
+            out["date_note"] = f"too uncertain to use (confidence {conf:.2f} < {DATE_MIN_CONFIDENCE:.2f})"
             return out
         known = sorted(season_p, key=season_key)
-        out.update(year=label_year, year_source="ocr")
-        if label_season is not None:
-            out.update(season=label_season, season_source="ocr")
-            out["date_note"] = f"sets the season and year (confidence {conf:.2f})"
-            if label_season not in season_p:
-                notes.append(f"The label dates the garment to {label_season}, a season the image model doesn't know "
-                             f"(it knows {known[0]}-{known[-1]}), so ignore its season and year probabilities.")
+        rng = tuple(date.get("year_range") or ()) or None
+        if label_year is not None:
+            out.update(year=label_year, year_source="ocr", year_range=rng or (label_year, label_year))
+            if label_season is not None:
+                out.update(season=label_season, season_source="ocr")
+                out["date_note"] = f"sets the season and year (confidence {conf:.2f})"
+                if label_season not in season_p:
+                    notes.append(f"The label dates the garment to {label_season}, a season the image model doesn't "
+                                 f"know (it knows {known[0]}-{known[-1]}), so ignore its season and year "
+                                 "probabilities.")
+                return out
+            same = {s: v for s, v in season_p.items() if season_year(s) == label_year}
+            if same:
+                out.update(season=max(same, key=same.get), season_source="image+ocr")
+                out["date_note"] = f"sets the year (confidence {conf:.2f}); the season of that year is the image model's"
+            else:
+                out.update(season=None, season_source=None)
+                out["date_note"] = f"sets the year (confidence {conf:.2f}); the season is unknown"
+                notes.append(f"The label dates the garment to {label_year}, a year the image model doesn't know (it "
+                             f"knows {known[0]}-{known[-1]}), so the season is unknown; ignore its season and year "
+                             "probabilities.")
             return out
-        same = {s: v for s, v in season_p.items() if season_year(s) == label_year}
-        if same:
-            out.update(season=max(same, key=same.get), season_source="image+ocr")
-            out["date_note"] = f"sets the year (confidence {conf:.2f}); the season of that year is the image model's"
+        if rng is None:
+            out["date_note"] = f"fits {when}: no year range, so not used"
+            return out
+        lo, hi = int(rng[0]), int(rng[1])
+        out["year_range"] = (lo, hi)
+        cands = [c for c in date.get("candidates") or [] if SEASON_NAME.fullmatch(str(c))]
+        if cands and hi - lo <= 1:
+            half = {h: sum(v for s, v in season_p.items() if s.startswith(h)) for h in ("SS", "FW")}
+            pick = max(sorted(cands, key=season_key), key=lambda c: half[c[:2]])
+            out.update(season=pick, season_source="ocr+image", year=season_year(pick), year_source="ocr+image")
+            out["date_note"] = (f"label: {when}; the image model leans {pick[:2]} ({100 * half[pick[:2]]:.0f}% of its "
+                                f"season probability), so {pick}")
+            return out
+        img_year = out["year"]
+        if lo <= img_year <= hi:
+            out.update(season_source="image+ocr", year_source="image+ocr")
+            out["date_note"] = f"label: {lo}-{hi}; the image model's {img_year} fits it"
         else:
-            out.update(season=None, season_source=None)
-            out["date_note"] = f"sets the year (confidence {conf:.2f}); the season is unknown"
-            notes.append(f"The label dates the garment to {label_year}, a year the image model doesn't know (it knows "
-                         f"{known[0]}-{known[-1]}), so the season is unknown; ignore its season and year probabilities.")
+            out.update(season=None, season_source=None, year=None, year_source=None)
+            out["date_note"] = f"label: {lo}-{hi}; the image model's {img_year} is outside it, so no season or year"
+            notes.append(f"The label dates the garment to {lo}-{hi}; the image model only knows {known[0]}-{known[-1]}, "
+                         "so its season and year are not used.")
         return out
 
     def _predict_label_only(self, label_images: list, category: str | None, top_k: int, n: int) -> dict:
@@ -802,7 +946,15 @@ class ThriftFindr:
             garment_type = {"name": category, "source": "image", "top": top(type_p, top_k)}
         else:
             garment_type = {"name": category, "source": "given", "top": []}
+        prep = [self.preprocess(g, category) for g in garments]
+        garments = [g for g, _ in prep]
+        quality["preprocess"] = [i for _, i in prep]
         probs, head, q = self._forward(garments, category)
+        cut = bool(prep) and all((i.get("cutout") or {}).get("applied") for _, i in prep)
+        offsets = (getattr(self, "brand_offsets", {}) or {}).get("garment_only" if cut else "clean")
+        if offsets:  # per-brand offsets on the log-probabilities, chosen on val (serving.json)
+            lp = np.log(np.clip(probs["brand"], 1e-12, None)) + np.array([offsets.get(b, 0.0) for b in self.classes["brand"]])
+            probs["brand"] = np.exp(lp - lp.max()) / np.exp(lp - lp.max()).sum()
         brand_p = dict(zip(self.classes["brand"], map(float, probs["brand"])))
         season_p = dict(zip(self.classes["season"], map(float, probs["season"])))
         years = year_probs(probs["season"], self.classes["season"])
@@ -821,8 +973,10 @@ class ThriftFindr:
             notes.append(f"Low confidence: the top brand has only {100 * brand_p[brand]:.0f}% probability, so "
                          "treat it as a guess; a clear photo of the brand label helps.")
         dating = self._dating(ocr, brand, season_p, years, notes)
-        # A brand read on the label narrows the comparables to that brand's items of the category.
-        p, comparables = self._price(q, category, head, n_comparables, brand if source == "ocr" else None)
+        # A brand read on the label narrows the comparables to that brand's items of the category, and a sub-line
+        # it names (CDG PLAY, MM6, ...) to that sub-line's.
+        subline = (ocr or {}).get("subline") if source == "ocr" and (ocr or {}).get("brand") == brand else None
+        p, comparables = self._price(q, category, head, n_comparables, brand if source == "ocr" else None, subline)
         p["image_only"] = {k: p_image[k] for k in ("knn", "estimate", "low", "high")}
         if max(head, p["knn"]) > PRICE_DISAGREEMENT * min(head, p["knn"]):
             notes.append(f"The price head (${head:,.0f}) and the comparable items (${p['knn']:,.0f}) disagree, so "

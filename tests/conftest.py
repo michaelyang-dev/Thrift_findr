@@ -23,6 +23,12 @@ from torch.nn import functional as F
 from thriftfindr import paths
 from thriftfindr.data import manifest, registry
 
+# The label reader uses Apple Vision by default on macOS; the tests exercise the portable EasyOCR path (with fake
+# readers) unless a test sets THRIFTFINDR_OCR itself.
+import os  # noqa: E402
+
+os.environ.setdefault("THRIFTFINDR_OCR", "easyocr")
+
 TINY = "tinygen"  # not "fashiongen": even a missed redirect could never overwrite real results
 BRANDS = ("Comme des Garcons", "Helmut Lang", "Prada", "Raf Simons")  # 4 > 3 classes, so top-3 accuracy is reported
 SEASONS = ("FW2016", "SS2016", "SS2017")

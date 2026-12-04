@@ -8742,6 +8742,22 @@
   "clip_vitb16_strong_seed2_category": {
    "brand": 0.7205743732135746,
    "season": 0.7039427853284415
+  },
+  "clip_vitb16_strong_epochs10_shootaug0.5_headaug0.2_category": {
+   "brand": 0.7398820929889711,
+   "season": 0.7657571423318222
+  },
+  "clip_vitb16_strong_epochs10_seed1_shootaug0.5_headaug0.2_category": {
+   "brand": 0.7484566338007508,
+   "season": 0.7879836035442735
+  },
+  "clip_vitb16_strong_epochs10_seed2_shootaug0.5_headaug0.2_category": {
+   "brand": 0.7608527142910936,
+   "season": 0.7762819882369675
+  },
+  "clip_vitl14_strong_lr_backbone1e-05_shootaug0.5_headaug0.2_category": {
+   "brand": 0.6854543507219991,
+   "season": 0.7286948332499444
   }
  },
  "calibration_metrics": {

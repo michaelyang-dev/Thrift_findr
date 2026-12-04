@@ -118,8 +118,17 @@ def summary_md(res: dict) -> str:
                 f"this type in the catalog{rng}")
     top = res["brand"][0]["prob"]
     brand = "read on the label" if f["brand_source"] == "ocr" else f"{100 * top:.0f}% from the photo"
+    rng = f.get("year_range")
+    span = f"{rng[0]}-{rng[1]}" if rng and rng[0] != rng[1] else None
     if f.get("season_source") == "ocr":
         when = f"season {f['season']} read on the label"
+    elif f.get("season_source") == "ocr+image":
+        when = f"the label dates it to {f.get('date_note', '').split(';')[0].removeprefix('label: ')}; " \
+               f"{f['season']} by the photo's look"
+    elif span and f.get("year") is None:
+        when = f"made {span} by the label (the photo model only knows 2014-2018)"
+    elif span:
+        when = f"made {span} by the label; likeliest year from the photo {f['year']}"
     elif f.get("year_source") == "ocr":
         when = f"year {f['year']} read on the label, " + (
             "its likeliest season from the photo" if f.get("season") else "season unknown")
@@ -131,7 +140,7 @@ def summary_md(res: dict) -> str:
         confidence = ((res.get("ocr") or {}).get("date") or {}).get("confidence") or 0
         when += (f", era {era} on the label" if confidence >= DATE_MIN_CONFIDENCE else
                  f", the label hints at era {era} (uncertain)")
-    head = f.get("season") or (str(f["year"]) if f.get("year") is not None else "season unknown")
+    head = f.get("season") or (str(f["year"]) if f.get("year") is not None else (span or "season unknown"))
     c = res.get("category") or {}
     kind = ""
     if c.get("source") == "image" and c.get("top"):
@@ -159,10 +168,11 @@ def price_md(res: dict) -> str:
     else:
         meaning = "the range is the comparables' interquartile price range (not calibrated for this run)"
     if p.get("comparables_brand"):
-        b = html.escape(p["comparables_brand"])
+        b = p["comparables_brand"]
+        who = html.escape(f"{b} {p['subline']}" if p.get("subline") and p["subline"] != b else b)
         io = p.get("image_only") or {}
         return (f"**Retail price (MSRP) estimate: ${p['estimate']:,.0f}**, likely ${p['low']:,.0f}-${p['high']:,.0f}  \n"
-                f"The label says {b}, so the comparables are the most similar {b} items of this type "
+                f"The label says {who}, so the comparables are the most similar {who} items of this type "
                 f"(${p['knn']:,.0f}), blended with the price head (${p['head']:,.0f}); settings and range chosen on the "
                 f"validation split. From the photo alone: ${io.get('estimate', p['estimate']):,.0f}.  \n"
                 "*This is what the garment cost new at retail (SSENSE, 2014-2018), not its resale value; second-hand "

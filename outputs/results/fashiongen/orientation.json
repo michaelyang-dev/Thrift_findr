@@ -1,0 +1,73 @@
+{
+ "train": {
+  "split": "train",
+  "n_photos": 2000,
+  "n_images": 16000
+ },
+ "test": {
+  "split": "test",
+  "n_photos": 600,
+  "n_images": 4800,
+  "accuracy": 0.879375,
+  "accuracy_per_angle": {
+   "0": 0.9791666666666666,
+   "90": 0.7641666666666667,
+   "180": 0.9933333333333333,
+   "270": 0.7808333333333334
+  },
+  "share_confident": 0.64625,
+  "accuracy_when_confident": 0.9838813668600903,
+  "end_result_upright": 0.645625
+ },
+ "real_photos": [
+  {
+   "file": "cdgshirt-002_front_upright.jpg",
+   "turned_pred": 270,
+   "applied": false,
+   "p": 0.469,
+   "known_upright": true
+  },
+  {
+   "file": "cdgshirt-002_front.jpg",
+   "turned_pred": 90,
+   "applied": false,
+   "p": 0.654,
+   "known_upright": false
+  },
+  {
+   "file": "junya-003_back_upright.jpg",
+   "turned_pred": 270,
+   "applied": false,
+   "p": 0.687,
+   "known_upright": true
+  },
+  {
+   "file": "junya-003_back.jpg",
+   "turned_pred": 270,
+   "applied": false,
+   "p": 0.732,
+   "known_upright": false
+  },
+  {
+   "file": "junya-003_front_upright.jpg",
+   "turned_pred": 90,
+   "applied": true,
+   "p": 0.954,
+   "known_upright": true
+  },
+  {
+   "file": "junya-003_front.jpg",
+   "turned_pred": 270,
+   "applied": false,
+   "p": 0.56,
+   "known_upright": false
+  },
+  {
+   "file": "cdg-001_front.jpg",
+   "turned_pred": 0,
+   "applied": false,
+   "p": 0.84,
+   "known_upright": true
+  }
+ ]
+}

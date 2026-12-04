@@ -1,0 +1,82 @@
+{
+ "run": "clip_vitl14_strong_lr_backbone1e-05_shootaug0.5_headaug0.2_category",
+ "ensemble": [
+  "clip_vitb16_strong_epochs10_shootaug0.5_headaug0.2_category",
+  "clip_vitb16_strong_epochs10_seed1_shootaug0.5_headaug0.2_category",
+  "clip_vitb16_strong_epochs10_seed2_shootaug0.5_headaug0.2_category"
+ ],
+ "mirror": true,
+ "cutout": true,
+ "orient": false,
+ "brand_offsets": {
+  "clean": {
+   "Comme des Garcons": 0.789,
+   "Helmut Lang": 0.489,
+   "Issey Miyake": -0.611,
+   "Junya Watanabe": -0.711,
+   "Maison Margiela": 0.589,
+   "Prada": 0.189,
+   "Raf Simons": -0.111,
+   "Undercover": -0.211,
+   "Yohji Yamamoto": -0.411
+  },
+  "garment_only": {
+   "Comme des Garcons": 1.033,
+   "Helmut Lang": 0.233,
+   "Issey Miyake": -0.467,
+   "Junya Watanabe": -0.567,
+   "Maison Margiela": 0.433,
+   "Prada": -0.267,
+   "Raf Simons": -0.367,
+   "Undercover": -0.367,
+   "Yohji Yamamoto": 0.333
+  }
+ },
+ "chosen_on": "validation split (scripts/compare_inference.py, compare_vitl_4.json); previous 3x ViT-B/16 config in improve/serving_vitb16_x3.json; see docs/improvement_log.md",
+ "test": {
+  "clean": {
+   "single": {
+    "brand_acc": 66.76514032496307,
+    "season_acc": 71.19645494830132,
+    "price_head_mdape": 25.92370812049279
+   },
+   "+mirror": {
+    "brand_acc": 67.13441654357459,
+    "season_acc": 72.15657311669128,
+    "price_head_mdape": 25.922717470111266
+   },
+   "ensemble": {
+    "brand_acc": 68.0576070901034,
+    "season_acc": 73.22747415066469,
+    "price_head_mdape": 26.006403877690154
+   },
+   "+offsets": {
+    "brand_acc": 70.6794682422452,
+    "season_acc": 73.22747415066469,
+    "price_head_mdape": 26.006403877690154
+   }
+  },
+  "garment_only": {
+   "single": {
+    "brand_acc": 56.83161004431314,
+    "season_acc": 41.98670605612998,
+    "price_head_mdape": 27.837528930405988
+   },
+   "+mirror": {
+    "brand_acc": 58.087149187592324,
+    "season_acc": 42.2821270310192,
+    "price_head_mdape": 27.29138832575158
+   },
+   "ensemble": {
+    "brand_acc": 57.09010339734121,
+    "season_acc": 41.69128508124077,
+    "price_head_mdape": 27.872435124179486
+   },
+   "+offsets": {
+    "brand_acc": 60.59822747415067,
+    "season_acc": 41.69128508124077,
+    "price_head_mdape": 27.872435124179486
+   }
+  }
+ }
+}

@@ -106,8 +106,8 @@ def test_predict_schema(world):
         assert len(probs) == 2 and probs == sorted(probs, reverse=True) and all(0 <= p <= 1 for p in probs)
     assert {d["name"] for d in res["year"]} <= {"2016", "2017"}
     p = res["price"]
-    assert set(p) == {"head", "knn", "estimate", "low", "high", "comparables_brand", "image_only"}
-    assert p["comparables_brand"] is None  # no label read: comparables of the whole category
+    assert set(p) == {"head", "knn", "estimate", "low", "high", "comparables_brand", "subline", "image_only"}
+    assert p["comparables_brand"] is None and p["subline"] is None  # no label read: comparables of the whole category
     assert p["image_only"] == {k: p[k] for k in ("knn", "estimate", "low", "high")}
     assert p["low"] <= p["estimate"] <= p["high"] and p["low"] < p["high"]
     assert min(p["head"], p["knn"]) <= p["estimate"] <= max(p["head"], p["knn"])
@@ -903,3 +903,63 @@ def test_app_label_panel_with_real_reader_output():
     assert app.split_evidence("brand: abstained (best Prada 0.5 from 'PR(ADA'); date: AD2016 -> FW2016 (Comme des "
                               "Garcons; AD year)") == ["brand: abstained (best Prada 0.5 from 'PR(ADA')",
                                                        "date: AD2016 -> FW2016 (Comme des Garcons; AD year)"]
+
+
+def test_serving_options_mirror_ensemble_and_brand_offsets(world):
+    """serving.json: a second member averaged in, the mirror view, and brand offsets that move the answer."""
+    out = world["out"]
+    ck = out / "checkpoints" / "fashiongen"
+    import shutil
+
+    shutil.copy(ck / "heads_clip_vitb16.pt", ck / "member.pt")
+    plain = inference.ThriftFindr(device="cpu").predict([pattern(0)], "pants", top_k=3, n_comparables=0)
+    top = plain["brand"][0]["name"]
+    other = next(b for b in BRANDS if b != top)
+    (out / "results" / "fashiongen" / "serving.json").write_text(json.dumps(
+        {"run": "heads_clip_vitb16", "ensemble": ["member", "missing_run"], "mirror": True,
+         "brand_offsets": {"clean": {other: 50.0}}}))
+    finder = inference.ThriftFindr(device="cpu")
+    assert finder.selection["how"] == "serving.json" and [r for r, *_ in finder.members] == ["member"]
+    assert any("missing_run" in n for n in finder.settings_notes)
+    res = finder.predict([pattern(0)], "pants", top_k=3, n_comparables=0)
+    assert res["brand"][0]["name"] == other  # the offset decides
+    assert res["model"]["mirror"] and res["model"]["ensemble"] == ["member"]
+    # an identical member and the mirror view leave the price head finite and positive
+    assert np.isfinite(res["price"]["head"]) and res["price"]["head"] > 0
+
+
+def test_label_subline_prices_against_that_subline_only_when_it_has_enough_comparables():
+    """A CDG PLAY tee read as such is priced from PLAY's comparables (cheap), not the whole house's."""
+    n = inference.MIN_BRAND_COMPARABLES
+    rng = np.random.default_rng(0)
+    feats = rng.normal(size=(3 * n, 4))
+    feats /= np.linalg.norm(feats, axis=1, keepdims=True)
+    prices = np.r_[np.full(n, 100.0), np.full(2 * n, 400.0)]  # PLAY $100, the rest of the house $400
+    sub = np.r_[["Play"] * n, ["Comme des Garcons"] * (2 * n)]
+    f = inference.ThriftFindr.__new__(inference.ThriftFindr)
+    f.index = price.PriceIndex(feats, prices, np.full(3 * n, "TOPS"), np.arange(3 * n).astype(str))
+    f.catalog = pd.DataFrame({"brand": "Comme des Garcons", "subline": sub})
+    f.retrieval = {"k": 3, "interval_k": 3, "scale": 1.0, "weight": 0.5}
+    f.brand_pricing = {"k": 3 * n, "weight": 0.0, "subline": {"k": n, "weight": 0.0}}
+    q = feats.mean(0)
+    p, _ = f._price(q, "TOPS", 250.0, 0, "Comme des Garcons", "Play")
+    assert p["subline"] == "Play" and p["comparables_brand"] == "Comme des Garcons"
+    assert p["estimate"] == pytest.approx(100.0)
+    p, _ = f._price(q, "TOPS", 250.0, 0, "Comme des Garcons", None)
+    assert p["subline"] is None and 100.0 < p["estimate"] < 400.0  # the whole house: both price levels
+    f.catalog = pd.DataFrame({"brand": "Comme des Garcons", "subline": np.r_[["Play"] * (n - 1), sub[n - 1:]]})
+    f.catalog.loc[n - 1, "subline"] = "Comme des Garcons"
+    p, _ = f._price(q, "TOPS", 250.0, 0, "Comme des Garcons", "Play")
+    assert p["subline"] is None and p["comparables_brand"] == "Comme des Garcons"  # too few PLAY: the brand's
+
+
+def test_serving_json_is_ignored_when_its_run_has_no_checkpoint(world):
+    """A clone without serving.json's checkpoint falls back to choose_checkpoint without serving's options
+    (offsets and ensemble were fitted for the missing run)."""
+    out = world["out"]
+    (out / "results" / "fashiongen" / "serving.json").write_text(json.dumps(
+        {"run": "not_here", "ensemble": ["heads_clip_vitb16"], "mirror": True, "brand_offsets": {"clean": {BRANDS[0]: 50.0}}}))
+    finder = inference.ThriftFindr(device="cpu")
+    assert finder.run == "heads_clip_vitb16" and finder.selection["how"] != "serving.json"
+    assert not finder.members and not finder.mirror and not finder.brand_offsets
+    assert any("not_here" in n for n in finder.settings_notes)

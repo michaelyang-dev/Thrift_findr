@@ -1,0 +1,89 @@
+{
+ "runs": [
+  "clip_vitl14_strong_lr_backbone1e-05_shootaug0.5_headaug0.2_category",
+  "clip_vitb16_strong_epochs10_shootaug0.5_headaug0.2_category",
+  "clip_vitb16_strong_epochs10_seed1_shootaug0.5_headaug0.2_category"
+ ],
+ "temperatures": [
+  {
+   "brand": 0.6854543507219991,
+   "season": 0.7286948332499444
+  },
+  {
+   "brand": 0.7398820929889711,
+   "season": 0.7657571423318222
+  },
+  {
+   "brand": 0.7484566338007508,
+   "season": 0.7879836035442735
+  }
+ ],
+ "clean": {
+  "single": {
+   "brand_acc": 66.76514032496307,
+   "season_acc": 71.19645494830132,
+   "price_head_mdape": 25.92370812049279
+  },
+  "+mirror": {
+   "brand_acc": 67.13441654357459,
+   "season_acc": 72.15657311669128,
+   "price_head_mdape": 25.922717470111266
+  },
+  "mirror_helps_on_val": true,
+  "ensemble": {
+   "brand_acc": 68.72230428360415,
+   "season_acc": 73.48596750369276,
+   "price_head_mdape": 26.355119453637194
+  },
+  "+offsets": {
+   "brand_acc": 71.38109305760709,
+   "season_acc": 73.48596750369276,
+   "price_head_mdape": 26.355119453637194
+  },
+  "offsets": {
+   "Comme des Garcons": 0.833,
+   "Helmut Lang": 0.633,
+   "Issey Miyake": -0.667,
+   "Junya Watanabe": -0.367,
+   "Maison Margiela": 0.533,
+   "Prada": 0.133,
+   "Raf Simons": -0.067,
+   "Undercover": -0.667,
+   "Yohji Yamamoto": -0.367
+  }
+ },
+ "garment_only": {
+  "single": {
+   "brand_acc": 56.83161004431314,
+   "season_acc": 41.98670605612998,
+   "price_head_mdape": 27.837528930405988
+  },
+  "+mirror": {
+   "brand_acc": 58.087149187592324,
+   "season_acc": 42.2821270310192,
+   "price_head_mdape": 27.29138832575158
+  },
+  "mirror_helps_on_val": true,
+  "ensemble": {
+   "brand_acc": 57.64401772525849,
+   "season_acc": 41.617429837518465,
+   "price_head_mdape": 28.09328125
+  },
+  "+offsets": {
+   "brand_acc": 61.15214180206795,
+   "season_acc": 41.617429837518465,
+   "price_head_mdape": 28.09328125
+  },
+  "offsets": {
+   "Comme des Garcons": 0.944,
+   "Helmut Lang": 0.344,
+   "Issey Miyake": -0.656,
+   "Junya Watanabe": -0.456,
+   "Maison Margiela": 0.644,
+   "Prada": -0.256,
+   "Raf Simons": -0.256,
+   "Undercover": -0.356,
+   "Yohji Yamamoto": 0.044
+  }
+ }
+}

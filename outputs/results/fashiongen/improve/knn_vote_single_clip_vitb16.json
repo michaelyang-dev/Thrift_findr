@@ -1,0 +1,259 @@
+{
+ "runs": [
+  "clip_vitb16_strong_epochs10_shootaug0.5_headaug0.2_category"
+ ],
+ "clean": {
+  "ensemble+mirror": {
+   "brand": 63.88478581979321,
+   "season": 69.46085672082718,
+   "price_head_mdape": 28.422735741933185
+  },
+  "index_clean": {
+   "brand": {
+    "k": 100,
+    "tau": 0.02,
+    "w": 0.5,
+    "test_knn_only": 63.29394387001477,
+    "test_fused": 68.87001477104874,
+    "test_fused+offsets": 69.20236336779911,
+    "offsets": {
+     "Comme des Garcons": 0.833,
+     "Helmut Lang": 0.033,
+     "Issey Miyake": -0.767,
+     "Junya Watanabe": -0.567,
+     "Maison Margiela": 1.133,
+     "Prada": 0.033,
+     "Raf Simons": -0.767,
+     "Undercover": 0.033,
+     "Yohji Yamamoto": 0.033
+    }
+   },
+   "season": {
+    "k": 50,
+    "tau": 0.02,
+    "w": 0.25,
+    "test_knn_only": 62.998522895125554,
+    "test_fused": 70.5317577548006
+   },
+   "price": {
+    "k": 5,
+    "weight": 0.3,
+    "test_knn_only": 23.68521352131545,
+    "test_fused": 23.658927829566704
+   },
+   "price_true_brand": {
+    "k": 5,
+    "weight": 0.1,
+    "test_knn_only": 19.718800209632477,
+    "test_fused": 19.533053853413694
+   }
+  },
+  "index_garment_only": {
+   "brand": {
+    "k": 100,
+    "tau": 0.1,
+    "w": 0.5,
+    "test_knn_only": 59.60118168389956,
+    "test_fused": 66.02658788774004,
+    "test_fused+offsets": 66.50664697193501,
+    "offsets": {
+     "Comme des Garcons": 1.2,
+     "Helmut Lang": 0.1,
+     "Issey Miyake": -0.7,
+     "Junya Watanabe": -0.6,
+     "Maison Margiela": 0.7,
+     "Prada": 0.1,
+     "Raf Simons": 0.3,
+     "Undercover": 0.0,
+     "Yohji Yamamoto": -1.1
+    }
+   },
+   "season": {
+    "k": 5,
+    "tau": 0.02,
+    "w": 0,
+    "test_knn_only": 41.65435745937962,
+    "test_fused": 69.46085672082718
+   },
+   "price": {
+    "k": 20,
+    "weight": 0.6,
+    "test_knn_only": 27.183691738942034,
+    "test_fused": 26.258485697756427
+   },
+   "price_true_brand": {
+    "k": 10,
+    "weight": 0.0,
+    "test_knn_only": 21.720090912705977,
+    "test_fused": 21.720090912705977
+   }
+  },
+  "index_both": {
+   "brand": {
+    "k": 100,
+    "tau": 0.02,
+    "w": 0.5,
+    "test_knn_only": 63.663220088626296,
+    "test_fused": 68.75923190546528,
+    "test_fused+offsets": 69.46085672082718,
+    "offsets": {
+     "Comme des Garcons": 0.867,
+     "Helmut Lang": 0.067,
+     "Issey Miyake": -0.533,
+     "Junya Watanabe": -0.433,
+     "Maison Margiela": 1.167,
+     "Prada": 0.267,
+     "Raf Simons": -0.733,
+     "Undercover": -0.733,
+     "Yohji Yamamoto": 0.067
+    }
+   },
+   "season": {
+    "k": 50,
+    "tau": 0.02,
+    "w": 0.25,
+    "test_knn_only": 62.22304283604135,
+    "test_fused": 70.5317577548006
+   },
+   "price": {
+    "k": 10,
+    "weight": 0.3,
+    "test_knn_only": 24.133255881125763,
+    "test_fused": 23.743483441798112
+   },
+   "price_true_brand": {
+    "k": 10,
+    "weight": 0.1,
+    "test_knn_only": 19.427289799610843,
+    "test_fused": 19.46659894101962
+   }
+  }
+ },
+ "garment_only": {
+  "ensemble+mirror": {
+   "brand": 52.06794682422452,
+   "season": 37.92466765140325,
+   "price_head_mdape": 29.50359072455917
+  },
+  "index_clean": {
+   "brand": {
+    "k": 50,
+    "tau": 0.1,
+    "w": 1.0,
+    "test_knn_only": 54.985228951255536,
+    "test_fused": 56.57311669128509,
+    "test_fused+offsets": 57.31166912850812,
+    "offsets": {
+     "Comme des Garcons": 0.656,
+     "Helmut Lang": 0.856,
+     "Issey Miyake": -0.244,
+     "Junya Watanabe": -0.244,
+     "Maison Margiela": 0.656,
+     "Prada": -0.644,
+     "Raf Simons": 0.656,
+     "Undercover": -1.344,
+     "Yohji Yamamoto": -0.344
+    }
+   },
+   "season": {
+    "k": 50,
+    "tau": 0.1,
+    "w": 0.25,
+    "test_knn_only": 32.60709010339734,
+    "test_fused": 37.51846381093058
+   },
+   "price": {
+    "k": 20,
+    "weight": 0.3,
+    "test_knn_only": 27.827697092914445,
+    "test_fused": 27.564682937607433
+   },
+   "price_true_brand": {
+    "k": 20,
+    "weight": 0.1,
+    "test_knn_only": 20.371647535086428,
+    "test_fused": 20.369730412723495
+   }
+  },
+  "index_garment_only": {
+   "brand": {
+    "k": 100,
+    "tau": 0.1,
+    "w": 1.5,
+    "test_knn_only": 54.35745937961596,
+    "test_fused": 57.163958641063516,
+    "test_fused+offsets": 56.72082717872969,
+    "offsets": {
+     "Comme des Garcons": 0.078,
+     "Helmut Lang": 1.578,
+     "Issey Miyake": 0.078,
+     "Junya Watanabe": -1.022,
+     "Maison Margiela": 0.578,
+     "Prada": 0.878,
+     "Raf Simons": 0.478,
+     "Undercover": -1.522,
+     "Yohji Yamamoto": -1.122
+    }
+   },
+   "season": {
+    "k": 50,
+    "tau": 0.02,
+    "w": 0.25,
+    "test_knn_only": 31.351550960118168,
+    "test_fused": 37.998522895125554
+   },
+   "price": {
+    "k": 5,
+    "weight": 0.3,
+    "test_knn_only": 28.55484184407837,
+    "test_fused": 27.459795148334386
+   },
+   "price_true_brand": {
+    "k": 20,
+    "weight": 0.0,
+    "test_knn_only": 20.35513653090464,
+    "test_fused": 20.35513653090464
+   }
+  },
+  "index_both": {
+   "brand": {
+    "k": 100,
+    "tau": 0.05,
+    "w": 1.0,
+    "test_knn_only": 55.206794682422455,
+    "test_fused": 57.05317577548006,
+    "test_fused+offsets": 57.348596750369275,
+    "offsets": {
+     "Comme des Garcons": 0.578,
+     "Helmut Lang": 1.778,
+     "Issey Miyake": -0.522,
+     "Junya Watanabe": -0.422,
+     "Maison Margiela": 0.778,
+     "Prada": -0.222,
+     "Raf Simons": 0.178,
+     "Undercover": -1.422,
+     "Yohji Yamamoto": -0.722
+    }
+   },
+   "season": {
+    "k": 50,
+    "tau": 0.02,
+    "w": 0.25,
+    "test_knn_only": 31.203840472673562,
+    "test_fused": 37.998522895125554
+   },
+   "price": {
+    "k": 5,
+    "weight": 0.3,
+    "test_knn_only": 28.353279264901367,
+    "test_fused": 27.140615062304025
+   },
+   "price_true_brand": {
+    "k": 20,
+    "weight": 0.0,
+    "test_knn_only": 20.2310982723358,
+    "test_fused": 20.2310982723358
+   }
+  }
+ }
+}

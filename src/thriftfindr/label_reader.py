@@ -18,6 +18,7 @@ Yamamoto (sister labels outside the classes). fuse() trusts a confident OCR bran
 from __future__ import annotations
 
 import os
+import unicodedata
 import re
 from functools import cache
 from pathlib import Path
@@ -180,6 +181,54 @@ def read_text(lines: list[str], brands=None, threshold: float = MATCH_THRESHOLD)
     return _read([list(lines)], brands, threshold)
 
 
+# Sub-lines (the catalog's `subline` column) a label names. Sub-line prices differ several-fold within a house
+# (CDG PLAY tops: median $115, CDG main line: $375), so the price uses the sub-line's comparables when the label
+# names one. Phrases: (phrase, sub-line); matched as datecodes.mentions (fuzzy for long phrases, exact for short).
+# CDG's line words (SHIRT, PLAY, GIRL, ...) are common English words, so they count only in a line that also
+# reads GARCONS (the line's label prints COMME des GARCONS SHIRT, PLAY COMME des GARCONS, ...).
+SUBLINE_PHRASES = {
+    "Comme des Garcons": [("HOMME PLUS", "Homme Plus")],  # CdG CdG: CDG_LINE_WORDS
+    "Maison Margiela": [("MM6", "MM6")],
+    "Issey Miyake": [("PLEATS PLEASE", "Pleats Please"), ("HOMME PLISSE", "Homme Plisse"),
+                     ("ISSEY MIYAKE MEN", "Men")],
+    "Junya Watanabe": [("MAN PINK", "Man Pink")],
+    "Undercover": [("JOHN UNDERCOVER", "John Undercover")],
+    "Raf Simons": [("STERLING RUBY", "Sterling Ruby")],
+}
+CDG_LINE_WORDS = re.compile(r"GARCONS\W+(SHIRT|PLAY|GIRL|COMME)\b|\b(PLAY|TRICOT)\W+COMME\b")
+CDG_WORD_SUBLINE = {"SHIRT": "Shirt", "PLAY": "Play", "GIRL": "Girl", "TRICOT": "Tricot",
+                    "COMME": "Comme des Garcons Comme des Garcons"}  # COMME des GARCONS COMME des GARCONS
+# Care-tag line letters that name one catalog sub-line (datecodes.CDG_LINES). S is left out: post-2001 S codes
+# (SZ-T028) are printed by other lines than SHIRT, whose own codes are S + 5 digits.
+CDG_LETTER_SUBLINE = {"F": "Shirt", "A": "Play", "P": "Homme Plus", "N": "Girl", "T": "Tricot",
+                      "R": "Comme des Garcons Comme des Garcons", "U": "Man Pink"}
+
+
+def read_subline(brand: str | None, lines: list[str], date: dict | None = None) -> tuple[str | None, str]:
+    """(catalog sub-line or None, how it was read) of a garment of `brand` from its label lines and care-tag code:
+    a phrase the label prints first, then a CDG line letter."""
+    if brand is None:
+        return None, ""
+    for phrase, sub in SUBLINE_PHRASES.get(brand, []):
+        if datecodes.mentions(lines, phrase, MATCH_THRESHOLD):
+            return sub, f"label reads {phrase}"
+    if brand == "Comme des Garcons":
+        for t in lines:
+            m = CDG_LINE_WORDS.search(datecodes.clean(t))
+            if m:
+                word = m.group(1) or m.group(2)
+                return CDG_WORD_SUBLINE[word], f"label reads '{t}'"
+    line = (date or {}).get("line")
+    letter = next((k for k in CDG_LETTER_SUBLINE if line is not None and datecodes.CDG_LINES[k] == line), None)
+    if line == datecodes.CDG_LINES["S"] and not any(re.search(r"\bF[A-Z]-", datecodes.clean(t)) for t in lines):
+        letter = None  # SHIRT read from an S code only: ambiguous (see CDG_LETTER_SUBLINE)
+    if brand in ("Comme des Garcons", "Junya Watanabe") and letter is not None:
+        sub = CDG_LETTER_SUBLINE[letter]
+        if (sub == "Man Pink") == (brand == "Junya Watanabe"):
+            return sub, f"care-tag line letter {letter}"
+    return None, ""
+
+
 def _read(photos: list[list[str]], brands=None, threshold: float = MATCH_THRESHOLD) -> dict:
     """read_text over the lines of several photos of one garment (which photo a line is on matters only for
     the CDG care-tag rule, resolve_code)."""
@@ -199,7 +248,10 @@ def _read(photos: list[list[str]], brands=None, threshold: float = MATCH_THRESHO
     else:
         parts = ["brand: no brand name read"]
     parts += notes + ([_date_text(date)] if date else [])
-    return {"text": list(lines), "brand": brand, "brand_score": float(scores[top]) if top else 0.0,
+    subline, how = read_subline(brand, lines, date.to_dict() if date else None)
+    if subline:
+        parts.append(f"sub-line: {subline} ({how})")
+    return {"text": list(lines), "brand": brand, "subline": subline, "brand_score": float(scores[top]) if top else 0.0,
             "brand_candidates": scores, "date": date.to_dict() if date else None,
             "era": (date.season or date.era_class) if date else None, "evidence": "; ".join(parts)}
 
@@ -300,6 +352,83 @@ def read_garment_type(images, categories=None, gpu: bool = False, reader=None,
     lines = [line for img in imgs for line in ocr_lines(img, reader, max_side)]
     found = garment_type_from_text(lines, categories)
     return {**found, "text": lines} if found else None
+
+
+# --- Apple Vision backend (macOS) -------------------------------------------------------------------------------
+# Japanese house and company names as printed on care tags (katakana, spaces and middle dots removed) and the
+# Latin line each stands for, so the alias and containment rules above apply unchanged. The CDG company name
+# becomes the company line (COMME des GARCONS CO.,LTD.), which _house_name_score already treats as weak
+# evidence: the care tags of every CDG-house line, Junya Watanabe's included, print it.
+JAPANESE_NAMES = (
+    ("コムデギャルソン", "COMME des GARCONS CO.,LTD."),
+    ("ジュンヤワタナベ", "JUNYA WATANABE"),
+    ("マルジェラジャパン", "MARGIELA JAPAN"),
+    ("メゾンマルジェラ", "MAISON MARGIELA"),
+    ("マルタンマルジェラ", "MARTIN MARGIELA"),
+    ("ヨウジヤマモト", "YOHJI YAMAMOTO"),
+    ("イッセイミヤケ", "ISSEY MIYAKE"),
+    ("三宅デザイン事務所", "ISSEY MIYAKE"),
+    ("プリーツプリーズ", "PLEATS PLEASE"),
+    ("アンダーカバー", "UNDERCOVER"),
+    ("ヘルムートラング", "HELMUT LANG"),
+    ("ラフシモンズ", "RAF SIMONS"),
+    ("プラダ", "PRADA"),
+)
+VISION_PASSES = (("en-US", "fr-FR", "it-IT"), ("ja-JP", "en-US"))  # Latin print first, then Japanese
+VISION_TURNS = (0, 90, 270, 180)
+GARBLED = re.compile("[\u0400-\u04ff\ue000-\uf8ff]")  # Cyrillic or private-use characters in a Latin-pass line
+
+
+def ocr_backend() -> str:
+    """'vision' (Apple Vision, macOS with pyobjc-framework-Vision) or 'easyocr'. THRIFTFINDR_OCR=easyocr forces
+    EasyOCR; the default ('auto') uses Vision where it is available."""
+    choice = os.environ.get("THRIFTFINDR_OCR", "auto").lower()
+    if choice == "easyocr":
+        return "easyocr"
+    from thriftfindr import vision_ocr
+
+    if choice == "vision" and not vision_ocr.available():
+        raise RuntimeError("THRIFTFINDR_OCR=vision needs macOS and pyobjc-framework-Vision")
+    return "vision" if vision_ocr.available() else "easyocr"
+
+
+def _japanese_lines(lines: list[str]) -> list[str]:
+    """Latin stand-ins for the Japanese house / company names read in lines (JAPANESE_NAMES)."""
+    out = []
+    for t in lines:
+        folded = re.sub(r"[\s・･·\.]", "", unicodedata.normalize("NFKC", t))
+        out += [latin for kana, latin in JAPANESE_NAMES if kana in folded and latin not in out]
+    return out
+
+
+def vision_lines(image, max_side: int = MAX_SIDE) -> list[str]:
+    """Text lines of one photo with Apple Vision: the photo is read at each of VISION_TURNS with Latin languages
+    and the most confident turn is kept (summed confidence x characters, as for EasyOCR); that turn is read again
+    with Japanese first. Returns the Latin lines, then Japanese-pass lines they lack, then Latin stand-ins for
+    Japanese house names (_japanese_lines). Text is NFKC-normalised (full-width letters and digits)."""
+    from thriftfindr import vision_ocr
+
+    img = _to_pil(image)
+    if max(img.size) > max_side:
+        img.thumbnail((max_side, max_side))
+    if min(img.size) < MIN_SIDE:
+        return []
+    best = None
+    for turn in VISION_TURNS:
+        view = img if turn == 0 else img.rotate(turn, expand=True)
+        res = vision_ocr.readtext(view, VISION_PASSES[0])
+        if best is None or _confidence(res) > _confidence(best[1]):
+            best = (view, res)
+        if turn == 0 and tall_share([r[0] for r in res]) <= SIDEWAYS and _confidence(res) > 0:
+            break  # upright text read: no need to turn
+    view, latin = best
+    japanese = vision_ocr.readtext(view, VISION_PASSES[1])
+    clean = lambda rs: [unicodedata.normalize("NFKC", t).replace("・", "-").strip() for t in group_lines(rs)]
+    # The Latin pass reads Japanese print as look-alike Cyrillic or private-use glyphs ('BлSHa477'), which the date
+    # decoder could take for a style code: such lines are dropped (the Japanese pass reads them properly).
+    lines = [t for t in clean(latin) if t and not GARBLED.search(t)]
+    lines += [t for t in clean(japanese) if t and t not in lines]
+    return lines + [t for t in _japanese_lines(lines) if t not in lines]
 
 
 def _rgb(im: Image.Image) -> Image.Image:
@@ -453,6 +582,8 @@ def read_label(images, brands=None, reader=None, gpu: bool = False, threshold: f
     readable account}. reader: an easyocr.Reader (or anything with its detect() and recognize(), or just
     readtext()); default a cached English reader on the CPU unless gpu=True."""
     imgs = _as_list(images)
+    if imgs and reader is None and ocr_backend() == "vision":
+        return _read([vision_lines(img, max_side) for img in imgs], brands, threshold)
     if imgs and reader is None:
         reader = get_reader(gpu)
     return _read([ocr_lines(img, reader, max_side) for img in imgs], brands, threshold)

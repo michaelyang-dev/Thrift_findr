@@ -334,6 +334,10 @@ def _cdg_seasons(code: dict, ads: list[int]) -> tuple[set[tuple[str, int]], floa
                 f"{'AW N' if key == '0' else 'SS N+1'}")
     if key in NO_SEASON or not "A" <= key <= "T":
         why = NO_SEASON.get(key, f"second letter {key} is not a season letter")
+        if not ads and code["line"] in CDG_LINE_YEARS:  # no AD year: the line's documented years bound the date
+            lo, hi = CDG_LINE_YEARS[code["line"]]
+            return ({(h, y) for y in range(lo, hi + 1) for h in ("SS", "FW")}, CONFIDENCE["medium"],
+                    f"{code['code']}: {why}; line {code['line']} ({CDG_LINES[code['line']]}) made {lo}-{hi}")
         return _ad_seasons(ads), conf, f"{code['code']}: {why}" + ("; AD year only" if ads else "")
     lo, hi = CDG_LINE_YEARS.get(code["line"], (2001, LATEST))
     letter = [s for s in cdg_letter_seasons(key) if lo <= s[1] <= hi]

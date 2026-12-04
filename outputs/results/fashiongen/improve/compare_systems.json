@@ -1,0 +1,317 @@
+{
+ "A_image_model": {
+  "n_test": 2708,
+  "runs": [
+   "clip_vitl14_strong_lr_backbone1e-05_shootaug0.5_headaug0.2_category",
+   "clip_vitb16_strong_epochs10_shootaug0.5_headaug0.2_category",
+   "clip_vitb16_strong_epochs10_seed1_shootaug0.5_headaug0.2_category",
+   "clip_vitb16_strong_epochs10_seed2_shootaug0.5_headaug0.2_category"
+  ],
+  "clean": {
+   "team": {
+    "brand_acc": 66.46971935007386,
+    "season_acc": 79.80059084194978,
+    "price_head_mdape": 26.969369211951776
+   },
+   "team_go": {
+    "brand_acc": 44.16543574593796,
+    "season_acc": 33.6410635155096,
+    "price_head_mdape": 33.805493811568574
+   },
+   "ours": {
+    "brand_acc": 70.6794682422452,
+    "season_acc": 73.22747415066469,
+    "price_head_mdape": 26.006403877690154
+   },
+   "ours_minus_team_ci95": {
+    "brand_acc": [
+     1.9279968404566474,
+     6.666916729182299
+    ],
+    "season_acc": [
+     -8.472122720741504,
+     -4.796200197792801
+    ],
+    "price_head_mdape": [
+     -2.1858418377234194,
+     0.28006307272790376
+    ]
+   }
+  },
+  "garment_only": {
+   "team": {
+    "brand_acc": 36.336779911373704,
+    "season_acc": 25.738552437223046,
+    "price_head_mdape": 37.87022831050228
+   },
+   "team_go": {
+    "brand_acc": 49.70457902511078,
+    "season_acc": 34.601181683899554,
+    "price_head_mdape": 30.336558448516016
+   },
+   "ours": {
+    "brand_acc": 60.59822747415067,
+    "season_acc": 41.69128508124077,
+    "price_head_mdape": 27.872435124179486
+   },
+   "ours_minus_team_ci95": {
+    "brand_acc": [
+     21.185374660809025,
+     27.440527574980262
+    ],
+    "season_acc": [
+     12.999191622282426,
+     18.94916729856488
+    ],
+    "price_head_mdape": [
+     -13.060240432254094,
+     -7.412260866516179
+    ]
+   }
+  }
+ },
+ "B_price_with_label": {
+  "run": "clip_vitl14_strong_lr_backbone1e-05_shootaug0.5_headaug0.2_category",
+  "embedding": "feat (as label_conditioning and label_aware_eval)",
+  "category_only": {
+   "k": 10,
+   "weight": 0.1,
+   "interval_k": 3,
+   "scale": 1.958147439930027,
+   "test_mdape": 21.57403669301241,
+   "test_within25": 55.169867060561295,
+   "test_coverage": 54.06203840472673
+  },
+  "brand_ours": {
+   "k": 5,
+   "weight": 0.0,
+   "interval_k": 3,
+   "scale": 1.958147439930027,
+   "test_mdape": 18.36233310271238,
+   "test_within25": 62.075332348596746,
+   "test_coverage": 47.34121122599705
+  },
+  "brand_alex_method": {
+   "k": 5,
+   "weight": 0.0,
+   "interval_k": 5,
+   "scale": 1.8871310755246342,
+   "test_mdape": 18.36233310271238,
+   "test_within25": 62.075332348596746,
+   "test_coverage": 51.29246676514032
+  },
+  "brand_ours_k_alex_range": {
+   "k": 5,
+   "weight": 0.0,
+   "interval_k": 5,
+   "scale": 1.8871310755246342,
+   "test_mdape": 18.36233310271238,
+   "test_within25": 62.075332348596746,
+   "test_coverage": 51.29246676514032
+  },
+  "subline_ours": {
+   "k": 20,
+   "weight": 0.1,
+   "interval_k": 3,
+   "scale": 1.958147439930027,
+   "test_mdape": 16.284673195854676,
+   "test_within25": 67.54062038404727,
+   "test_coverage": 48.33825701624816
+  },
+  "subline_alex_range": {
+   "k": 20,
+   "weight": 0.1,
+   "interval_k": 20,
+   "scale": 1.2446349261244194,
+   "test_mdape": 16.284673195854676,
+   "test_within25": 67.54062038404727,
+   "test_coverage": 51.809453471196456
+  },
+  "team_reference_from_label_aware_json": {
+   "current": {
+    "k": 10,
+    "weight": 0.4,
+    "test_mdape": 24.148729543794705,
+    "test_within25": 0.5121861152141802
+   },
+   "brand_known": {
+    "k": 10,
+    "weight": 0.1,
+    "interval_k": 10,
+    "scale": 1.5593700686466392,
+    "val_mdape": 20.279607094247908,
+    "test_mdape": 19.733647010642635,
+    "test_within25": 0.5967503692762186,
+    "test_coverage": 0.5125553914327917
+   }
+  }
+ },
+ "C_real_photos": {
+  "ours (serving.json)": {
+   "cdg-001": {
+    "type": "TOPS",
+    "type_ok": true,
+    "photo_brand_top3": [
+     "Yohji Yamamoto",
+     "Undercover",
+     "Raf Simons"
+    ],
+    "photo_brand_ok_top1": false,
+    "final_brand": "Comme des Garcons",
+    "final_brand_ok": true,
+    "season": "SS2026",
+    "year_range": [
+     2025,
+     2026
+    ],
+    "price": 205.26456446070117,
+    "range": [
+     205.26456446070117,
+     230.00000000000006
+    ],
+    "photo_only_price": 312.0219776610857,
+    "comparables": [
+     "Comme des Garcons",
+     null
+    ],
+    "retail_reference": 80.0
+   },
+   "cdgshirt-002": {
+    "type": "TOPS",
+    "type_ok": true,
+    "photo_brand_top3": [
+     "Yohji Yamamoto",
+     "Undercover",
+     "Helmut Lang"
+    ],
+    "photo_brand_ok_top1": false,
+    "final_brand": "Comme des Garcons",
+    "final_brand_ok": true,
+    "season": null,
+    "year_range": [
+     2021,
+     2027
+    ],
+    "price": 110.06262650321825,
+    "range": [
+     57.4402215114406,
+     133.15166894413036
+    ],
+    "photo_only_price": 156.64426282380222,
+    "comparables": [
+     "Comme des Garcons",
+     "Shirt"
+    ],
+    "retail_reference": 84.0
+   },
+   "junya-003": {
+    "type": "TOPS",
+    "type_ok": true,
+    "photo_brand_top3": [
+     "Yohji Yamamoto",
+     "Comme des Garcons",
+     "Raf Simons"
+    ],
+    "photo_brand_ok_top1": false,
+    "final_brand": "Junya Watanabe",
+    "final_brand_ok": true,
+    "season": "SS2018",
+    "year_range": null,
+    "price": 277.6634812190052,
+    "range": [
+     200.12231462603052,
+     372.5449479481734
+    ],
+    "photo_only_price": 249.2217311736857,
+    "comparables": [
+     "Junya Watanabe",
+     null
+    ],
+    "retail_reference": null
+   }
+  },
+  "team stand-in (local clip_vitb16_strong_category.pt)": {
+   "cdg-001": {
+    "type": "TOPS",
+    "type_ok": true,
+    "photo_brand_top3": [
+     "Undercover",
+     "Yohji Yamamoto",
+     "Raf Simons"
+    ],
+    "photo_brand_ok_top1": false,
+    "final_brand": "Comme des Garcons",
+    "final_brand_ok": true,
+    "season": "FW2025",
+    "year_range": [
+     2025,
+     2026
+    ],
+    "price": 133.90162152656572,
+    "range": [
+     76.69998177423244,
+     173.65213794588811
+    ],
+    "photo_only_price": 332.9365613091853,
+    "comparables": [
+     "Comme des Garcons",
+     null
+    ],
+    "retail_reference": 80.0
+   },
+   "cdgshirt-002": {
+    "type": "TOPS",
+    "type_ok": true,
+    "photo_brand_top3": [
+     "Undercover",
+     "Yohji Yamamoto",
+     "Raf Simons"
+    ],
+    "photo_brand_ok_top1": false,
+    "final_brand": "Comme des Garcons",
+    "final_brand_ok": true,
+    "season": null,
+    "year_range": [
+     2021,
+     2027
+    ],
+    "price": 107.5028530973721,
+    "range": [
+     84.21609449275932,
+     109.1272901508729
+    ],
+    "photo_only_price": 251.87797216784614,
+    "comparables": [
+     "Comme des Garcons",
+     null
+    ],
+    "retail_reference": 84.0
+   },
+   "junya-003": {
+    "type": "TOPS",
+    "type_ok": true,
+    "photo_brand_top3": [
+     "Yohji Yamamoto",
+     "Undercover",
+     "Helmut Lang"
+    ],
+    "photo_brand_ok_top1": false,
+    "final_brand": "Junya Watanabe",
+    "final_brand_ok": true,
+    "season": "SS2018",
+    "year_range": null,
+    "price": 329.8787307506506,
+    "range": [
+     252.08724365268563,
+     413.0664377425955
+    ],
+    "photo_only_price": 272.0129839593041,
+    "comparables": [
+     "Junya Watanabe",
+     null
+    ],
+    "retail_reference": null
+   }
+  }
+ }
+}

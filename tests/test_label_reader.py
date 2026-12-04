@@ -141,7 +141,8 @@ def test_custom_brand_list_matches_names():
 
 def test_read_text_output():
     r = lr.read_text(["Yohji Yamamoto", "HW-H09-100", "MADE IN JAPAN"])
-    assert set(r) == {"text", "brand", "brand_score", "brand_candidates", "date", "era", "evidence"}
+    assert set(r) == {"text", "brand", "subline", "brand_score", "brand_candidates", "date", "era", "evidence"}
+    assert r["subline"] is None
     assert list(r["brand_candidates"]) == sorted(r["brand_candidates"], key=lambda b: -r["brand_candidates"][b])
     assert set(r["brand_candidates"]) == set(lr.FASHIONGEN_BRANDS)
     assert r["date"]["candidates"] == ["SS2018", "FW2026"] and r["era"] is None
@@ -563,3 +564,22 @@ def test_garment_type_from_label_text():
                  ["THE FABRIC MAY SHRINK, EXPAND OR TWIST"]):
         assert gt(text) is None, text
     assert gt(["T-SHIRT"], categories=["PANTS"]) is None  # only the model's categories
+
+
+@pytest.mark.parametrize("lines, subline", [
+    (["PLAY COMME des GARCONS", "AZ-T108"], "Play"),
+    (["COMME des GARÇONS SHIRT", "FZ-T002"], "Shirt"),
+    (["COMME des GARCONS", "FZ-T002"], "Shirt"),  # SHIRT's post-2021 line letter F
+    (["COMME des GARCONS HOMME PLUS", "PJ-T001 AD2019"], "Homme Plus"),
+    (["MM6 MAISON MARGIELA"], "MM6"),
+    (["COMME des GARCONS", "DRESS SHIRT"], None),  # a care word, not the line's label
+    (["COMME des GARCONS", "SZ-T028", "AD2025"], None),  # S codes are not SHIRT's alone; AD is not line A
+    (["Yohji Yamamoto", "HW-H09-100"], None),
+])
+def test_subline_is_read_only_from_the_line_name_or_an_unambiguous_line_letter(lines, subline):
+    assert lr.read_text(lines)["subline"] == subline
+
+
+def test_subline_comme_des_garcons_comme_des_garcons():
+    assert lr.read_text(["COMME des GARCONS COMME des GARCONS"])["subline"] == "Comme des Garcons Comme des Garcons"
+    assert lr.read_text(["ISSEY MIYAKE", "MADE IN JAPAN"])["subline"] is None

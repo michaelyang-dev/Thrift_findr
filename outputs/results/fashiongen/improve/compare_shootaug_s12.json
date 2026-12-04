@@ -1,0 +1,84 @@
+{
+ "runs": [
+  "clip_vitb16_strong_epochs10_seed1_shootaug0.5_headaug0.2_category",
+  "clip_vitb16_strong_epochs10_seed2_shootaug0.5_headaug0.2_category"
+ ],
+ "temperatures": [
+  {
+   "brand": 0.7484566338007508,
+   "season": 0.7879836035442735
+  },
+  {
+   "brand": 0.7608527142910936,
+   "season": 0.7762819882369675
+  }
+ ],
+ "clean": {
+  "single": {
+   "brand_acc": 63.663220088626296,
+   "season_acc": 69.20236336779911,
+   "price_head_mdape": 28.478940768578177
+  },
+  "+mirror": {
+   "brand_acc": 63.8109305760709,
+   "season_acc": 69.23929098966026,
+   "price_head_mdape": 28.242098170323377
+  },
+  "mirror_helps_on_val": false,
+  "ensemble": {
+   "brand_acc": 65.50960118168389,
+   "season_acc": 71.34416543574595,
+   "price_head_mdape": 27.231778133253336
+  },
+  "+offsets": {
+   "brand_acc": 68.09453471196456,
+   "season_acc": 71.34416543574595,
+   "price_head_mdape": 27.231778133253336
+  },
+  "offsets": {
+   "Comme des Garcons": 0.811,
+   "Helmut Lang": 0.311,
+   "Issey Miyake": -0.089,
+   "Junya Watanabe": -0.689,
+   "Maison Margiela": 0.811,
+   "Prada": 0.211,
+   "Raf Simons": -0.089,
+   "Undercover": -0.889,
+   "Yohji Yamamoto": -0.389
+  }
+ },
+ "garment_only": {
+  "single": {
+   "brand_acc": 51.40324963072378,
+   "season_acc": 38.58936484490399,
+   "price_head_mdape": 29.324437188187137
+  },
+  "+mirror": {
+   "brand_acc": 51.7725258493353,
+   "season_acc": 38.8109305760709,
+   "price_head_mdape": 29.254495832655163
+  },
+  "mirror_helps_on_val": false,
+  "ensemble": {
+   "brand_acc": 52.47415066469719,
+   "season_acc": 39.40177252584934,
+   "price_head_mdape": 28.445225049628586
+  },
+  "+offsets": {
+   "brand_acc": 56.868537666174305,
+   "season_acc": 39.40177252584934,
+   "price_head_mdape": 28.445225049628586
+  },
+  "offsets": {
+   "Comme des Garcons": 0.978,
+   "Helmut Lang": 1.078,
+   "Issey Miyake": 0.078,
+   "Junya Watanabe": -0.722,
+   "Maison Margiela": 0.978,
+   "Prada": -0.622,
+   "Raf Simons": -0.422,
+   "Undercover": -1.222,
+   "Yohji Yamamoto": -0.122
+  }
+ }
+}

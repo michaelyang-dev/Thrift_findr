@@ -1,0 +1,647 @@
+{
+  "config": {
+    "dataset": "fashiongen",
+    "backbone": "clip_vitb16",
+    "aug": "strong",
+    "epochs": 10,
+    "warmup_epochs": 1,
+    "batch_size": 64,
+    "lr_head": 0.001,
+    "lr_backbone": 2e-05,
+    "weight_decay": 0.05,
+    "label_smoothing": 0.1,
+    "regress_weight": 1.0,
+    "probe_init": false,
+    "ignore_inputs": false,
+    "input_condition": "",
+    "film_tasks": "",
+    "shoot_aug": 0.5,
+    "head_aug": 0.2,
+    "sampler": "",
+    "num_workers": 6,
+    "seed": 1,
+    "tag": "category",
+    "amp": "none",
+    "grad_accum": 1,
+    "resume": true,
+    "grad_ckpt": false
+  },
+  "classes": {
+    "brand": [
+      "Comme des Garcons",
+      "Helmut Lang",
+      "Issey Miyake",
+      "Junya Watanabe",
+      "Maison Margiela",
+      "Prada",
+      "Raf Simons",
+      "Undercover",
+      "Yohji Yamamoto"
+    ],
+    "season": [
+      "FW2014",
+      "FW2015",
+      "FW2016",
+      "FW2017",
+      "SS2014",
+      "SS2015",
+      "SS2016",
+      "SS2017",
+      "SS2018"
+    ]
+  },
+  "inputs": {
+    "category": [
+      "DRESSES",
+      "JACKETS & COATS",
+      "JEANS",
+      "JUMPSUITS",
+      "PANTS",
+      "SHIRTS",
+      "SHORTS",
+      "SKIRTS",
+      "SUITS & BLAZERS",
+      "SWEATERS",
+      "TOPS"
+    ]
+  },
+  "regress": {
+    "price": {
+      "mean": 6.2367472648620605,
+      "std": 0.7855312824249268
+    }
+  },
+  "manifest_fingerprint": "273706cd6e9c",
+  "best_epoch": 10,
+  "history": [
+    {
+      "epoch": 1,
+      "frozen_backbone": true,
+      "train_loss": 4.8090925487861815,
+      "val_score": 0.3245737042360315,
+      "seconds": 296.5,
+      "val_brand_acc": 0.3517903285345146,
+      "val_season_acc": 0.2827611664820967,
+      "val_price_mdape_pct": 31.388050426136367
+    },
+    {
+      "epoch": 2,
+      "frozen_backbone": false,
+      "train_loss": 4.265560309468852,
+      "val_score": 0.39831313752759673,
+      "seconds": 726.7,
+      "val_brand_acc": 0.43410852713178294,
+      "val_season_acc": 0.4097452934662237,
+      "val_price_mdape_pct": 31.62166547171677
+    },
+    {
+      "epoch": 3,
+      "frozen_backbone": false,
+      "train_loss": 3.7828269818382805,
+      "val_score": 0.4661636707307683,
+      "seconds": 480.7,
+      "val_brand_acc": 0.5020302694721299,
+      "val_season_acc": 0.512735326688815,
+      "val_price_mdape_pct": 31.14719684307392
+    },
+    {
+      "epoch": 4,
+      "frozen_backbone": false,
+      "train_loss": 3.4837323636240303,
+      "val_score": 0.5072666424775396,
+      "seconds": 465.5,
+      "val_brand_acc": 0.5577703949796973,
+      "val_season_acc": 0.5732742709486895,
+      "val_price_mdape_pct": 29.805372450086804
+    },
+    {
+      "epoch": 5,
+      "frozen_backbone": false,
+      "train_loss": 3.205088087732758,
+      "val_score": 0.5285423345159108,
+      "seconds": 510.4,
+      "val_brand_acc": 0.5821336286452565,
+      "val_season_acc": 0.6057585825027686,
+      "val_price_mdape_pct": 30.17566798888531
+    },
+    {
+      "epoch": 6,
+      "frozen_backbone": false,
+      "train_loss": 2.9846303044902207,
+      "val_score": 0.5438288607187832,
+      "seconds": 464.7,
+      "val_brand_acc": 0.5788113695090439,
+      "val_season_acc": 0.6482096714654855,
+      "val_price_mdape_pct": 30.032499305373957
+    },
+    {
+      "epoch": 7,
+      "frozen_backbone": false,
+      "train_loss": 2.7862864501103406,
+      "val_score": 0.558203903389088,
+      "seconds": 455.2,
+      "val_brand_acc": 0.6223698781838317,
+      "val_season_acc": 0.6537467700258398,
+      "val_price_mdape_pct": 30.132999531706872
+    },
+    {
+      "epoch": 8,
+      "frozen_backbone": false,
+      "train_loss": 2.6661726558377956,
+      "val_score": 0.566223825249021,
+      "seconds": 456.9,
+      "val_brand_acc": 0.6138796603912883,
+      "val_season_acc": 0.6718346253229974,
+      "val_price_mdape_pct": 29.089288185900593
+    },
+    {
+      "epoch": 9,
+      "frozen_backbone": false,
+      "train_loss": 2.5673744972283243,
+      "val_score": 0.5708854161561266,
+      "seconds": 469.1,
+      "val_brand_acc": 0.633813215208564,
+      "val_season_acc": 0.6814322628276117,
+      "val_price_mdape_pct": 30.224632850060097
+    },
+    {
+      "epoch": 10,
+      "frozen_backbone": false,
+      "train_loss": 2.5136094002927085,
+      "val_score": 0.5719925770407835,
+      "seconds": 477.8,
+      "val_brand_acc": 0.6345514950166113,
+      "val_season_acc": 0.684016242155777,
+      "val_price_mdape_pct": 29.955402956170552
+    }
+  ],
+  "val": {
+    "brand": {
+      "n": 2709,
+      "accuracy": 0.6345514950166113,
+      "macro_f1": 0.5898234496140742,
+      "balanced_accuracy": 0.6215975060779169,
+      "confusion": [
+        [
+          561,
+          34,
+          18,
+          49,
+          29,
+          7,
+          25,
+          15,
+          45
+        ],
+        [
+          14,
+          237,
+          23,
+          8,
+          53,
+          8,
+          16,
+          20,
+          19
+        ],
+        [
+          6,
+          6,
+          106,
+          0,
+          10,
+          1,
+          5,
+          1,
+          13
+        ],
+        [
+          22,
+          0,
+          5,
+          110,
+          14,
+          2,
+          9,
+          8,
+          3
+        ],
+        [
+          29,
+          87,
+          25,
+          31,
+          329,
+          13,
+          28,
+          34,
+          21
+        ],
+        [
+          3,
+          11,
+          1,
+          4,
+          7,
+          86,
+          12,
+          6,
+          4
+        ],
+        [
+          8,
+          9,
+          0,
+          18,
+          14,
+          3,
+          148,
+          7,
+          5
+        ],
+        [
+          2,
+          11,
+          3,
+          9,
+          6,
+          8,
+          9,
+          45,
+          10
+        ],
+        [
+          7,
+          5,
+          9,
+          11,
+          16,
+          1,
+          10,
+          5,
+          97
+        ]
+      ],
+      "top3_accuracy": 0.8785529715762274,
+      "accuracy_ci95": [
+        0.6029833062809239,
+        0.663173418346212
+      ]
+    },
+    "season": {
+      "n": 2709,
+      "accuracy": 0.684016242155777,
+      "macro_f1": 0.697582852936848,
+      "balanced_accuracy": 0.7040872971007219,
+      "confusion": [
+        [
+          122,
+          6,
+          6,
+          0,
+          26,
+          20,
+          3,
+          0,
+          1
+        ],
+        [
+          2,
+          166,
+          14,
+          4,
+          1,
+          9,
+          19,
+          3,
+          0
+        ],
+        [
+          5,
+          28,
+          211,
+          33,
+          0,
+          9,
+          56,
+          27,
+          4
+        ],
+        [
+          4,
+          16,
+          37,
+          319,
+          1,
+          8,
+          14,
+          73,
+          42
+        ],
+        [
+          8,
+          5,
+          2,
+          0,
+          194,
+          2,
+          0,
+          0,
+          1
+        ],
+        [
+          14,
+          5,
+          0,
+          3,
+          10,
+          220,
+          16,
+          7,
+          0
+        ],
+        [
+          2,
+          18,
+          26,
+          9,
+          4,
+          15,
+          201,
+          19,
+          4
+        ],
+        [
+          0,
+          6,
+          43,
+          30,
+          0,
+          8,
+          33,
+          208,
+          20
+        ],
+        [
+          0,
+          0,
+          6,
+          43,
+          0,
+          1,
+          9,
+          16,
+          212
+        ]
+      ],
+      "top3_accuracy": 0.9176818014027316,
+      "accuracy_ci95": [
+        0.6533936500044174,
+        0.711973714362346
+      ]
+    },
+    "price": {
+      "n": 2709,
+      "mae": 244.30724818841168,
+      "median_ae": 137.61114501953125,
+      "mdape_pct": 29.955402956170552,
+      "within_25pct": 0.42857142857142855,
+      "spearman": 0.7767361757351013
+    }
+  },
+  "test": {
+    "brand": {
+      "n": 2708,
+      "accuracy": 0.6366322008862629,
+      "macro_f1": 0.5986946405603565,
+      "balanced_accuracy": 0.6334686934189598,
+      "confusion": [
+        [
+          547,
+          20,
+          19,
+          48,
+          42,
+          8,
+          21,
+          41,
+          33
+        ],
+        [
+          17,
+          253,
+          22,
+          12,
+          52,
+          3,
+          13,
+          24,
+          9
+        ],
+        [
+          4,
+          2,
+          103,
+          3,
+          5,
+          1,
+          6,
+          11,
+          12
+        ],
+        [
+          24,
+          9,
+          4,
+          103,
+          8,
+          2,
+          8,
+          22,
+          0
+        ],
+        [
+          25,
+          86,
+          14,
+          38,
+          328,
+          11,
+          24,
+          43,
+          29
+        ],
+        [
+          3,
+          8,
+          8,
+          3,
+          10,
+          84,
+          2,
+          9,
+          4
+        ],
+        [
+          11,
+          7,
+          0,
+          12,
+          8,
+          1,
+          154,
+          6,
+          4
+        ],
+        [
+          1,
+          12,
+          1,
+          3,
+          6,
+          3,
+          10,
+          57,
+          4
+        ],
+        [
+          12,
+          4,
+          14,
+          14,
+          9,
+          0,
+          5,
+          15,
+          95
+        ]
+      ],
+      "top3_accuracy": 0.8740768094534712,
+      "accuracy_ci95": [
+        0.6062639203035585,
+        0.6672715341362127
+      ]
+    },
+    "season": {
+      "n": 2708,
+      "accuracy": 0.6920236336779911,
+      "macro_f1": 0.6999194657515093,
+      "balanced_accuracy": 0.7065611444612939,
+      "confusion": [
+        [
+          165,
+          5,
+          9,
+          0,
+          28,
+          12,
+          1,
+          1,
+          1
+        ],
+        [
+          8,
+          164,
+          21,
+          3,
+          4,
+          21,
+          15,
+          2,
+          0
+        ],
+        [
+          6,
+          34,
+          280,
+          27,
+          0,
+          4,
+          37,
+          23,
+          13
+        ],
+        [
+          9,
+          9,
+          34,
+          318,
+          0,
+          2,
+          10,
+          51,
+          32
+        ],
+        [
+          17,
+          0,
+          0,
+          0,
+          159,
+          2,
+          0,
+          1,
+          0
+        ],
+        [
+          11,
+          6,
+          1,
+          0,
+          3,
+          195,
+          22,
+          9,
+          2
+        ],
+        [
+          2,
+          20,
+          11,
+          6,
+          3,
+          14,
+          160,
+          19,
+          15
+        ],
+        [
+          0,
+          8,
+          35,
+          27,
+          0,
+          12,
+          45,
+          253,
+          17
+        ],
+        [
+          0,
+          2,
+          3,
+          50,
+          4,
+          3,
+          16,
+          26,
+          180
+        ]
+      ],
+      "top3_accuracy": 0.922082717872969,
+      "accuracy_ci95": [
+        0.6633621038683795,
+        0.7223373225336731
+      ]
+    },
+    "price": {
+      "n": 2708,
+      "mae": 237.19985109101017,
+      "median_ae": 132.41590118408203,
+      "mdape_pct": 28.478940768578177,
+      "within_25pct": 0.44534711964549484,
+      "spearman": 0.7906986231534996
+    }
+  },
+  "checkpoint": "checkpoints/fashiongen/clip_vitb16_strong_epochs10_seed1_shootaug0.5_headaug0.2_category.pt"
+}

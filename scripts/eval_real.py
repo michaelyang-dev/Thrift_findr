@@ -317,6 +317,8 @@ def predict_item(finder, item: dict, fields: dict | None = None) -> tuple[dict, 
            "season_source": final.get("season_source") or "",
            "year_pred": int(res["year"][0]["name"]), "year_final": final.get("year"),
            "year_source": final.get("year_source", "image"), "era_ocr": final.get("era"),
+           "year_range_low": (final.get("year_range") or (None, None))[0],
+           "year_range_high": (final.get("year_range") or (None, None))[1],
            "date_note": final.get("date_note") or "",
            "ocr_text": _text(ocr.get("text")), "ocr_brand": ocr.get("brand"),
            "ocr_date": _date(ocr.get("date")),
@@ -378,7 +380,11 @@ def metrics(pred: pd.DataFrame) -> dict:
                    "within_one_image": _mean((y.year_pred - yt).abs() <= 1),
                    "accuracy_final": _mean(yf == yt),
                    "within_one_final": _mean((yf - yt).abs() <= 1),
-                   "label_year_used": _mean(y.year_source == "ocr")}
+                   "label_year_used": _mean(y.year_source.isin(["ocr", "ocr+image"])),
+                   # the true year inside the final answer: its year, else the label's range when no year is given
+                   "in_final_range": _mean(
+                       (yf == yt) | (yf.isna() & (pd.to_numeric(y.year_range_low, errors="coerce") <= yt)
+                                     & (yt <= pd.to_numeric(y.year_range_high, errors="coerce"))))}
     r = pred[pred.resale_price > 0]
     ratio = (r.resale_price / r.price_estimate).to_numpy()
     loo = np.array([np.median(np.delete(ratio, i)) for i in range(len(ratio))]) if len(ratio) > 1 else None
